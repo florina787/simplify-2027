@@ -1,0 +1,33 @@
+{
+ "campaign": "final",
+ "runs_with_browser_step": 20,
+ "browser_assertions": 539,
+ "browser_assertions_failed": 0,
+ "page_visits": 83,
+ "distinct_pages": 17,
+ "pages": {
+  "ask": 7,
+  "capabilities": 5,
+  "compare": 3,
+  "consequences": 4,
+  "evidence": 11,
+  "feas": 2,
+  "finance": 6,
+  "lab": 7,
+  "observatory": 9,
+  "people": 2,
+  "radar": 2,
+  "session": 4,
+  "strategy": 2,
+  "studio": 7,
+  "teams": 1,
+  "twin": 4,
+  "whatif": 7
+ },
+ "viewports": {
+  "1280x800": 8,
+  "390x844": 8,
+  "1440x900": 4
+ },
+ "js_page_or_console_errors": 0
+}

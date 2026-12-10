@@ -692,6 +692,7 @@ def export(name: str):
 
 
 app.mount("/vendor", StaticFiles(directory=os.path.join(STATIC, "vendor")), name="vendor")
+app.mount("/media", StaticFiles(directory=os.path.join(STATIC, "media")), name="media")  # feature-showcase recordings, brand slot
 
 
 @app.get("/")

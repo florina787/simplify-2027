@@ -104,3 +104,15 @@ def test_api_returns_json_for_unhandled_errors(tmp_db, monkeypatch):
     c = TestClient(api.app, raise_server_exceptions=False)
     r = c.get("/api/scenarios")
     assert r.status_code == 500 and "error_id" in r.json()
+
+
+# D-06: on a fresh clone the Data Science Lab (the front page) failed with HTTP 500, because data/gold/catalog.json
+# is only written by `cli train`, which the documented setup does not run. lab.py now builds the catalog on demand.
+def test_lab_builds_catalog_when_missing(tmp_db, tmp_path, monkeypatch):
+    from simplify import lab as L, lake
+    monkeypatch.setattr(lake, "GOLD", str(tmp_path / "gold"))
+    monkeypatch.setattr(lake, "SILVER", str(tmp_path / "silver"))
+    assert not (tmp_path / "gold" / "catalog.json").exists()
+    src = L._sources()
+    assert len(src) > 5
+    assert (tmp_path / "gold" / "catalog.json").exists()

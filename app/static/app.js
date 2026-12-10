@@ -50,7 +50,13 @@ function go(p) {
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
   $('#ptitle').textContent = (PAGES.find(x => x[0] === p) || PAGES[0])[1];
   view().innerHTML = '';
-  (R[p] || R.ask)();
+  // QA defect D-07: a page that is still loading when the user moves on used to throw "Cannot set properties of null"
+  // when its late data arrived. Such errors are ignored only if the user has already left that page;
+  // errors on the page being viewed still surface.
+  Promise.resolve().then(() => (R[p] || R.ask)()).catch(e => {
+    if (S.page !== p) return;
+    console.error(e); throw e;
+  });
 }
 
 // ------------------------------------------------------------------ Fact Pages (click any number)
@@ -1055,7 +1061,7 @@ R.newinfo = async () => {
     <div class="row" style="margin-top:8px"><select id="np">${LEVERS.map(l => `<option value="${l[0]}">${l[1]}</option>`).join('')}<option value="headcount">Headcount</option></select><input id="nv" placeholder="new value e.g. 0.25"><button class="btn" id="ngo">Record and re-run</button></div>
     <p class="small muted">Stored as dated scenario input · register untouched</p></div>
     <div class="card"><h3>History</h3><div id="nh" class="tbl small"></div></div></div><div id="nout" style="margin-top:14px"></div>`;
-  const hist = async () => { const h = await api('/api/newinfo'); $('#nh').innerHTML = `<table>${h.map(x => `<tr><td>${x.created}</td><td>${esc(x.text)}</td><td>${esc(x.overrides)}</td></tr>`).join('')}</table>`; };
+  const hist = async () => { const h = await api('/api/newinfo'); if (!$('#nh')) return; $('#nh').innerHTML = `<table>${h.map(x => `<tr><td>${x.created}</td><td>${esc(x.text)}</td><td>${esc(x.overrides)}</td></tr>`).join('')}</table>`; };
   hist();
   $('#ngo').onclick = async () => {
     const v = parseFloat($('#nv').value); if (isNaN(v)) return; $('#nout').innerHTML = `<div class="card">${spin('Re-running before and after')}</div>`;
@@ -1346,7 +1352,7 @@ R.feas = async () => {
   view().innerHTML = `<div class="card"><div class="row"><h3 style="margin:0">Transformation feasibility</h3><span class="small">Delay in design / legal review (weeks)</span><input type="range" id="dl" min="0" max="12" value="0" style="width:200px"><b id="dlv">0</b></div><div id="g1" class="chart tall"></div><div id="fs" class="small"></div></div>
     <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Quarterly governance KPIs</h3><div id="gk" class="tbl"></div></div><div class="card"><h3>Quarterly operating cycle</h3><div id="gc"></div></div></div>
     <div class="card" style="margin-top:14px"><h3>Workstream tracking (synthetic Jira)</h3><div id="gj" class="chart"></div></div>`;
-  const load = async d => { const f = await api('/api/feasibility?delay=' + d); gantt('g1', f);
+  const load = async d => { const f = await api('/api/feasibility?delay=' + d); if (!$('#fs')) return; gantt('g1', f);
     $('#fs').innerHTML = `<span class="pill ${f.feasible ? 'ok' : 'bad'}">${f.feasible ? 'FEASIBLE' : 'NOT FEASIBLE'}</span> exits complete ${f.exits_complete} · buffer ${f.buffer_weeks} weeks · ${esc(f.rule)}`; };
   $('#dl').oninput = e => { $('#dlv').textContent = e.target.value; load(e.target.value); }; load(0);
   const g = await api('/api/governance', { overrides: S.curOv || {} });

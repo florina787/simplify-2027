@@ -88,7 +88,7 @@ def sources() -> list[dict]:
 def _sources() -> list[dict]:
     df = _base()
     cont = _CACHE["cont"]
-    cat = json.load(open(_p("data/gold/catalog.json")))
+    cat = lake.build()  # QA defect D-06: builds data/gold/catalog.json on a fresh clone instead of crashing
     dq = pd.DataFrame(cat["dq"])
     man = json.load(open(_p("data/bronze/MANIFEST.json")))
     out = []
@@ -208,7 +208,7 @@ def pipeline() -> dict:
     from . import connectors as C
     er = _CACHE.get("er") or C.entity_resolution()
     _CACHE["er"] = er
-    cat = json.load(open(_p("data/gold/catalog.json")))
+    cat = lake.build()  # QA defect D-06: builds data/gold/catalog.json on a fresh clone instead of crashing
     dq = pd.DataFrame(cat["dq"])
     miss = df.isna().mean().sort_values(ascending=False)
     stages = [

@@ -50,6 +50,43 @@ every war-room option and all 13 consequence decisions) passes the new validatio
 |---|---|---|
 | I-01 | The fingerprint check reported that the production database `data/app.db` changed during the initial campaign | The only production rows written in the campaign window are four request-telemetry rows and one audit row at 16:29:07 UTC: `/api/meta`, `/api/live/state`, `/api/studio` and `/api/run` for the reference scenario. That is exactly one Org Design Studio page load. It came from re-recording the Studio GIF against the production server (port 8027), which overlapped the campaign. The QA server (port 8127) used its own database in `qa/runtime/initial/`. No row in production carries a QA run ID. A read-only search of every production table for `QA-2027` and `8127` matched only the digits "8127" inside numbers in five scenario summaries, all created before the campaign (9 Dec and 15:22 on 10 Dec). The check worked as intended: it flagged a real change. For the post-fix campaign nothing else used the production server. |
 
-## Post-fix campaign
+## Post-fix campaign (label `postfix`, same master seed, same 20 seeds and inputs)
 
-See the section below, which is filled in after the post-fix run.
+Result: **16 Pass, 4 Fail, 0 Blocked**, with 4 defect observations in 23.7 minutes. No production file changed.
+All 10 runs that D-01 had blocked now executed end to end, including seed 36559, which builds its own new synthetic organisation.
+
+| ID | Seen in runs | Finding | Classification and fix |
+|---|---|---|---|
+| R-05 | 003, 010, 011, 019 | `GET /api/connectors` returned 403 | **Runner defect, not an application defect.** The connector catalogue needs the lineage permission, which the executive role deliberately lacks. This is the same rule as `/api/audit` (R-03). The UI calls it with the default people-analytics role and loads correctly: the browser step in the same runs passed. The runner now checks both directions: 403 as executive and 200 as people analytics. |
+
+All four post-fix failures were caused by R-05. The post-fix result is reported as 16/20, not 20/20, because a runner error is not a pass.
+
+## Final campaign (label `final`, same master seed, same 20 seeds and inputs, runner with R-05 fixed)
+
+Result: **20 Pass, 0 Fail, 0 Blocked**, with 0 defect observations in 22.0 minutes. No production file changed. Seeds and scenario IDs are unique.
+In every one of the 20 runs, the engine ran, the scenario was recomputed in-process, and the browser step ran.
+
+## Defects found after the final campaign: fresh-install testing
+
+The campaign starts its QA server from the developer's working copy. That working copy holds files that a fresh `git clone` does not.
+A separate check was therefore run. The private repository was cloned into an empty folder, and only the documented setup steps were run
+(`calibrate`, `export`, start the server). Then every API route and every page was loaded in a real browser. This check found two more application defects.
+
+| ID | Severity | Symptom | Root cause | Fix | Regression test / re-check |
+|---|---|---|---|---|---|
+| D-06 | High | On a fresh clone, the Data Science Lab (the front page), the Data Pipeline view and `/api/observatory/pipeline` returned HTTP 500 (`FileNotFoundError: data/gold/catalog.json`). A user saw nothing load. | The data-lake catalogue is written only by `python -m simplify.cli train`, which the documented setup does not include. `lab.py` read the file directly. In the working copy the file existed from an earlier `train` run, so neither pytest nor the campaign (whose QA server read that file at its fixed path) could see the failure. | `lab.py` calls `lake.build()`, which builds the catalogue (about 1.4 s) when it is missing and reads it otherwise | `test_lab_builds_catalog_when_missing`. It fails on the pre-fix code and passes after the fix. On the fresh clone after the fix, all 37 parameterless GET API routes return 200. |
+| D-07 | Low | When the user moved to another page before the current one had finished loading, the earlier page's late data raised `Cannot set properties of null` in the browser console. Seen on the 3D twin, feasibility and new-information pages. | Asynchronous page renderers wrote into elements of a page that was no longer shown | `go()` ignores errors from a page the user has already left, while errors on the page being viewed still surface. The two late callbacks (new-information history, feasibility reload) check that their element still exists. | `qa/page_sweep.js` loads all 27 pages in Chromium. Before the fix: 3 page errors. After the fix: 0 errors in two consecutive sweeps, with all 27 pages loaded and no `undefined`/`NaN` text. |
+
+| ID | Isolation observation |
+|---|---|
+| I-02 | The QA server writes only to its isolated database, exports and gold folder. A few modules read reference files at fixed paths under `data/` (for example the data-lake catalogue and the bronze manifest), so the QA server *reads* some production reference files. Nothing was written there: the full SHA-256 fingerprint of all 69 files under `data/` and `outputs/` was identical before and after the final campaign. This read path is why D-06 was invisible to the campaign, and why the fresh-clone sweep is now part of the release checks. |
+
+## Defect totals
+
+| | Count | IDs |
+|---|---|---|
+| Application defects found | 7 | D-01 … D-07 |
+| Application defects fixed, with a regression test or re-check | 7 | all |
+| Application defects outstanding | 0 | none known |
+| Runner (test-script) defects found and fixed | 5 | R-01 … R-05 |
+| Isolation observations | 2 | I-01 (GIF recording overlapped the initial campaign; explained), I-02 (read-only use of production reference files) |
