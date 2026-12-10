@@ -1097,7 +1097,7 @@ This repository includes [`.github/copilot-instructions.md`](.github/copilot-ins
 ## 39. The automated tests and the 20-run QA campaign
 
 ```bash
-python -m pytest -q
+python -m pytest -q        # 80 tests, about 3 minutes
 ```
 
 | Test file | Tests | What it proves, in plain words |
@@ -1107,6 +1107,7 @@ python -m pytest -q
 | `test_finance.py` | 8 | NPV matches an independent calculation. Nothing is double-counted. Capacity is never counted as cash. No saving appears before the first exit. A higher discount rate gives a lower NPV. |
 | `test_exports_reproducibility_consistency.py` | 20 | All required CSV files exist and are valid, with one CEO root and layers ≤ 7. Exports come from the memo's scenario. The memo, the reconciliation and the strategy page name the same option. The same seed gives identical results. |
 | `test_copilot_and_disclosure.py` | 14+ | The Copilot refuses individual ranking and prompt injection, never states a number the tools did not produce, uses no external AI by default, and tells the same mandate story as the memo. Telemetry stores no question text. Qwen is never shown as active without proof. Routing respects capability health. |
+| `test_qa_regressions.py` | 22 | One test for each bug the QA campaign found: unusual random seeds no longer crash the org generator, nonsense inputs are refused with a reason, a brand-new install's Data Pipeline page works, and an unresolved fact is always called UNRESOLVED. |
 
 **The randomized QA campaign** (`qa/`) runs 20 independent end-to-end tests of the whole application, each with its own seed, scenario and inputs. It covers the API, the engine, the Copilot, exports, persistence and the browser UI, including deliberate failure cases. The scorecard is in [`qa/randomized_20_run_summary.md`](qa/randomized_20_run_summary.md), and every run is listed in `qa/randomized_20_run_results.csv`.
 

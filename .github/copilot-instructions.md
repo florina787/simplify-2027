@@ -31,7 +31,7 @@ Then open **http://localhost:8027**.
 ```bash
 python -m pytest -q                    # ~3 min; expect all tests to pass
 python -m simplify.reconcile           # ~3 min; re-checks options A–E and writes outputs/strategy_reconciliation.json
-python qa/run_campaign.py              # 20-run randomized end-to-end QA campaign (needs the app running on :8027)
+python qa/run_campaign.py --label mine  # 20-run randomized QA campaign; starts its own isolated server on :8127 (~15-25 min)
 ```
 
 ## 3. Where things are

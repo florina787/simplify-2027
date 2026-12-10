@@ -2,7 +2,7 @@
 
 Run on 10 Dec 2026, Python 3.13.18, pytest 9.1.1, Linux container. Command: `python -m pytest -q`.
 
-**Result: 58 passed, 0 failed, 0 skipped. Run time 166 s.** There were 10 warnings, all `datetime.utcnow()` deprecation notices.
+**Result: 80 passed, 0 failed, 0 skipped. Run time 183 s.** (58 before the QA campaign; 22 regression tests added for the defects it found.) There were 10 warnings, all `datetime.utcnow()` deprecation notices.
 
 ## Suites
 
@@ -13,6 +13,7 @@ Run on 10 Dec 2026, Python 3.13.18, pytest 9.1.1, Linux container. Command: `pyt
 | `test_finance.py` | 8 | NPV equals an independent recomputation, net identity (no double counting), revenue scenario excluded, capacity is not cash, no savings before the first exit, totals consistent, manager-cost formula, NPV falls as the discount rate rises |
 | `test_exports_reproducibility_consistency.py` | 20 | 11 required CSVs present and non-empty, one root in current and future CSVs, future layers ≤ 7, layer distribution sums to in-scope headcount, exports come from the reference scenario, reconciliation matches the reference, memo names the decision-record option, full-size org generation and scenario runs reproducible with a fixed seed |
 | `test_copilot_and_disclosure.py` | 14 | Refuses individual ranking and prompt injection, declines unsupported questions, every number in an answer comes from tool output, numeric guard rejects invented numbers, template provider used when no model is reachable, model ranking vs proposal disclosed, external LLM off by default, Copilot mandate status matches the memo, session capture validated, no question text stored in telemetry, Qwen never shown active unless verified, router respects capability health, planned capabilities never routed |
+| `test_qa_regressions.py` | 22 | One test per defect found by the randomized QA campaign (`qa/randomized_20_run_failures.md`): generator survives seeds that crashed it and leaves the seed-2027 organisation identical person for person; 13 invalid-override cases rejected with a reason; valid and default parameters accepted; API answers 422 before running the engine; Data Pipeline works on a fresh database; unresolved facts labelled UNRESOLVED in retrieval; unhandled errors return a JSON 500. All six defect tests fail on the pre-fix code. |
 
 The write tests (session log and telemetry) use a temporary SQLite file through the `tmp_db` fixture, so test rows never enter the application's own data.
 
