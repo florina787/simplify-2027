@@ -22,9 +22,9 @@ python -m uvicorn app.api:app --port 8027
 Then open **http://localhost:8027**. That is the front page; the feature showcase is at **http://localhost:8027/#features**, the Lab at **/#lab** and the Decision Copilot at **http://localhost:8027/#copilot**.
 
 **Already cloned it before?** Get the latest version first: `git pull`, then restart the server (Ctrl+C, then the `uvicorn` line again).
-The Copilot rebuild and the fixes for the chat "HTTP 500" are in commit `300b0db` or later (`git log --oneline -1`).
+The latest version (front page, features page, answers under 5 s) is commit `e0d119b` or later (`git log --oneline -1`).
 
-- The first visit to *Strategy Frontier*, *Scenario Compare* or *Org Design Studio* takes about 90 s, because it runs five full futures. After that the results are cached.
+- After the server starts, it pre-computes the main scenarios in a background worker process (about 40 s). Pages and answers work during that time. Afterwards, each chart page draws in under 2 s and a Copilot what-if with new values takes about 4 s. Measured on a 4-core machine; slower machines take longer.
 - If port 8027 is busy, use `--port 8028` and open that port instead.
 - If `pip install` fails on `torch` or `lightgbm`, the app still runs without them. Torch is not used, and LightGBM is only needed for `python -m simplify.cli train`. Install the rest with:
   `pip install pandas numpy scipy networkx scikit-learn pyarrow fastapi uvicorn httpx pydantic pytest python-multipart pypdf openpyxl python-docx pdfplumber reportlab statsmodels`
@@ -32,7 +32,7 @@ The Copilot rebuild and the fixes for the chat "HTTP 500" are in commit `300b0db
 ## 2. Check it works
 
 ```bash
-python -m pytest -q                    # ~3 min; expect all tests to pass
+python -m pytest -q                    # ~1.5 min; expect 119 passed
 python -m simplify.reconcile           # ~3 min; re-checks options A–E and writes outputs/strategy_reconciliation.json
 python qa/run_campaign.py --label mine  # 20-run randomized QA campaign; starts its own isolated server on :8127 (~15-25 min)
 ```
