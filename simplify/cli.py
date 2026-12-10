@@ -62,6 +62,8 @@ def main(argv: list[str]) -> None:
         print(calibrate().to_string(index=False))
     if cmd in ("export", "all"):
         print(json.dumps(S.export_csvs(), indent=1))
+        from . import compliance
+        print("required CSVs:", compliance.export_required())
     if cmd in ("train", "all"):
         from . import ml
         r = ml.train_all()

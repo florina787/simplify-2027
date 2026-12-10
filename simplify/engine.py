@@ -264,7 +264,7 @@ def run(overrides: dict | None = None, monte_carlo: bool = True, mc_n: int = 600
         risks.append(dict(level="Med", risk=f"{u}: some managers exceed the operational span limit", detail=f"max span {v} vs limit {cap[u]}"))
     if any(f["flag_four_fifths"] or f["flag_significant"] for f in fairness):
         risks.append(dict(level="High", risk="Adverse-impact screen flagged", detail="See fairness table; requires counsel review before notices."))
-    risks.append(dict(level="Med", risk="Top-rated manager attrition", detail=f"~{extra_loss:,.0f} extra regretted departures in 12 months (1.8x) on {top_kept:,} top-rated kept managers"))
+    risks.append(dict(level="Med", risk="Top-rated manager attrition", detail=f"~{extra_loss:,.0f} extra regretted departures in 12 months ({p['top_mult']:.1f}x attrition multiplier after retention budget) on {top_kept:,} top-rated kept managers"))
     if len(red) < p["redeploy_rate"] * len(dd) - 1:
         risks.append(dict(level="Med", risk="Redeployment capacity below target rate", detail=f"{len(red):,} matched vs {p['redeploy_rate']*len(dd):,.0f} targeted"))
     # contingent load hidden from spans

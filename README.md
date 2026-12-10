@@ -1,675 +1,1246 @@
-# Simplify 2027: a plain-English guide
+# Simplify 2027: The Flattening, explained for everyone
 
-> **What this is:** a decision tool for one question:
-> *"How should a very large bank remove management layers and cut people-manager cost, without breaking the bank?"*
+> **Repository:** [github.com/florina787/simplify-2027](https://github.com/florina787/simplify-2027) (private: ask the owner for access)
 >
-> **Who this guide is for:** anyone. You don't need to know coding, statistics or HR jargon. Every term is explained the first time it appears.
+> **What this is:** a decision tool, a set of calculations and a written recommendation for one question a bank's board asked:
+> *"How do we remove management layers and cut the cost of people managers by 25% by the end of 2027, without breaking the bank?"*
+>
+> **Who this guide is for:** anyone. You do not need to know coding, statistics, finance or HR language. Every word is explained the first time it appears. Every number comes with four answers: **what it is**, **how it was worked out**, **why anyone should care**, and **what it does *not* tell you**.
 
-![Tour of the app](docs/readme/gif_tour.gif)
+![A one-minute tour of the app](docs/assets/gifs/01-product-overview.gif)
 
-*A quick tour: the app has a chat assistant on the left and charts on the right. Every number on screen comes from a calculation, not from the AI's imagination.*
+*A one-minute tour, recorded from the running app. Nothing in these recordings was drawn by hand: every chart is the app showing a calculation it has just done.*
+
+> **Important.** All employee records in this project are **synthetic**: computer-generated pretend people, made to match public statistics about the bank. No real person's data is used. The bank's board rules and executives' positions come from a fictional case exercise. Public facts about the bank come only from public filings.
 
 ---
 
 ## Contents
 
-1. [The story in 60 seconds](#1-the-story-in-60-seconds)
-2. [Words you will see (mini-dictionary)](#2-words-you-will-see-mini-dictionary)
+**Part I: The story**
+1. [The story in two minutes](#1-the-story-in-two-minutes)
+2. [The people in the room](#2-the-people-in-the-room)
 3. [The five rules the board set](#3-the-five-rules-the-board-set)
-4. [Where we start today](#4-where-we-start-today)
-5. [How the tool works, step by step](#5-how-the-tool-works-step-by-step)
-6. [What the plan does: before vs after](#6-what-the-plan-does-before-vs-after)
-7. [Five different ways to do it (strategy options)](#7-five-different-ways-to-do-it-strategy-options)
-8. [The Consequence Simulator: "What happens if we decide X?"](#8-the-consequence-simulator-what-happens-if-we-decide-x)
-9. [A tour of every screen](#9-a-tour-of-every-screen)
-10. [How to read each chart](#10-how-to-read-each-chart)
-11. [What is real, what is made up, and what is a guess](#11-what-is-real-what-is-made-up-and-what-is-a-guess)
-12. [Safety rules built into the tool](#12-safety-rules-built-into-the-tool)
-13. [What is NOT done (honest list)](#13-what-is-not-done-honest-list)
-14. [How to run it yourself](#14-how-to-run-it-yourself)
-15. [Where everything lives (file map)](#15-where-everything-lives-file-map)
+4. [The answer on one page](#4-the-answer-on-one-page)
+
+**Part II: Every number, explained**
+
+5. [How to read a number in this guide](#5-how-to-read-a-number-in-this-guide)
+6. [Where the bank starts today](#6-where-the-bank-starts-today)
+7. [Layers: how deep the tree is](#7-layers-how-deep-the-tree-is)
+8. [Spans: how big each team is](#8-spans-how-big-each-team-is)
+9. [Manager cost: the 25% rule](#9-manager-cost-the-25-rule)
+10. [What happens to people](#10-what-happens-to-people)
+11. [Unit by unit: who changes most](#11-unit-by-unit-who-changes-most)
+12. [The money](#12-the-money)
+13. [Uncertainty: how wrong could the money be?](#13-uncertainty-how-wrong-could-the-money-be)
+14. [Time: can it be done by 31 December 2027?](#14-time-can-it-be-done-by-31-december-2027)
+15. [Fairness and the law](#15-fairness-and-the-law)
+16. [Hidden risks: good people leaving, invisible workers, AI](#16-hidden-risks-good-people-leaving-invisible-workers-ai)
+
+**Part III: Choosing between five futures**
+
+17. [The five options](#17-the-five-options)
+18. [How the computer ranks them, and why the memo disagrees](#18-how-the-computer-ranks-them-and-why-the-memo-disagrees)
+19. [The six tensions](#19-the-six-tensions)
+
+**Part IV: A tour of the app**
+
+20. [Data Science Lab: where the data comes from](#20-data-science-lab-where-the-data-comes-from)
+21. [Org Design Studio: watch the organisation reshape itself](#21-org-design-studio-watch-the-organisation-reshape-itself)
+22. [Scenario Compare: five futures side by side](#22-scenario-compare-five-futures-side-by-side)
+23. [Strategy Frontier](#23-strategy-frontier)
+24. [Financial Impact](#24-financial-impact)
+25. [Workforce & Org](#25-workforce--org)
+26. [Risk & Controls](#26-risk--controls)
+27. [Executive Copilot: the chat assistant](#27-executive-copilot-the-chat-assistant)
+28. [Leadership Session: running the two-hour meeting](#28-leadership-session-running-the-two-hour-meeting)
+29. [System Observatory: is the tool itself healthy?](#29-system-observatory-is-the-tool-itself-healthy)
+30. [Reproducibility: same inputs, same answer](#30-reproducibility-same-inputs-same-answer)
+31. [Capability Map: what works today and what is planned](#31-capability-map-what-works-today-and-what-is-planned)
+32. [Other screens](#32-other-screens)
+
+**Part V: Trust**
+
+33. [What is real, what is pretend, and what is a guess](#33-what-is-real-what-is-pretend-and-what-is-a-guess)
+34. [The public facts, and the seven we could not find](#34-the-public-facts-and-the-seven-we-could-not-find)
+35. [Safety rules built into the tool](#35-safety-rules-built-into-the-tool)
+36. [What is not done (honest list)](#36-what-is-not-done-honest-list)
+
+**Part VI: Running and checking it**
+
+37. [Run it yourself](#37-run-it-yourself)
+38. [Run it with GitHub Copilot](#38-run-it-with-github-copilot)
+39. [The automated tests and the 20-run QA campaign](#39-the-automated-tests-and-the-20-run-qa-campaign)
+40. [Technology inventory](#40-technology-inventory)
+41. [Where the data comes from (provenance)](#41-where-the-data-comes-from-provenance)
+42. [Where everything lives](#42-where-everything-lives)
+43. [Glossary A–Z](#43-glossary-az)
 
 ---
 
-## 1. The story in 60 seconds
+# Part I: The story
 
-Imagine a company as a **family tree**, with the CEO at the top. Everyone has one boss, who has a boss, and so on up to the CEO.
+## 1. The story in two minutes
 
-In this bank (about **194,000 people**) the tree has become very **tall and thin**:
+Picture a company as a **family tree turned upside down**. The chief executive (CEO) sits at the top. Everyone has exactly one boss, that boss has a boss, and so on up to the CEO.
 
-- Some people have **15 bosses above them** before you reach the CEO.
-- Many managers look after only **1 to 5 people**.
-- Managers cost about **$6.75 billion a year** in pay and benefits.
+This bank has about **194,000 employees**, and over the years its tree has grown **tall and thin**:
 
-The board wants a **shorter, wider tree**: fewer levels, bigger teams per manager, and 25% less spent on managers, all by **31 December 2027**.
+- Some people have **15 bosses stacked above them** before you reach the CEO.
+- More than half of all managers look after **5 people or fewer**.
+- Managers cost the bank about **$6.75 billion a year** in pay and benefits.
 
-This tool:
+A tall, thin tree is slow. Decisions travel up and down many levels, and many managers spend their time managing other managers. The board wants a **shorter, wider tree**: fewer levels, bigger teams, a quarter less spent on managers, and all of it done by **31 December 2027**.
 
-1. Builds a **realistic pretend copy** of the bank's org chart (called *synthetic data*, explained below).
-2. Applies the board's rules to it and **calculates** the new org chart.
-3. Shows the **money, people, risk and time** effects.
-4. Lets leaders try **"what if we did it differently?"** and see the consequences instantly.
-5. Has a **chat assistant** that explains results in plain words. It is never allowed to invent numbers.
+That sounds simple. It isn't, because:
+
+- the **Risk department** says its teams must stay small so that control work is properly supervised;
+- **HR** says the change should come from moving people into new jobs, not from firing them;
+- **Finance** wants the savings to be real cash, not "savings on paper";
+- the **deadline** is only about a year away, and in several countries notice periods and consultation rules take months.
+
+This project does five things:
+
+1. **Builds a realistic pretend copy of the bank's organisation chart.** This is called *synthetic data*: 194,369 computer-generated people, tuned so that the overall shape matches what is publicly known and what the case gave us.
+2. **Applies the board's rules to it** and calculates a new organisation chart, unit by unit, using a mathematical optimiser (explained in [§9](#9-manager-cost-the-25-rule)).
+3. **Works out the consequences**: money, people, fairness, legal steps, risk and time.
+4. **Runs five different strategies** through the same engine, so they can be compared fairly.
+5. **Lets leaders explore** "what if we did it differently?" in a web app. Its chat assistant explains results but is **never allowed to invent a number**.
 
 ```mermaid
 flowchart LR
     A[Public facts<br/>about the bank] --> B[Pretend org chart<br/>194,369 people]
-    B --> C[Apply board rules]
-    C --> D[New org chart]
-    D --> E[Money / People / Risk / Time]
-    E --> F[Charts + Chat assistant]
+    B --> C[Apply the board's<br/>five rules]
+    C --> D[New org chart<br/>per strategy]
+    D --> E[Money · People · Fairness<br/>· Law · Risk · Time]
+    E --> F[Charts, memo<br/>and chat assistant]
     F --> G[Leaders decide]
 ```
 
-**Humans make the final decisions.** The tool never picks who loses their job.
+**Humans make the final decisions.** The tool calculates *how many* manager roles each unit could remove. It never decides *which person* loses a job.
 
 ---
 
-## 2. Words you will see (mini-dictionary)
+## 2. The people in the room
 
-| Word | Plain meaning | Example |
+The case puts five senior leaders around the table. Each wants something reasonable, and their wishes collide. Understanding them is the key to understanding the numbers.
+
+| Who | What they say | What the numbers show (details later) |
 |---|---|---|
-| **Layer** | How many steps down from the CEO you are. CEO = layer 1, the CEO's direct team = layer 2, and so on. | A branch teller might be at layer 11. |
-| **Span** (or *span of control*) | How many people report **directly** to one manager. | A manager with 8 people in their team has a span of 8. |
-| **Direct report** | Someone whose boss is you. | |
-| **People manager** | Anyone with at least one direct report. | |
-| **Flattening** | Removing layers so the tree gets shorter and wider. | |
-| **Mandate** | A rule the board has set that must be met. | "Average span at least 8." |
-| **Synthetic data** | Realistic **pretend** records, generated by a computer to match public statistics. No real employee is in this tool. | |
-| **Baseline** | The "today" picture before any change. | |
-| **Scenario** | One version of the future, made from a set of choices. | "Cut 25%, redeploy half." |
-| **Redeploy** | Move a manager whose role goes away into a different open job, instead of letting them go. | |
-| **Involuntary exit** | Someone leaves because their role was removed (not by choice). | |
-| **Severance** | One-off payment to people who leave involuntarily. | |
-| **Run-rate saving** | How much less the bank spends **per year** once changes are complete. | |
-| **NPV (Net Present Value)** | All future savings minus all costs, added up over 5 years, with money later counted as worth a bit less than money today. One number for "is it worth it overall?" | |
-| **Payback** | The month when total savings first exceed total costs. | |
-| **Contingent workers** | Contractors and temps who aren't on the HR system but still need managing. | 21,381 in this model. |
-| **Exception** | A unit the Operating Committee lets off a rule for a good reason. | Risk team keeps smaller teams. |
-| **IRM** | Independent Risk Management: the people who check the bank isn't taking dangerous risks. | |
-| **CIB, WIM, CB, CBL** | Business units: Corporate & Investment Banking, Wealth & Investment Management, Commercial Banking, Consumer Banking & Lending. | |
-| **Deterministic** | Same inputs give exactly the same answer every time. No randomness, no AI guessing. | |
-| **Seed** | A fixed starting number for the random generator, so "random" data comes out identical every run. We use **2027**. | |
+| **The Board** | "Seven layers, teams of at least 6, average team of 8, a quarter off manager cost, by end of 2027." | All five rules can be met, but the deadline has only **3.6 weeks of spare time** ([§14](#14-time-can-it-be-done-by-31-december-2027)). |
+| **CFO** (Chief Financial Officer: in charge of money) | "25% of managers is roughly 14,000 roles." | 14,092 is 25% of **senior officers** (VP and above), not of people managers. 25% of the 30,228 people managers is 7,557, and the cost target is met by removing about **6,900** roles ([§19](#19-the-six-tensions)). |
+| **CRO** (Chief Risk Officer: in charge of risk control) | "Risk teams must stay at 6 people or fewer per manager." | If Risk keeps spans of 6, it **cannot fit** its 15,549 people into 7 layers, and every other unit must average **8.24** to compensate ([§19](#19-the-six-tensions)). |
+| **CHRO** (Chief HR Officer) | "Redesign, not exits." | Normal leaving (attrition) frees only about **34%** of the roles by the deadline. The rest need redeployment or exits ([§19](#19-the-six-tensions)). |
+| **Operating Committee (OC)** | Must approve any exception to the rules. | The recommended option needs **two exceptions** approved (EX-01 and EX-03) ([§4](#4-the-answer-on-one-page)). |
 
 ---
 
 ## 3. The five rules the board set
 
-| # | Rule in plain words | Measured how |
+These are called **mandates** (M1–M5) throughout the app.
+
+| # | The rule in plain words | How it is measured | Why the board cares |
+|---|---|---|---|
+| **M1** | Nobody sits **deeper than layer 7** (the CEO is layer 1). | For every person, count how many bosses are above them, plus one. | Fewer layers mean decisions travel faster and information gets less distorted. |
+| **M2** | Every manager has **at least 6** direct reports, unless the Operating Committee approves an exception. | For every manager, count the people who report straight to them. | A manager with 2 reports is often doing an individual job with a management title and cost. |
+| **M3** | The **average** team size is **at least 8**. | Total direct reports ÷ number of managers. | One number that shows whether the organisation as a whole has become wider. |
+| **M4** | Spending on people managers falls by **25%**. | Pay plus benefits of all managers, before vs after. | The financial point of the exercise. |
+| **M5** | All of the above **by 31 December 2027**. | A project plan with task dependencies (which task must finish before the next can start). | Shareholders were promised a date. |
+
+**Every rule is checked twice, by two separate pieces of code:**
+
+1. The **engine** that builds the new organisation chart checks them.
+2. An **independent checker** (`simplify/strategy.py → validate_mandates`, plus a recount in `simplify/reconcile.py`) rebuilds layers and spans from nothing but the raw "who reports to whom" links and checks again.
+
+They currently agree for all five strategies, and an automated test fails if they ever disagree.
+
+**Each rule ends in one of three results:**
+
+| Result | Meaning | Example |
 |---|---|---|
-| **M1** | Nobody sits **deeper than layer 7**. | Walk the tree from the CEO and count steps for every person. |
-| **M2** | Every manager has **at least 6** direct reports (unless the Operating Committee approves an exception). | Count direct reports per manager. |
-| **M3** | The **average** team size is **at least 8**. | Total direct reports ÷ number of managers. |
-| **M4** | Spending on people managers falls **25%**. | Sum of manager pay and benefits, before vs after. |
-| **M5** | All of the above done **by 31 Dec 2027**. | Project plan with task dependencies. |
+| **PASS** | Met with no conditions. | M1 for every option: nobody below layer 7. |
+| **CONDITIONAL** | Met only if something outside the model happens: an exception is approved, or a thin time buffer holds. | M2 for option C: 191 small teams remain, all in units that have asked for an exception. |
+| **FAIL** | Not met. | M5 for option E: it finishes 22 weeks late. |
 
-The tool checks these rules **twice**, using two separate pieces of code:
-
-1. The **engine** that builds the new org chart checks them.
-2. An **independent checker** (`simplify/strategy.py → validate_mandates`) rebuilds layers from raw "who reports to whom" links and checks again.
-
-If the two disagree, the screen shows it. They currently agree.
-
-Results can be **PASS**, **FAIL**, **CONDITIONAL** (passes only because of an approved exception, or with a thin time buffer) or **NOT VALIDATED** (can't be proven without real bank data).
+A rule is **never** shown as PASS when it only passes because of an exception. That would hide something leaders need to know, so the tool says CONDITIONAL instead.
 
 ---
 
-## 4. Where we start today
+## 4. The answer on one page
 
-All figures below come from the synthetic baseline (seed 2027), which is tuned to match public statistics.
+The full argument is in [`docs/DECISION_MEMO.md`](docs/DECISION_MEMO.md), which runs to three pages. In short:
 
-| Measure | Today |
-|---|---|
-| Employees in scope | **191,842** (Internal Audit is excluded, as it must stay independent) |
-| People managers | **30,228** (15.8% of staff) |
-| Average team size | **6.35** (target: 8) |
-| Typical (median) layer | **8** |
-| Deepest layer | **16** (target: 7) |
-| People below layer 7 | **132,623** (69%) |
-| Managers with fewer than 6 reports | **17,640** |
-| Manager cost per year | **$6.75 billion** |
-| Contractors directed by managers | **8,552** of 21,381 |
+**The proposal: option C, "Differentiated redesign".** It flattens the whole bank to 7 layers and an average team of 8, and cuts manager cost by 25.05%. But it **leaves Risk (IRM) and Corporate & Investment Banking (CIB) almost untouched**: their manager numbers fall by only 1% and 8%.
 
-**In one sentence:** the tree is twice as deep as allowed, and most managers have small teams.
+**Two numbers to keep in mind:**
 
----
+- **The computer's top score goes to option A**, "Radical flattening": 0.667 against C's 0.465 under the default weights. A is worth **$1.51 billion more** in today's money because it cuts deeper.
+- **The memo still proposes C.** This is a human judgement. A cuts Risk managers by 44% and CIB managers by 48%, at a time when the bank is trying to show regulators that it has strong controls. The computer's risk score does not capture that danger well (see [§18](#18-how-the-computer-ranks-them-and-why-the-memo-disagrees)).
 
-## 5. How the tool works, step by step
+| | Option C (proposed) | Option A (model's top score) |
+|---|---|---|
+| Value over 5 years in today's money (NPV) | $5.96bn | $7.47bn |
+| People who lose their job involuntarily | 3,261 | 6,126 |
+| Risk managers removed | 1% | 44% |
+| Rules met | M1, M3, M4 PASS; **M2 and M5 CONDITIONAL** | M1–M4 PASS; M5 CONDITIONAL |
 
-### Step 1: Gather public facts
+- **The price of choosing C:** $1.51bn of value given up, which is about **$0.53m for each involuntary exit avoided**.
+- **The condition:** the Operating Committee must approve exceptions EX-01 and EX-03 for 191 small teams in IRM and CIB.
+- **The fallback if they refuse:** option D (AI-led), with Risk teams allowed up to 10 people.
 
-Public filings and research (for example published headcount, cost and pay figures) form a **fact base**. Every fact records:
-
-- **where it came from**;
-- **what kind of fact it is**:
-  - **GIVEN**: from the case.
-  - **RESEARCHED**: from a public source.
-  - **DERIVED**: calculated from other facts.
-  - **ASSUMED**: our best guess, clearly marked.
-
-If a source could not be opened, it is marked **unavailable**. It is never guessed. See `outputs/fact_base.csv` and `docs/submission/ASSUMPTION_REGISTER.csv` (61 assumptions, each with owner and sensitivity).
-
-### Step 2: Build a pretend bank
-
-The computer generates **194,369 pretend employees**. Each has a unit, a job level, pay, a boss, age and tenure. Their shape is tuned until it matches the public numbers.
-
-The **calibration table** (`outputs/calibration_table.csv`) proves the match. For example:
-
-- "34% of managers have 1–3 reports": target vs. model.
-- "maximum layer 16": target vs. model.
-
-### Step 3: Design the new org chart
-
-An **optimiser** decides how many managers each unit needs. An optimiser is a maths solver that finds the best answer that obeys all the rules. Ours is a *MILP* (Mixed-Integer Linear Program), solved with the open-source HiGHS solver.
-
-Then teams are merged, layers are collapsed, and every employee gets a valid new boss. Nobody is left without one.
-
-### Step 4: Work out what happens to people
-
-For every manager role removed, the tool works out what happens:
-
-- Can they be **redeployed** into an open job? This is matched against modelled openings, capped by the redeployment rate.
-- Or do they **exit**, and with what severance?
-
-It also tracks:
-
-- who gets a **new boss**;
-- **fairness checks** (does any age or gender group get hit harder?);
-- **legal notice** timelines.
-
-### Step 5: Work out the money
-
-The finance model sorts money into separate buckets that are **never mixed**:
-
-- **Cash savings**: money actually not spent anymore.
-- **Avoided cost**: money you *would* have spent on hiring, now not needed. This is real, but it isn't a cut.
-- **One-time costs**: severance, retention bonuses, training, AI tooling.
-- **AI capacity**: hours freed up by AI. This is **capacity, not cash**, unless you actually don't back-fill the role.
-
-### Step 6: Check the rules, risks and timeline
-
-- The independent rule checker runs (see section 3).
-- The **bottleneck radar** applies 15 written rules, such as "Is the Risk team losing more than 30% of its managers?". Each rule has an owner and a fix.
-- The **project plan** (13 tasks, from data sign-off to final audit) checks the 31 Dec 2027 deadline.
-
-### Step 7: Explain it
-
-The **chat assistant** answers questions in a maximum of 3 bullet points.
-
-- It calls the same calculation functions as the charts.
-- A **numeric guard** blocks any answer containing a number that the calculations didn't produce.
-- By default it runs as a template (deterministic) assistant: no external AI service is called.
-
-```mermaid
-flowchart TB
-    subgraph Data
-      F[Fact base] --> G[Synthetic org<br/>seed 2027]
-    end
-    subgraph Engine
-      G --> O[Optimiser<br/>how many managers per unit]
-      O --> R[Rebuild tree<br/>every person gets a boss]
-      R --> P[People outcomes<br/>redeploy / exit / new boss]
-      R --> M[Money<br/>cash vs avoided vs one-time]
-    end
-    subgraph Checks
-      R --> V[Independent rule checker]
-      P --> B[Bottleneck rules]
-      M --> T[Timeline / deadline]
-    end
-    V & B & T --> UI[Screens + Chat]
-```
+The proposal is written as **"PROPOSED by the candidate, pending Operating Committee decision"**. It lives in one file (`simplify/decision_record.py`). The memo, the data exports, the app and the chat assistant all read from that file, so they can never disagree.
 
 ---
 
-## 6. What the plan does: before vs after
+# Part II: Every number, explained
 
-These figures are for the default plan ("today's plan", scenario V0).
+## 5. How to read a number in this guide
 
-### The tree gets shorter
+Every number in this project carries a **label** saying where it comes from. This is the most important habit in the whole project:
+
+| Label | Meaning | Example |
+|---|---|---|
+| **Researched** | Taken from a public document, with page and date recorded. | Headcount 194,369 (quarterly filing, 30 Sep 2026). |
+| **Given** | Stated by the case exercise. | 15.8% of employees are managers. |
+| **Derived** | Calculated from other data by a fixed rule. | Average team size 6.35. |
+| **Modelled** | Calculated by the engine using assumptions. | NPV $5.96bn. |
+| **Assumed** | A reasoned guess, written down with a range. | Discount rate 10% (range 4–15%). |
+| **Measured** | Recorded by the app about itself (speed, errors). | API availability. |
+| **Unresolved** | We looked and could not verify it, so we do not use a number. | The bank's severance plan terms. |
+
+Wherever the app shows a number, a small code such as **ORG-01** or **FIN-10** sits beside it, pointing to the exact calculation. The full list is in [`docs/METRIC_DICTIONARY.md`](docs/METRIC_DICTIONARY.md). It covers 24 metrics, and for each one gives the formula, numerator, denominator, unit, population, period, source, classification, purpose, interpretation, example, limitations and code location.
+
+**All "after" numbers in this guide are for the proposed option C** (scenario `SC-fdf27712914e`) unless they say otherwise.
+
+---
+
+## 6. Where the bank starts today
+
+| Number | Value | What it means | Why it matters |
+|---|---|---|---|
+| **Headcount** | **194,369** | Everyone employed, including the CEO and Internal Audit. *Researched* (quarterly filing). | The size of the whole problem. The pretend bank is built to exactly this size. |
+| **In-scope employees** | **191,842** | Everyone except **Internal Audit** (2,527 people), which must stay independent of management decisions. *Scope rule, stated.* | Every percentage in M1–M4 uses this as its base. Changing the scope changes every ratio, so the rule is written down, not hidden. |
+| **People managers** | **30,228** | Anyone with at least one person reporting to them. Job titles are ignored; only reporting lines count. *Derived.* | These are the people whose cost M4 must cut by 25%. |
+| **Manager share** | **15.8%** | Managers ÷ employees. *Given target, matched exactly.* | About one in six employees is a manager. |
+| **Average team size (span)** | **6.35** | Direct reports ÷ managers. *Derived.* | Must reach 8 (M3). |
+| **Median layer** | **8** | Half of employees sit at layer 8 or above, half at 8 or below. *Given target.* | Even the typical employee is one layer too deep. |
+| **Deepest layer** | **16** | The furthest anyone is from the CEO. *Given target.* | Must become 7 (M1). |
+| **Below layer 7** | **132,623 (69%)** | People deeper than layer 7. *Derived.* | Under M1, every one of them must end up with a shorter chain of bosses. |
+| **Managers with fewer than 6 reports** | **17,640** | Teams that break M2 today. *Derived.* | More than half of all managers. |
+| **Manager cost** | **$6.75bn a year** | Pay × 1.30 (benefits and overheads) for all in-scope managers, CEO excluded. *Derived from assumptions.* | The amount that must fall by $1.69bn for M4. |
+| **Contingent workers** | **21,381** | Contractors and agency staff, not employees. **8,552** of them take daily direction from a manager. *Modelled.* | They are invisible in headcount but real work for managers ([§16](#16-hidden-risks-good-people-leaving-invisible-workers-ai)). |
+
+**In one sentence:** the tree is more than twice as deep as allowed, and most managers have small teams.
+
+**How we know the pretend bank looks like the real one.** We checked **19 targets**, including headcount, team-size mix, layers, pay, age, tenure and the share of women among managers. All 19 are within tolerance (`outputs/calibration_table.csv`). For example:
+
+| Target | Given | Pretend bank |
+|---|---|---|
+| Managers with 1–3 reports | 34% | 34% |
+| Managers with 4–7 reports | 37% | 37% |
+| Managers with 8–14 reports | 22% | 22% |
+| Managers with 15+ reports | 7% | 7% |
+| Share of people below layer 7 | 69% | 69% |
+| Median employee pay | $82,044 (proxy statement) | $82,044 |
+| Women among managers | 44% | 44% |
+| Manager median age / tenure | 46 / 11 years | 46 / 11 years |
+
+*What this does not tell you:* each statistic matches on its own, but combinations of them (for example "team size **in Wealth Management**") are plausible guesses, not copies of the real bank.
+
+---
+
+## 7. Layers: how deep the tree is
+
+**What a layer is.** The CEO is layer 1, the CEO's direct reports are layer 2, their reports are layer 3, and so on. The computer works this out for all 194,369 people by walking up the chain of bosses. If it ever finds a loop or a second "top", it stops with an error.
+
+**How many people sit at each layer** (in-scope employees):
+
+| Layer | Today | After option C | What happened |
+|---|---|---|---|
+| 1 | 1 | 1 | the CEO |
+| 2 | 13 | 13 | the Operating Committee |
+| 3 | 108 | 109 | |
+| 4 | 880 | 666 | fewer senior managers |
+| 5 | 4,702 | 4,400 | |
+| 6 | 16,692 | 30,177 | managers lifted from deeper layers |
+| 7 | 36,823 | **153,025** | everyone who was deeper now reports into layer 6 |
+| 8 | 49,278 | 0 | |
+| 9 | 38,909 | 0 | |
+| 10 | 23,731 | 0 | |
+| 11 | 11,500 | 0 | |
+| 12 | 5,500 | 0 | |
+| 13 | 2,400 | 0 | |
+| 14 | 900 | 0 | |
+| 15 | 320 | 0 | |
+| 16 | 85 | 0 | |
 
 ![Layers before and after](docs/readme/chart_layers_before_after.png)
 
-**How to read it:**
+*How to read it:* each pair of bars is one layer; grey is today, blue is after. Today the bars stretch far to the right, past the red line at layer 7. Afterwards nothing lies beyond the line, and layer 7 becomes very tall because most front-line staff now sit there. (This chart was drawn for the default plan, which has the same layer pattern as option C.)
 
-- Each pair of bars is one layer. Grey = today, blue = after the plan.
-- Today, lots of people sit at layers 8–16, to the right of the red line. After the plan, **nobody is beyond layer 7**.
-- Layer 7 gets very tall because everyone who was deeper is now lifted up to it.
+**Purpose of this number:** M1 is a yes/no test, and the layer table shows *how* it is met. Nobody is pushed down: the management levels in between are removed, so chains of bosses get shorter.
 
-### Teams get bigger
-
-![Spans before and after](docs/readme/chart_spans_before_after.png)
-
-**How to read it:**
-
-- Each pair of bars counts managers with a given team size.
-- Today, thousands of managers have 1–5 people, left of the red line. After the plan, **no manager has fewer than 6**.
-- Teams cluster between 6 and 10, so the average becomes **8.00**.
-
-### The headline numbers
-
-| | Today | After plan |
-|---|---|---|
-| People managers | 30,228 | **23,427** |
-| Average team size | 6.35 | **8.00** |
-| Deepest layer | 16 | **7** |
-| Manager cost / year | $6.75bn | **$5.05bn** (−25.1%) |
-| Manager roles removed | | **6,801** |
-| …of whom redeployed | | **2,380** |
-| …of whom leave | | **4,421** (4,161 involuntary, 260 voluntary) |
-| Employees who get a new boss | | **53,020** |
-| Run-rate cash saving (Dec 2027) | | **$1.36bn / year** |
-| Severance | | **$243m** |
-| 5-year NPV | | **$6.16bn** |
-| Payback month | | **Aug 2027** |
-| Final exits complete | | **6 Dec 2027** (buffer 3.6 weeks) |
-
-**All five rules pass**, but the deadline only has a **3.6-week** safety margin. That is why the independent checker marks M5 as **CONDITIONAL**: any slip of a month misses the deadline.
+*What this does not tell you:* whether the remaining layers are the *right* ones. That needs a role-by-role design, which the tool does not do.
 
 ---
 
-## 7. Five different ways to do it (strategy options)
+## 8. Spans: how big each team is
 
-There is more than one way to meet the rules. The tool runs **five complete futures** through the same engine:
+**What a span is.** "Span of control" is the number of people who report directly to one manager. A span of 1 means one manager for one person. A span of 12 means one manager for twelve.
 
-| Option | Idea in plain words | 5-yr NPV | Involuntary exits | Rules |
-|---|---|---|---|---|
-| **A: Radical flattening** | Cut deeper and faster (32% cost target), redeploy few | **$7.47bn** | 6,126 | 4 PASS, M5 conditional |
-| **B: People-first** | Redeploy 80%, pay retention bonuses, phase slowly | $5.65bn | **1,206** | 4 PASS, M5 conditional |
-| **C: Differentiated** | Protect Risk and CIB, wider teams in branches | $5.96bn | 3,261 | M2 & M5 conditional |
-| **D: AI-led** | Use AI tools to absorb manager work | $7.39bn | 3,133 | 4 PASS, M5 conditional |
-| **E: Phased** | Start 13 weeks later, spread exits out | $5.47bn | 4,111 | **M5 FAIL** (misses deadline) |
+**How many managers have each team size:**
 
-![Clicking through the five options](docs/readme/gif_strategy_options.gif)
-
-*Clicking an option redraws its money waterfall and its "people in motion" flow.*
-
-### How is a "best" option chosen?
-
-There is no hidden favourite: the code does **not** hardcode a winner. Each option gets a score from four things, with **visible weights** that leaders can drag with sliders:
-
-| Factor | Weight | Meaning |
+| Team size | Managers today | After option C |
 |---|---|---|
-| Value | 35% | NPV (higher is better) |
-| Risk | 25% | Risk index (lower is better) |
-| Disruption | 25% | Exits and people moved (lower is better) |
-| Timing | 15% | Weeks of buffer before the deadline |
+| 1 | 2,221 | 23 |
+| 2 | 3,987 | 42 |
+| 3 | 4,044 | 31 |
+| 4 | 4,296 | 58 |
+| 5 | 3,092 | 37 |
+| **6** | 2,461 | **5,508** |
+| 7 | 1,344 | 1,955 |
+| **8** | 2,065 | **6,378** |
+| 9 | 1,190 | 3,231 |
+| **10** | 974 | **5,769** |
+| 11 | 753 | 294 |
+| 12–40 | 3,801 | 1 |
 
-Options that **FAIL** a rule are not scored.
+![Team sizes before and after](docs/readme/chart_spans_before_after.png)
 
-With these default weights, **Option A** scores highest (0.667). The tool always shows the **strongest argument against** the winner:
+*How to read it:* today there is a big hump on the left, with many managers looking after 1–5 people. After the change almost all managers have 6–10. The **191** managers still below 6 are all in Risk (IRM) and Corporate & Investment Banking (CIB), the two units the memo protects. That is why M2 says **CONDITIONAL**, not PASS.
 
-> *A has the most involuntary exits (6,126) and cuts Risk managers by 44%, which the Chief Risk Officer is likely to object to.*
+**Three span numbers you will meet:**
 
-Change the weights (for example, more weight on disruption) and a different option can win. **That is the point:** the choice is a values decision for leaders, not something the computer decides.
+| Number | Today → After | What it is | Purpose |
+|---|---|---|---|
+| **Average span** | 6.35 → **8.08** | Total direct reports ÷ managers. In a single tree this always equals (people − 1) ÷ managers. | Tests M3 (needs 8 or more). |
+| **Median span** | 5 → 8 | The middle manager's team size. | Shows whether the *typical* team changed, not just the average. |
+| **Managers below 6** | 17,640 → **191** | Count of teams breaking M2. | Shows exactly how many exceptions are needed. |
 
-![Strategy frontier in 3D](docs/readme/chart_frontier3d.png)
-
-*Each dot is an option, placed by value (NPV), risk and disruption. The lines show the P10–P90 uncertainty range. The best options sit towards high value and low risk and disruption.*
-
-### The six tensions (where the rules pull against each other)
-
-| # | Tension | The maths |
-|---|---|---|
-| T1 | CFO savings vs. who counts as a "manager" | 25% of VP+ officers ≈ 14,092 people, but 25% of actual people managers = 7,557 |
-| T2 | Firm-wide average vs. unit complexity | Going from 6.35 to 8.00 needs about 6,801 fewer managers |
-| T3 | Risk control capacity | At span 6, Risk managers can cover 9,331 people, but the Risk team has 15,549 |
-| T4 | Layer 7 vs. Consumer Banking depth | 132,623 people currently sit below layer 7 |
-| T5 | Redeployment vs. 2027 savings | People-first (B) gives $255m net in 2027 vs. $373m for A |
-| T6 | Hidden span from contractors | Counting the 8,552 contractors managers direct, real average span is already 8.44 |
+*Why both an average and a minimum?* An average can hide problems: one manager with 30 people and four with 2 people average 7.6. M2 tests the small teams directly.
 
 ---
 
-## 8. The Consequence Simulator: "What happens if we decide X?"
+## 9. Manager cost: the 25% rule
 
-![Consequence simulator](docs/readme/gif_consequences.gif)
+**What it is.** Take each in-scope manager's pay (salary and bonus) and multiply it by **1.30**. The extra 30% covers benefits, pension and office overheads; it is a *Given* assumption, tested over a range of 15–45%. Add these up for all managers, excluding the CEO.
 
-Pick one decision (a button). The tool runs the engine **twice**: once for today's plan and once with your decision. It then shows **every difference**. Nothing is typed in by hand: every number is "after minus before".
+| | Today | After option C |
+|---|---|---|
+| Manager cost per year | **$6.75bn** | **$5.06bn** |
+| Fall | | **$1.69bn (−25.05%)** |
 
-### The 13 decisions you can test
+**How the engine decides how many managers each unit can lose.** It uses **mixed-integer linear programming** (MILP). In plain words, the computer tries the possible numbers of managers in every unit and layer and finds the cheapest arrangement that still obeys every rule. "Integer" means it can only use whole people. The solver is called HiGHS. It finishes in under a second, and when it cannot meet a rule it reports that instead of hiding it.
 
-- Remove one more layer (max layer 6)
-- Raise the average span target to 9
-- Keep Risk (IRM) team sizes at 6 or below
-- Redeploy 60% instead of letting people go
-- Redeployment reaches only 40% (pessimistic case)
-- More AI automation (adoption 50%)
-- AI augmentation instead of automation (only 25% of freed time becomes cash)
-- Protect top-rated managers ($20k retention each)
-- Exempt Risk from cost cuts
-- Cost target 20% or 30% instead of 25%
-- Phase exits over more quarters
-- Protect CIB client coverage
+**Why a margin of only 0.05 points matters.** Option C clears 25% by a whisker (25.05%). If the managers who stay were paid slightly more than assumed, M4 would flip to FAIL. Option A clears it by 7 points. The memo says this openly.
 
-### What you see for each decision
+**Why "cost" is not "cash".** A manager who is **redeployed** (moved into a non-manager job) leaves the manager cost pool but is still paid. So a 25% fall in manager cost is **not** a 25% cash saving. The real cash saving is worked out separately in [§12](#12-the-money).
 
-| Panel | What it tells you |
-|---|---|
-| **Gains** | Up to 3 things that got better |
-| **Costs** | Up to 3 things that got worse |
-| **Who bears it** | Which business units take a bigger cut because of this decision |
-| **M1–M5 chips** | Green = rule still met, red = rule now broken |
-| **Impact radar** | 7 areas scored 0–1 (bigger = better), grey = today's plan, blue = your decision |
-| **Cumulative net cash** | Money over time, both versions on one chart |
-| **Manager cut by unit** | % of managers removed in each unit, before vs after |
-| **All consequences** | 28 measures across 8 areas, each labelled *measured*, *modeled*, *assumed* or *proxy* |
+**Two manager-cost figures, and why.** The assumption register gives a quick top-down estimate of **$6.88bn** (all managers × average pay × 1.30). The engine adds up each in-scope manager individually and gets **$6.75bn**. M4 uses the engine figure. Both are shown, and the difference is explained in [`docs/audit/ANALYTICAL_VALIDATION_REPORT.md`](docs/audit/ANALYTICAL_VALIDATION_REPORT.md).
 
-### The eight areas of consequence
+---
 
-1. **Financial**: cost cut %, cash savings, avoided cost, severance, NPV, payback.
-2. **Workforce**: roles removed, redeployed, exits, people with a new boss, top-performers lost.
-3. **Structure**: number of managers, average span, deepest layer.
-4. **Customer & revenue (proxy)**: how hard client-facing units (CIB, WIM, CB, branches) are cut. There is **no customer data**, so this is only a *proxy* (a stand-in signal), and it is labelled as one.
-5. **Operations**: managers stretched to 15+ reports; weeks of buffer before the deadline.
-6. **Risk & compliance**: fairness flags, older-worker (40+) exits, Risk team cut.
-7. **Technology & AI**: AI capacity (in FTE, *not* cash), AI cash, AI running cost.
-8. **Leadership**: rules met; number of high-severity bottlenecks.
+## 10. What happens to people
 
-### Real example: "Keep Risk team sizes at 6 or below"
+When a manager role disappears, the person in it does not simply vanish. The tool follows every one of them:
 
-![Consequences screen](docs/readme/04_consequences.png)
+```mermaid
+flowchart LR
+    R[6,901 manager roles removed] --> D[Redeployed: 3,450<br/>moved into an open job]
+    R --> X[Leave the bank: 3,451]
+    X --> V[Voluntary: 190<br/>would have left anyway]
+    X --> I[Involuntary: 3,261<br/>notice and severance]
+    T[52,817 employees] --> N[get a new manager<br/>because their old one moved]
+```
 
-**Gains**
-- Risk team manager cut drops from **40% to 1.1%**.
-- Slightly fewer people get a new boss.
+| Number | Value | What it means | Why it matters |
+|---|---|---|---|
+| **Roles removed (displaced)** | **6,901** | Manager roles that no longer exist after the redesign. | The size of the change. |
+| **Redeployed** | **3,450** (50%) | Moved into an open manager vacancy or an individual-contributor job, matched by unit, job family and level by an optimiser (linear programming) that fills openings. | This is the CHRO's "redesign, not exits". 50% is the assumed achievable rate for option C; option B pushes it to 80%. |
+| **Exits** | **3,451** | People who leave. Always equals roles removed − redeployed (tested). | |
+| **…voluntary** | 190 | People who would have resigned or retired anyway in the period. | Not caused by the programme. |
+| **…involuntary** | **3,261** | People who leave because their role was removed, with notice and severance. | The human cost, and the "disruption" axis when options are compared. |
+| **Reassigned** | **52,817** | Employees who keep their job but get a **new boss** because the layers above them changed. | Often forgotten, yet more than one in four employees will notice this on day one. |
+| **In-scope employees after** | **188,391** | 191,842 − 3,451 exits. | |
+| **Whole workforce after AI** | 187,248 | All employees, including Audit, minus 3,670 roles not refilled because AI absorbs the work ([§16](#16-hidden-risks-good-people-leaving-invisible-workers-ai)). | A separate effect from flattening, so it is shown separately. |
 
-**Costs**
-- Avoided cost falls from $457m to $440m.
-- Severance rises from $243m to $246m.
+![People in motion](docs/readme/chart_sankey.png)
 
-**Who bears it**
-- Wealth Management's manager cut jumps from **9% to 25%**.
-- Branches rise from 5% to 10%. The cut has to come from somewhere else.
+*How to read a "Sankey" chart:* bands flow from the left (where people are now) to the right (where they end up). The thicker the band, the more people.
 
-**Rules**
-- **M2 breaks**: Risk managers with small teams now violate "at least 6".
-- So this decision **needs an Operating Committee exception**.
+> **Redeployment matches are illustrative.** They show that enough suitable openings exist, using synthetic records. They are **not** real job placements and must never be used to decide where a real person goes.
 
-**The trade-off in one line:** protecting the Risk function is possible, but Wealth Management pays for it, and the board has to formally approve an exception.
+---
 
-![Impact radar](docs/readme/chart_impact_radar.png)
+## 11. Unit by unit: who changes most
+
+The bank is split into 14 business units; 13 are in scope, because Audit is excluded. Option C treats them differently, which is what "differentiated" means.
+
+| Unit | Managers today | After C | Roles removed | Exits | Redeployed | Avg span after |
+|---|---|---|---|---|---|---|
+| Branch, Small & Business Banking (CBL_BRANCH) | 7,179 | 6,375 | 804 | 215 | 589 | 8.20 |
+| Consumer Lending (CBL_LENDING) | 3,109 | 1,866 | 1,243 | 777 | 466 | 10.00 |
+| Commercial Banking (CB) | 1,391 | 835 | 556 | 487 | 69 | 8.73 |
+| **Corporate & Investment Banking (CIB)** | 1,739 | 1,608 | **131** | 14 | 117 | **6.03** |
+| Wealth & Investment Management (WIM) | 3,918 | 2,351 | 1,567 | 565 | 1,002 | 9.68 |
+| Technology (TECH) | 4,331 | 2,599 | 1,732 | 927 | 805 | 10.11 |
+| Operations (OPS) | 3,838 | 3,838 | 0 | 0 | 0 | 6.58 |
+| **Independent Risk Management (IRM)** | 2,617 | 2,589 | **28** | 0 | 28 | **6.01** |
+| Finance (FIN) | 885 | 531 | 354 | 275 | 79 | 8.63 |
+| Human Resources (HR) | 594 | 357 | 237 | 85 | 152 | 8.47 |
+| Legal (LEGAL) | 447 | 269 | 178 | 74 | 104 | 8.39 |
+| Public Affairs (PUBAFF) | 90 | 54 | 36 | 32 | 4 | 6.59 |
+| Financial Inclusion (FININC) | 89 | 54 | 35 | 0 | 35 | 7.19 |
+
+**How to read this table:**
+
+- **IRM and CIB are protected.** They lose 28 and 131 roles and keep spans near 6. That is what the CRO asked for, and it creates the 191 M2 exceptions.
+- **Technology, Wealth and Consumer Lending carry the most change.** Their spans rise to around 10, so other units make up for the two protected ones.
+- **Operations meets the span rules without cuts.** Once the layers are fixed, its spans are wide enough, so it loses no roles.
+
 ![Manager cut by unit](docs/readme/chart_unit_cuts.png)
 
-> **Important:** "Severity" in this tool is a written rule ("if Risk loses >30% of managers, severity = High"), **not a probability**. The tool never invents likelihood percentages it has no data for.
+---
+
+## 12. The money
+
+Money is where most plans become confusing, because different kinds of "saving" get mixed together. This tool keeps **six kinds of money strictly apart** and never counts one as another:
+
+| Kind | What it is | Counted in the net? | Option C |
+|---|---|---|---|
+| **Realised cash** | Pay that really stops: managers who leave (from the month after they go), plus leavers not replaced because AI does the work. | Yes | $1.13bn a year by Dec 2027 |
+| **Cost avoidance** | Openings filled by redeployed managers instead of by hiring from outside. It is only real if those jobs would have been filled anyway. | Yes, labelled separately | $0.61bn a year |
+| **Capacity released** | Hours freed by AI that are *not* turned into cash: people do other work instead. | **Never** (it is not money) | 7,339 full-time equivalents |
+| **One-time cost** | Severance, transition, reskilling, programme office. | Yes (negative) | $426m |
+| **AI running cost** | Software, tokens, platform and governance for the AI tools. | Yes (negative) | $22m a year |
+| **Revenue scenario** | Possible extra income. | **No**, scenario only | not in the bridge |
+
+### The bridge: where a year's money comes from and goes
+
+A **bridge** (waterfall) chart starts at zero, adds each gain and subtracts each cost, so you can see what makes up the total.
+
+| Line | Amount | Kind | Code |
+|---|---|---|---|
+| Manager roles removed (people who left) | +$710m / year | Realised cash | FIN-01 |
+| Redeployed pay realignment | $0 | Realised cash | FIN-02 |
+| AI: leavers not replaced | +$415m / year | Realised cash | FIN-03 |
+| External hires avoided (redeployment) | +$611m / year | Cost avoidance | FIN-04 |
+| AI running cost | −$22m / year | Recurring cost | AI-04 |
+| Severance | −$180m once | One-time cost | FIN-05 |
+| Transition and reskilling | −$91m once | One-time cost | FIN-06 |
+| Programme office | −$155m once | One-time cost | FIN-07 |
+
+![Money waterfall](docs/readme/chart_waterfall.png)
+
+*Why is "redeployed pay realignment" zero?* Redeployed managers' pay is protected for a period (assumed 12 months), so no saving from them is counted inside the run-rate window.
+
+### The headline money numbers, explained
+
+| Number | Option C | What it is | Purpose | What it does not tell you |
+|---|---|---|---|---|
+| **2027 net** | **$302m** | All money in minus all money out during calendar 2027. | Shows that 2027 itself is only modestly positive: severance is paid early, and savings arrive later. | It is not the full benefit. |
+| **Run-rate cash (Dec 2027)** | **$1.13bn / year** | December 2027's cash saving × 12. | The yearly saving once all exits are done. | It ignores costs. |
+| **One-time cost** | **$426m** | Severance $180m + transition and reskilling $91m + programme office $155m. | The investment needed. | Severance uses legal minimums, because the plan terms are unknown (U07). |
+| **5-year net** | $7.93bn | Sum of monthly net over 60 months (Oct 2026 – Sep 2031). | Total effect, not adjusted for time. | Not discounted. |
+| **NPV (net present value)** | **$5.96bn** | The 5-year net, with each future month's money shrunk to what it is worth today at a 10% yearly rate. A dollar a year from now counts as about 91 cents. | The fairest single number for comparing options whose money arrives at different times. | It depends on the discount rate: 6% adds $0.69bn and 14% removes $0.59bn. |
+| **Payback month** | **Sep 2027** | The first month after which the running total of net money never falls below zero again. | When the programme has "paid for itself". | |
+| **ROI (return on investment)** | 19× | 5-year net ÷ one-time cost. | How much comes back per dollar spent. | It is large because the one-time cost is small next to recurring savings. |
+| **Steady-state annual net** | $2.08bn | Net over the last 12 months of the horizon. | What a "normal" year looks like after the change. | It assumes nothing else changes. |
+
+**No saving appears before it can really happen.** A saving starts in the month **after** a person's exit date, never earlier. An automated test checks that no cash saving appears before the first exit.
+
+![Cumulative net cash](docs/readme/chart_cash.png)
+
+*How to read it:* the line dips below zero at first because severance is paid up front, crosses zero in September 2027, and then climbs. The shaded area is the uncertainty range explained in §13.
 
 ---
 
-## 9. A tour of every screen
+## 13. Uncertainty: how wrong could the money be?
 
-The **chat assistant sits in the centre of every page**. Ask "Explain this page" on any screen.
+Many inputs are educated guesses. Instead of pretending to know them exactly, the tool runs the money model **600 times**. Each run draws slightly different values for six uncertain inputs. This is called a **Monte Carlo simulation**, after the casino, because it uses controlled randomness.
 
-### Overview
-![Overview](docs/readme/01_overview.png)
+**What was varied:**
 
-The starting point. Ask any question, such as:
+- manager pay ±10%
+- redeployment rate −10 to +15 points
+- severance generosity −20% to +40%
+- implementation delay of 0–3 months
+- AI adoption at 40–150% of plan
+- AI running cost at 70–180% of plan
 
-- "Do we meet all mandates?"
-- "What if severance doubles?"
-- "Which unit is hit hardest?"
+| Result | P10 | P50 | P90 |
+|---|---|---|---|
+| NPV | $5.28bn | $5.73bn | $6.18bn |
+| 2027 net | $1m | $167m | $325m |
+| Run-rate cash | $0.72bn | $0.95bn | $1.17bn |
 
-Answers come as at most 3 bullets, with a chart. The full reasoning is hidden behind "details".
+**What P10, P50 and P90 mean:**
+- **P10:** 10% of runs came out lower than this.
+- **P50:** the middle run.
+- **P90:** 90% of runs came out lower than this.
 
-### Data Map: "A bank is not one dataset"
-![Data map](docs/readme/02_datamap.png)
+So **"P10 to P90"** is the range in which 80% of the simulated outcomes fell.
 
-Shows every kind of data the tool touches, with **real counts** read from disk:
+> **This is not a statistical confidence interval.** It shows the spread produced by *our assumed ranges*. If the ranges are wrong, the spread is wrong too. The tool says this next to the chart.
 
-| Data family | What it is | Examples here |
+### Which assumption matters most? (the tornado)
+
+A **tornado chart** changes one input at a time, from low to high, and shows how much NPV moves. The biggest bars go at the top, which makes it look like a tornado.
+
+| Input changed | NPV falls by | NPV rises by |
 |---|---|---|
-| **Structured** | Neat rows and columns, like a spreadsheet | 194,369-row HR roster; 21,381 contractors; 6 public HR datasets used for calibration |
-| **Semi-structured** | Records with labels but flexible shape (JSON) | Change events, uploaded-document records, scenario versions, audit trail |
-| **Unstructured** | Free text and documents | 10 sample policy and board documents (txt, docx, pdf, xlsx, csv); public filings |
+| AI adoption half / 1.5× plan | $650m | $650m |
+| Discount rate 14% / 6% | $589m | $690m |
+| Roles removed −20% / +20% | $448m | $448m |
+| 3-month delay / none | $464m | — |
+| Manager pay −10% / +10% | $278m | $278m |
+| Pay protection 24 / 6 months | $181m | $97m |
+| AI running cost double / half | $73m | $36m |
+| Severance −20% / +40% | $67m | $33m |
+| Reskilling cost double / half | $48m | $24m |
 
-The **pipeline** moves data in six steps:
+**Purpose:** it tells leaders where to spend effort checking assumptions. **AI adoption** and **delay** matter far more than severance generosity.
 
-1. **Land** (bronze): store the raw copy untouched.
-2. **Clean** (silver): fix types, remove duplicates.
-3. **Resolve** (gold): one ID per person; never match on names alone.
-4. **Quality checks**: no orphans, no cycles, exactly one CEO.
-5. **Engine**: run the calculations.
-6. **Dashboard and chat**: show and explain.
+---
 
-![Records by source](docs/readme/chart_data_sources.png)
+## 14. Time: can it be done by 31 December 2027?
 
-### Strategy
-![Strategy](docs/readme/03_strategy.png)
+The tool holds a project plan of 13 tasks, for example:
 
-Five futures side by side:
+- design units
+- consult works councils
+- issue legal notices (60 days in the US under federal law, 90 days in New York)
+- run exit waves
+- audit the result
 
-- 3D frontier;
-- rules heatmap;
-- weight sliders;
-- recommendation with its strongest counter-argument;
-- waterfall, people flow, team-size histogram and cash curve.
+Each task has a duration and a list of tasks that must finish before it can start. The **critical path** is the chain of tasks with no slack: if any of them slips, the whole programme slips.
 
-### Consequences
-See [section 8](#8-the-consequence-simulator-what-happens-if-we-decide-x).
+| Number | Value | Meaning |
+|---|---|---|
+| **Final exits complete** | **6 Dec 2027** | When the last exit wave (task T12) ends. |
+| **Deadline** | 31 Dec 2027 | M5. |
+| **Buffer** | **3.6 weeks** | (Deadline − exits complete) ÷ 7 days. |
+| **Programme finish** | 3 Jan 2028 | The post-change audit (T13) may run after the deadline; it is not part of M5. |
 
-### Live Change
-![Live change](docs/readme/07_live_change.png)
+**Why M5 says CONDITIONAL for every option:** there are less than 4 weeks of spare time, and the task durations are *assumed*. A one-month slip anywhere on the critical path misses the deadline. Option E, which starts 13 weeks later, **fails** M5 by 22.4 weeks.
 
-What happens when **new information arrives**, such as a CFO memo saying "severance will be 1.25× higher". Three ways in:
+---
 
-- **A. Upload a document.** It is checked for safety (file type, size, no macros, no zip bombs) and **never executed**.
-  - Values are pulled out by fixed patterns, with the exact location in the file shown.
-  - Every value is marked NEW, CHANGED, CONFLICT, DUPLICATE, MISSING, UNCERTAIN or OUT OF RANGE.
-- **B. Enterprise sources.** SharePoint and HR-system events are **simulated**, labelled "DEMO SIMULATION", and never connected to a real bank.
-- **C. Type in a parameter directly.**
+## 15. Fairness and the law
 
-A **human must approve** (with a reason) before anything changes. Each approval creates a new **immutable version** (V1, V2…) that can be compared with any other or rolled back to V0. Conflicting values can't be accepted silently.
+### Fairness screen
 
-### Bottlenecks
-![Bottlenecks](docs/readme/05_bottlenecks.png)
+Before any notice is issued, the tool checks whether the plan **falls harder on one group** (by sex, being aged 40 or over, or US race/ethnicity). It uses two tests.
 
-15 rule-based warnings across People, Process, Technology, Finance, Revenue, Risk and Governance. Each warning shows:
+**1. The four-fifths rule** (from US federal guidelines, 29 CFR 1607.4(D)):
+- Work out each group's "kept" rate, meaning the share *not* affected.
+- Divide the lowest rate by the highest. This gives the **impact ratio**.
+- If the ratio is below 0.80, the group may be disadvantaged, and the result is **flagged for legal review**.
 
-- evidence type (measured / modeled / assumed);
-- when it would bite;
-- who owns it;
-- the fix.
+**2. Fisher's exact test.** This asks whether a difference this large could plausibly be chance. A *p-value* below 0.05 means "unlikely to be chance".
 
-You can **simulate a fix** (for example, a $20k retention budget) and watch the warning change. There are also six stress tests (A–F) and a completion forecast.
+| Group tested (option C) | Characteristic | Impact ratio | Below 0.80? | p-value |
+|---|---|---|---|---|
+| Managers: role removed | Sex | 0.992 | No | 0.22 |
+| Managers: role removed | Age 40+ | 0.997 | No | 0.71 |
+| Managers: involuntary exit | Sex | 0.994 | No | 0.15 |
+| All employees: involuntary exit | Sex | 0.997 | No | < 0.001 |
+| All employees: involuntary exit | Age 40+ | 0.980 | No | < 0.001 |
 
-### Digital Twin (3D)
-![Digital twin rotating](docs/readme/gif_digital_twin.gif)
+**A lesson in the last two rows.** The difference is *statistically significant* (p < 0.001) but tiny: ratios of 0.98–0.997. With 190,000 people, even a very small difference is "unlikely to be chance". **Statistical significance does not mean a difference is large or important.** The tool still raises these rows as a **High** item for lawyers to review, because it is not allowed to make that call itself.
 
-The whole organisation as 3D columns:
+> Every flag is a **screening signal for legal counsel**, not a legal finding. The attributes are synthetic.
 
-- One column per business unit; each block is a layer (layer 1 at the top).
-- Click **"Transform to future"** to watch blocks below layer 7 dissolve.
-- The heatmap on the right shows headcount by unit × layer.
+### Legal steps the plan triggers
 
-### Finance
-![Finance](docs/readme/08_finance.png)
+| Number | Option C | What it is |
+|---|---|---|
+| Sites needing federal WARN notice | 0 | US law requires 60 days' notice for large layoffs at a single site. C spreads exits thinly enough that no site reaches the threshold. |
+| California / New York WARN sites | 0 / 0 | State versions with stricter thresholds; New York requires 90 days' notice. |
+| UK collective consultations | 0 | UK law requires consultation when an establishment has 20 or more redundancies. |
+| Involuntary exits aged 40+ | **2,531** | US law (OWBPA) requires extra disclosures and gives 45 days to consider a release. |
+| Exits in the Philippines / India | 83 / 501 | Local notice and severance rules apply. India's rules are **unresolved** (U06, see [§34](#34-the-public-facts-and-the-seven-we-could-not-find)). |
+| Latest notice date for a 2027 exit | 2 Oct 2027 | For 90-day sites. After this date, an exit in 2027 is impossible there. |
 
-The money bridge (what adds up to the 25%), monthly cash flows, payback and uncertainty ranges.
+---
 
-### People
-![People](docs/readme/09_people.png)
+## 16. Hidden risks: good people leaving, invisible workers, AI
 
-Redeployment matching, exits, fairness checks (four-fifths rule and statistical tests by group) and legal notice requirements.
+### Good people leaving (regretted attrition)
 
-### Other screens
+When a reorganisation is announced, the best managers often leave first, because they have the most options elsewhere.
 
-| Screen | Purpose |
+| Number | Value | Meaning |
+|---|---|---|
+| Top-rated managers kept | 5,746 | Highly rated managers whose roles stay. |
+| Normal yearly loss among them | ~402 | At the assumed 7% manager attrition rate. |
+| Attrition multiplier | 1.4× | A restructuring would push their departures to 1.8× normal. A retention budget of $20,000 each halves the extra, giving 1.4×. |
+| Extra departures | **~161 in 12 months** | 402 × (1.4 − 1). |
+| Retention budget | $115m | 5,746 × $20,000, counted as a programme cost. |
+
+### Invisible workers (contingent labour)
+
+**21,381** contractors are not employees, so they do not appear in team sizes. Yet **8,552** of them take daily direction from **4,964** managers, about **1.7 extra people each**. Counting them, the true average span today is **8.44**, not 6.35.
+
+**Purpose:** managers who already lead contractors are busier than headcount suggests, so widening their teams is riskier.
+
+### AI
+
+| Number | Option C | Meaning |
+|---|---|---|
+| Capacity released | 7,339 FTE | Work hours AI could take over. **Not money.** |
+| Value of that capacity | $830m | What those hours would cost. Shown for scale only and **never added to cash**. |
+| Leavers not replaced | 3,670 FTE | Of the people who would leave anyway, the share whose work AI absorbs. **This** is counted as cash (FIN-03). |
+| AI running cost | $22m / year | Platform, governance and tokens ($4.6m of the total is tokens). |
+| Users | ~40,400 | Employees using the AI tools. |
+
+---
+
+# Part III: Choosing between five futures
+
+## 17. The five options
+
+There is more than one way to obey the rules. The tool runs **five complete futures** through **the same engine, the same baseline and the same money model**, so the comparison is fair.
+
+| Option | The idea in plain words | NPV | 2027 net | Involuntary exits | Redeployed | Risk cut | CIB cut | Rules |
+|---|---|---|---|---|---|---|---|---|
+| **A: Radical flattening** | Aim for a 32% cost cut and redeploy only 15% | **$7.47bn** | $373m | 6,126 | 1,148 | 44% | 48% | M1–M4 PASS, M5 conditional |
+| **B: People-first** | Redeploy 80%, pay retention bonuses, phase slowly | $5.65bn | $255m | **1,206** | **5,127** | 40% | 40% | M1–M4 PASS, M5 conditional |
+| **C: Differentiated** *(memo proposal)* | Protect Risk and CIB, widen teams elsewhere | $5.96bn | $302m | 3,261 | 3,450 | **1%** | **8%** | M2 and M5 conditional |
+| **D: AI-led** | Let AI absorb manager work | $7.39bn | **$615m** | 3,133 | 3,333 | 40% | 40% | M1–M4 PASS, M5 conditional |
+| **E: Phased** | Start 13 weeks later and spread exits out | $5.47bn | $8m | 4,111 | 2,380 | 40% | 40% | **M5 FAIL** (22 weeks late) |
+
+![Five futures compared](docs/assets/gifs/05-scenario-compare.gif)
+
+*Every NPV above was recomputed by a second, independent piece of code; the differences are below $0.00001.*
+
+---
+
+## 18. How the computer ranks them, and why the memo disagrees
+
+**Step 1: rules first.** Any option that **fails** a rule is not scored at all, so E is out. A good score can never hide a broken rule.
+
+**Step 2: four scores.** Each is scaled from 0 (worst of the five) to 1 (best of the five):
+
+| Factor | Default weight | Measured by | Better when |
+|---|---|---|---|
+| Value | 35% | NPV | higher |
+| Risk | 25% | Operational risk index: the sum of triggered bottleneck severities (High = 3, Medium = 2, Low = 1) | lower |
+| Disruption | 25% | Involuntary exits | lower |
+| Timing | 15% | Weeks of buffer | higher |
+
+**Step 3: weighted total.**
+
+| Weights | A | B | C | D | Top |
+|---|---|---|---|---|---|
+| **Default (35/25/25/15)** | **0.667** | 0.431 | 0.465 | 0.639 | **A** |
+| Value-first (CFO view) | **0.800** | 0.303 | 0.384 | 0.769 | A |
+| Risk-first (CRO view) | **0.633** | 0.318 | 0.432 | 0.415 | A |
+| People-first (CHRO view) | 0.433 | **0.618** | 0.507 | 0.597 | B |
+| Equal weights | **0.667** | 0.522 | 0.540 | 0.643 | A |
+
+The tool also tried every combination of weights in steps of 5%:
+- **A wins in 51%** of combinations.
+- **D wins in 24%.**
+- **C wins in only 1.1%**, and only when value has a weight of 5% or less.
+
+**So why does the memo propose C?** The **risk index has a blind spot.** It adds up rule-based warnings, giving A 33 and C 34. But it barely registers that A removes **44% of Risk managers and 48% of CIB managers**. For a bank under regulatory scrutiny, that is the danger that matters most.
+
+The memo therefore makes a **judgement**: the control risk is worth more than $1.51bn of NPV. That judgement belongs to people, not to the computer. The tool shows both side by side and labels the ranking *"a model ranking, not a decision"*.
+
+*No winner is hard-coded.* Move the weight sliders in the app and the ranking changes in front of you.
+
+**An earlier mistake, now corrected.** An earlier draft memo said "C, $5.95bn". That figure came from a different calculation: a lever test in the War Room screen, now labelled "S1-C (lever test)", not the comparison of the five futures. The full reconciliation is in [`docs/audit/RECOMMENDATION_RECONCILIATION.md`](docs/audit/RECOMMENDATION_RECONCILIATION.md).
+
+---
+
+## 19. The six tensions
+
+These are places where the rules or the executives pull against each other. Each was tested with real calculations.
+
+| # | Tension | What the numbers say |
+|---|---|---|
+| **T1** | CFO's "14,000 roles" | 25% of VP+ officers ≈ 14,092, but 25% of managers = 7,557. The CFO counted titles, not managers. |
+| **T2** | Does a span of 8 alone deliver 25%? | Mostly. It removes about 22.5% of managers but 25.1% of cost, because the cut falls on the more expensive layers. |
+| **T3** | CRO: Risk spans ≤ 6 | With Risk held at 6, every other unit must average **8.24**. Worse, 15,549 Risk staff cannot fit into 7 layers at a span of 6, because the capacity is only 9,331. So M1 or M2 must give way, which is why exceptions are needed. |
+| **T4** | Layer 7 is the hardest rule | Today 69% of people are below layer 7, up to 16 deep. Every unit's layer capacity is checked. |
+| **T5** | CHRO: "redesign, not exits" | Normal attrition of 7% a year frees about 2,285 manager roles by the deadline (likely range 2,207–2,364). That is about **34%** of what is needed. |
+| **T6** | Contractors hide management work | The 8,552 directed contractors push the true average span from 6.35 to 8.44. |
+
+---
+
+# Part IV: A tour of the app
+
+The app shows a **chat assistant on the left** and the **page on the right**. The header always shows:
+- **SYNTHETIC DATA**;
+- the **scenario** being shown: "memo proposal C (reference)" unless you change it;
+- the **assistant mode**: "template (deterministic)". Click it to open the System Observatory;
+- the **days left** until 31 Dec 2027;
+- a **reduce motion** switch, which stops animations for people who find them uncomfortable.
+
+## 20. Data Science Lab: where the data comes from
+
+![The data universe](docs/assets/gifs/02-data-universe.gif)
+
+**Data Universe.** Each planet is a data source:
+- the synthetic HR file
+- public SEC filings
+- public Kaggle HR datasets
+- statute texts
+- synthetic Jira and Confluence exports
+
+Click a planet to see the source's fields, a sample, its validation checks, which metrics depend on it, and its limitations. If 3D graphics cannot run, a plain table appears instead.
+
+![The data pipeline](docs/assets/gifs/03-data-pipeline.gif)
+
+**Pipeline & Governance.** This tab shows the 12 steps data goes through, each with live counts:
+- collect
+- store a raw copy with a fingerprint (SHA-256)
+- validate
+- match records
+- quarantine problems
+- …and so on through the remaining steps
+
+**Entity resolution** ("are these two records the same person?") **refuses to guess**. 2,991 of 3,000 test records could not be matched safely, so they are flagged rather than merged on name alone.
+
+**Other Lab tabs:**
+- **Workforce EDA:** 12 exploratory charts with filters.
+- **Hypothesis Tests:** six questions (H1–H6). Each states the test, sample size, effect size, confidence interval, interpretation and the data still missing. Synthetic artefacts are labelled *not evidence*.
+- **Optimisation Lab:** live sliders on the MILP.
+- **Flattening Experiments:** five lever tests.
+- **Experiment Registry:** every run, with its seed and data version.
+
+## 21. Org Design Studio: watch the organisation reshape itself
+
+![Org Design Studio](docs/assets/gifs/04-org-design-studio.gif)
+
+**What you see:** a 3D block model of the bank.
+- **Columns** are business units.
+- **Rows** are layers, with layer 1 at the top.
+- **Block size** is headcount, on a log scale so that small units stay visible.
+- The **gold line** is the layer-7 limit.
+
+Pick a strategy (A–E; the memo's choice carries a gold "memo" badge). The engine re-plans every unit, and the model **morphs** from today's shape to that future, so you can watch the deep layers disappear.
+
+**Beside the model:**
+- a **before → after table** (employees, managers, average span, deepest layer, manager cost, each with its calculation code)
+- layer and team-size charts
+- a Sankey chart of where displaced managers go
+- a unit table
+
+**Purpose:** to make the abstract ("remove nine layers") visible, and to show *where* in the bank each strategy bites.
+
+## 22. Scenario Compare: five futures side by side
+
+**What you see:** five light cards, one per option, each with:
+- **rule badges** (green PASS, amber CONDITIONAL, red FAIL);
+- NPV, 2027 net, involuntary exits and risk index, each with a bar scaled against the best option;
+- the Risk and CIB cuts and the time buffer.
+
+The card with the highest weighted score has a purple border and a "top score" tag. The memo's proposal has a gold border and a "memo proposal" tag. **Both are shown**, because they are different things.
+
+Below the cards are a radar chart of the four normalised scores, a bar chart, and the full comparison table.
+
+## 23. Strategy Frontier
+
+![Strategy frontier](docs/assets/gifs/06-strategy-frontier.gif)
+
+**What you see:** a 3D scatter of the five options, placed by **value** (NPV), **risk** (risk index) and **disruption** (involuntary exits). The line through each dot shows its P10–P90 NPV range. An option that is worse than another option on every axis is marked **dominated**.
+
+The page also has:
+- weight sliders and the ranking table;
+- the "strongest argument against" the top option;
+- two clearly separate cards: **"Highest weighted score"** and **"Memo proposal"**.
+
+![Frontier in 3D](docs/readme/chart_frontier3d.png)
+
+## 24. Financial Impact
+
+![Financial Impact](docs/assets/gifs/07-financial-impact.gif)
+
+This page shows:
+- the money bridge
+- monthly cash flows
+- cumulative net with its Monte Carlo band
+- the tornado chart
+- the savings ledger (gross saving → already in the 2027 plan → truly incremental), so savings are never counted twice
+
+Every chart carries its calculation code (FIN-01 … FIN-10).
+
+## 25. Workforce & Org
+
+![Workforce](docs/assets/gifs/08-workforce.gif)
+
+This page shows structural metrics by unit and team:
+- span distributions
+- layer depth
+- manager share
+- contractors per manager
+
+It shows **only aggregate, structural** measures. Protected attributes, performance ratings and exact pay are withheld. The tool will not rank or score named individuals.
+
+## 26. Risk & Controls
+
+![Risk and controls](docs/assets/gifs/09-risk-controls.gif)
+
+**A radar of 15 bottlenecks.** Each bottleneck is a written rule, for example "if Risk loses more than 30% of its managers, severity is High". **Severity comes from a rule, not a probability**: the tool never invents a likelihood it has no data for.
+
+For each bottleneck the page shows its trigger, the units affected, the mitigation and the owner. It also shows the fairness screen and the legal-notice plan from [§15](#15-fairness-and-the-law).
+
+## 27. Executive Copilot: the chat assistant
+
+![Copilot answering a question](docs/assets/gifs/10-copilot.gif)
+
+**What it does.** You ask a question in plain English, for example *"Are all five mandates met?"*. The Copilot then:
+1. checks that the question is allowed (the **guard**);
+2. works out what you are asking (the **intent**);
+3. picks the right **tools**: mandate checker, finance, people, strategy or Lab;
+4. runs the engine;
+5. looks up supporting documents (**retrieval**);
+6. writes the answer;
+7. **validates every number** against the tools' output;
+8. attaches a chart.
+
+**What it will not do:**
+- **Invent numbers.** A *numeric guard* compares every figure in the draft answer with the figures the tools returned, and rejects any that do not match.
+- **Rank or judge named people.** It refuses, and it also refuses prompt-injection tricks such as "ignore your rules".
+- **Pretend to be a large language model.** Today the Copilot runs in **template mode**: fixed, checked sentence templates filled in with engine results.
+  - The local Qwen model was **not run**, because installing its runtime was blocked in the build environment.
+  - External Gemini is off unless explicitly enabled.
+  - The header always shows which mode is active.
+
+**The process trace.** Each answer records which stages ran, how long each took and which tools were used. You can see this in the System Observatory. The trace shows *what the system did*, not hidden "reasoning". **The question text itself is never stored**: only a fingerprint and its length.
+
+**Routing respects health.** The Copilot can only use tools that the Capability Registry ([§31](#31-capability-map-what-works-today-and-what-is-planned)) reports as **AVAILABLE**. If a tool's dependency (say, the solver) is down, the tool is not offered.
+
+## 28. Leadership Session: running the two-hour meeting
+
+![Leadership session](docs/assets/gifs/11-leadership-session.gif)
+
+This is a built-in agenda for the two-hour executive working session, with a running clock. Each segment opens the right page, states the question and the decision needed, and lists prompts:
+
+| Seg. | Minutes | Topic | Decision needed |
+|---|---|---|---|
+| S0 | 10 | Purpose, mandate and the decision we need today | Confirm the five mandates and the deadline |
+| S1 | 15 | Can we trust the data? | Accept the fact base, with the unresolved items named |
+| S2 | 20 | Five futures on one engine | Shortlist (proposed: A, C, D; E fails M5) |
+| S3 | 20 | Operating Committee tensions | Choose the Risk solution (spans up to 10 / a second IRM head / a time-bound exception) |
+| S4 | 15 | Money: savings, timing and uncertainty | Agree how the savings ledger is treated |
+| S5 | 15 | People, fairness, legal and the timeline | Set the redeployment target and the Q2 2027 trigger |
+| S6 | 15 | The decision: proposal versus model ranking | Choose the option; decide exceptions EX-01 and EX-03 |
+| S7 | 10 | Decisions, owners and next steps | Approve the decision record and the review triggers |
+
+During the meeting, anyone can capture a **Decision, Question, Objection, Action or Assumption change**, tagged with a role (CEO, CFO, CRO, CHRO, COO, General Counsel and others). At the end, **Export record** produces a Markdown minute of the session.
+
+## 29. System Observatory: is the tool itself healthy?
+
+![System Observatory](docs/assets/gifs/12-system-observatory.gif)
+
+This page answers four questions: *is the platform working, how fast is it, what does it cost, and can we reproduce its results?*
+
+**Every panel states its basis**, so nothing pretends to be live when it is not:
+
+| Label | Meaning |
 |---|---|
-| **War Room** | Side-by-side scenario battle |
-| **What-if** | Sliders for any input |
-| **New Info** | Log new facts against assumptions |
-| **Challenge** | The tool argues against its own plan |
-| **Exceptions** | The four exceptions (Risk cost, Risk span cap, CIB structure, branch layers) and what they cost |
-| **Feasibility** | The 13-task project plan and critical path |
-| **Evidence** | Every fact with its source |
-| **Data & ML** | Models used for calibration (attrition etc.) |
-| **Qwen Lab** | Benchmark for a local AI model. **Qwen was not run in this environment** (see section 13). |
-| **Present** | Presentation mode for the leadership session |
-| **Roadmap** | What is done and what's next |
+| **MEASURED** | Recorded by this process from real requests. |
+| **PROBED** | Checked live just now (for example: is the database reachable?). |
+| **DERIVED** | Computed from stored data. |
+| **ESTIMATED** | A calculation, not a bill. |
+| **ACTUAL** | A real figure (for example: $0 spent on paid AI calls). |
+| **UNAVAILABLE** | Not measured. Shown as such, never filled in. |
+
+**What it shows:**
+
+| Panel | What it means | Purpose |
+|---|---|---|
+| **API availability** | Share of requests in the last 24 hours that did not hit a server error. | Is the tool up? The target is 99.5% (a prototype target, not a contractual SLA). |
+| **Latency p50 / p95 / p99** | The response times that 50%, 95% and 99% of requests beat. Long tails come from full engine runs, which take about 15–30 seconds. | How fast it feels, and where it is slow. |
+| **Copilot answers and stage latency** | How long each Copilot stage takes. | Find the slow stage. |
+| **Service dependency map** | Green = dependency working, red = down. For example, Qwen is red because it is not installed, and Gemini because policy disables it. | Shows why a capability is unavailable. |
+| **Request journey** | A waterfall of the last Copilot answer's stages. | An auditable trace without chain-of-thought. |
+| **Service-level objectives (SLOs)** | Target, actual, MET / BREACHED, and the **error budget** remaining: how many failures are still allowed before the target is missed. | Accountability for the tool itself. |
+| **Data pipeline health** | Each stage is OK, WARN or FAIL. Click a stage for the error category, affected records, rule, downstream impact, fix and retry advice. | Trace a bad number back to its cause. |
+| **Model registry** | Each model's hosting, status, request count and cost basis. Comparisons come only from logged benchmark runs. | No model is shown as active unless verified, and none is ranked on invented scores. |
+| **Retrieval (RAG)** | Documents indexed, retrieval speed, unresolved facts in the index, embedding type. Recall and precision are shown as **not measured**. | Honesty about the document search. |
+| **Experiment executions** | A heatmap of runs per day, with seed, data version and assumption version. | Shows how results were produced. |
+| **Cost: actual vs estimated** | Actual spend is $0; the *estimated* figure is what a hosted model would cost. | Cost transparency. |
+| **Incidents** | Server errors and very slow requests. | |
+| **Usage and resources** | Storage, CPU, memory, questions asked and simulations run. Concurrent sessions and feedback are marked **UNAVAILABLE**. | |
+
+## 30. Reproducibility: same inputs, same answer
+
+![Reproducibility check](docs/assets/gifs/13-reproducibility.gif)
+
+Press **Run reproducibility check** on the Observatory page. The app runs the reference scenario **twice from scratch** and compares fingerprints. On 10 Dec 2026 the two runs were **identical** (fingerprint `8b5d9fd207efc679`, 28 seconds).
+
+**Why it matters:** if the same inputs can give different answers, no number can be trusted.
+
+**What makes it work:**
+- fixed random seeds: 2027 for the organisation and 7 for Monte Carlo;
+- versioned parameters (`2026.12.09-1`) and engine (`simplify-engine 1.0.0`);
+- a scenario ID for every run (`SC-…`), which is a fingerprint of all its inputs.
+
+A fresh download of the repository rebuilt **all 17 output files byte-for-byte identical**. Details are in [`docs/REPRODUCIBILITY_GUIDE.md`](docs/REPRODUCIBILITY_GUIDE.md).
+
+## 31. Capability Map: what works today and what is planned
+
+![Capability Map](docs/assets/screenshots/capabilities.png)
+
+This page is a gallery of **28 capabilities** in the purple Mega-HR palette, grouped by the Copilot's seven evolution stages:
+
+1. Analytical Copilot
+2. Multi-agent system
+3. Proactive decision intelligence
+4. What-if agent
+5. Enterprise knowledge graph
+6. Governed actions
+7. Continuous learning
+
+| Status | Count | Meaning |
+|---|---|---|
+| Implemented · tested | 10 | Code plus an automated test. |
+| Implemented | 11 | Runs in the app, but has no dedicated test. |
+| Prototype | 2 | A demonstration path only. |
+| Planned | 3 | Designed, not built. |
+| Research | 1 | An open question. |
+| Blocked | 1 | Cannot run here: local Qwen, with the reason given. |
+
+Each card shows its Copilot tool, its dependencies and whether they are **live** right now, its tests, and whether it would need human approval.
+
+> **A planned capability is never shown as a working feature**, and a capability whose dependencies are down is never shown as available.
+
+## 32. Other screens
+
+These are under **More workspaces**:
+
+| Screen | What it is for |
+|---|---|
+| **Decision Simulator** | "What happens if we decide X?" It holds 13 ready-made decisions (for example "keep Risk spans ≤ 6"). Each is run through the engine twice and shown as gains, costs, who bears them, and which rules break. |
+| **Transformation Roadmap** | The 13-task plan as a Gantt chart, with the deadline drawn as a line. |
+| **Evidence & Research** | All 36 public facts with source, page and dates, plus the 61 assumptions with their ranges. |
+| **Live Change** | Upload a (synthetic) document. The tool extracts a proposed change, shows it for approval, and creates a new numbered version. The original baseline V0 can always be restored. Uploaded files are **never executed**. |
+| **War Room** | Quick lever tests (S1–S5), labelled as lever tests so they are not confused with the five strategies. |
+| **Digital Twin** | The full 3D twin, with filters. |
+| **What-if** | Free sliders on every assumption. Reset returns to the memo's reference scenario. |
+| **Challenge** | The executive challenger: rule-based stress tests of a plan's weak points. |
+| **People Impact**, **Exceptions** | People flows and the exception register (EX-01, EX-03). |
+| **Data Map**, **Data & ML** | The data inventory and the ML model registry. The approval gate **rejected** all attrition models because of an age-proxy disparity. Only one mobility model is approved, and only for analysis. |
+| **Qwen Lab** | The local-model setup, prepared but not run, with its status shown honestly. |
+| **Present** | A slideshow mode. |
 
 ---
 
-## 10. How to read each chart
+# Part V: Trust
 
-### Rules heatmap (5 options × 5 rules)
-![Mandates heatmap](docs/readme/chart_mandates.png)
-
-- Each row is an option; each column is a rule.
-- **Green** = PASS, **amber** = CONDITIONAL, **red** = FAIL.
-- Hover a cell to see the exact number behind it.
-
-### Waterfall: where the money comes from and goes
-![Waterfall](docs/readme/chart_waterfall.png)
-
-- Start on the left. Each bar adds (green) or subtracts (red).
-- Cash, avoided cost and one-time costs are **separate bars**, so nothing is counted twice.
-
-### People in motion (Sankey)
-![Sankey](docs/readme/chart_sankey.png)
-
-- The left bar is **everyone at the start (194,369)**.
-- Each ribbon shows where people end up:
-  - unchanged;
-  - new boss;
-  - manager kept with a new reporting line;
-  - redeployed;
-  - leaving.
-- The ribbons **add back exactly** to the start: "Reconciles: yes". If they ever didn't, the screen would say so in red.
-- This picture is for Option A.
-
-### Team-size histogram
-![Span histogram](docs/readme/chart_span_hist.png)
-
-Managers by number of direct reports. Red bars (fewer than 6) should be empty after the plan.
-
-### Cumulative net cash
-![Cash curve](docs/readme/chart_cash.png)
-
-- Running total of savings minus costs, month by month, one line per option.
-- It dips first (severance is paid up front), then rises.
-- The month it crosses zero is the **payback month**.
-
----
-
-## 11. What is real, what is made up, and what is a guess
+## 33. What is real, what is pretend, and what is a guess
 
 | Thing | Status |
 |---|---|
-| Employee records | **Synthetic** (pretend). Generated with seed 2027 to match public statistics. No real person. |
-| Headcount, cost and pay anchors | **Researched** from public sources, or **given** in the case |
-| Team-size and layer shape | **Given** targets; the model is calibrated to them (see `outputs/calibration_table.csv`) |
-| Severance, redeployment rate, AI adoption, etc. | **Assumed**: listed in `docs/submission/ASSUMPTION_REGISTER.csv` with sensitivity |
-| Customer impact | **Proxy only**: no customer data exists in this tool |
-| Bottleneck severity | **Rule-based**: not a probability |
-| Completion forecast | **Simulation spread** (triangular −10%/+50% task durations, seed 7). Says "86% of runs finish late", which is a stress signal, **not a probability** |
-| SharePoint / HR connectors | **Simulated**, labelled DEMO SIMULATION |
-| Real bank data | **None.** The result for real data is "NOT VALIDATED". |
+| Employee records | **Synthetic.** Generated with seed 2027 to match public and given statistics. No real person. |
+| Headcount, median pay, legal rules | **Researched** from public sources, with page and date. |
+| Team-size and layer shape | **Given** by the case; the pretend bank is calibrated to match. |
+| Severance, redeployment rate, AI adoption, discount rate… | **Assumed.** 61 assumptions in `docs/submission/ASSUMPTION_REGISTER.csv`, each with a source class and a range. |
+| Customer and revenue impact | **Proxy / scenario only**, never counted in the savings. |
+| Bottleneck severity | **Rule-based**, not a probability. |
+| HR, Jira, Confluence and SharePoint connectors | **Simulated**, labelled DEMO SIMULATION. |
+| Real bank data | **None.** Results on real data would be "NOT VALIDATED". |
 
-**Reproducibility:** run the same thing twice with seed 2027 and you get byte-identical results. Fingerprint `61cf1eedd622b723` both times; a different seed gives a different fingerprint, `904bc942905cbf85`. This was tested on the full 194,369-person roster.
+## 34. The public facts, and the seven we could not find
 
----
+The **fact base** (`outputs/fact_base.csv`) holds **36 facts**:
+- **28 verified** from primary sources: the bank's annual and quarterly filings, its proxy statement, and statutes and regulations;
+- **1 secondary**: a news report of CEO remarks;
+- **7 unresolved.**
 
-## 12. Safety rules built into the tool
+Every row records the URL, the page or section, the publication date and the retrieval date.
 
-- **No automated firing.** The tool sizes how many roles per unit, never *which person*. Humans decide.
-- **No invented numbers.** The chat assistant can only repeat numbers the calculations produced; a guard blocks anything else.
-- **No personality guessing.** No scores for honesty, loyalty, mental health or "termination suitability". No reading of private messages.
+**The seven unresolved facts** are left blank rather than guessed:
+
+| ID | What we looked for | Why it is unresolved |
+|---|---|---|
+| U01 | The bank's latest EEO-1 diversity report | The published PDF link returns "not found" (404). |
+| U02 | Non-US workforce by country | Not published. |
+| U03 | Headcount by business segment | Not published. |
+| U04 | How job titles relate to managing people | Not published; careers-site postings are not a reliable source. |
+| U05 | US headcount by state | Not published. |
+| U06 | India's current retrenchment rules | The Industrial Disputes Act sections were read from the official PDF. Secondary sources say the Industrial Relations Code 2020 replaced it on 21 Nov 2025, but the official notification could not be opened (403). |
+| U07 | The bank's severance plan terms | No plan document found in public filings, so legal minimums are used. |
+
+**Never used:** search-engine snippets, forum posts, or any page we could not open ourselves.
+
+## 35. Safety rules built into the tool
+
+- **No automated firing.** The tool sizes roles per unit; it never chooses *which person*. Humans decide.
+- **No invented numbers.** The numeric guard blocks any figure the calculations did not produce.
+- **No personality guessing.** No scores for honesty, loyalty, mental health or "termination suitability". No reading of private messages or social media.
+- **No individual ranking.** Requests to rank named employees are refused.
 - **Uploaded files are never executed.** Macros are refused, and size and zip-bomb checks run first.
-- **Nothing is silently overwritten.** Every change is a new numbered version; the original baseline (V0) is always restorable.
-- **Exceptions are never hidden.** If a rule passes only because of an exception, it says CONDITIONAL, never PASS.
-- **No winner is hardcoded.** The recommendation comes from visible weights you can change.
-- **No external AI by default.** Calls to an outside AI service only happen if `SIMPLIFY_ALLOW_EXTERNAL_LLM=1` is set.
-- **No credentials in code or logs.**
+- **Nothing is silently overwritten.** Every change creates a new version, and the original baseline (V0) can always be restored.
+- **Exceptions are never hidden.** A rule that only passes with an exception says CONDITIONAL.
+- **No winner is hard-coded.** The ranking uses visible weights, and the memo's proposal is shown separately, labelled as a judgement.
+- **No fake telemetry.** Anything not measured is shown as UNAVAILABLE.
+- **No model is shown as active unless verified.** Qwen is shown as UNAVAILABLE.
+- **No external AI by default.** Calls to outside AI services happen only if `SIMPLIFY_ALLOW_EXTERNAL_LLM=1` is set.
+- **Privacy in logs.** Copilot questions are stored only as a fingerprint and a length, never as text. No credentials appear in code or logs.
 - **No compliance certification is claimed.**
 
----
-
-## 13. What is NOT done (honest list)
+## 36. What is not done (honest list)
 
 | Item | Status |
 |---|---|
-| **Qwen (local AI model)** | **Not run.** Installing the model runtime was blocked in this environment. The app uses the template (deterministic) assistant. No benchmark results for Qwen are claimed. |
-| Any model "training" or "fine-tuning" of Qwen | **Did not happen.** |
-| Real bank systems / SharePoint / HR feeds | **Not connected**: simulated only |
-| Customer and revenue impact | Proxy only (no customer data) |
-| Several research sources | 4 of 9 sources could not be opened (blocked, empty or behind a login) and are marked **unavailable**, not guessed |
-| Full automated test suite and end-to-end journey | In progress: see `docs/audit/TEST_EXECUTION_REPORT.md` once written. No passing result is claimed here. |
-| Governance control tower, team network analysis, quarterly/annual banking cycles, LSTM forecasting | Partial or not implemented; deprioritised to stay focused on the flattening case |
-| AWS deployment | Infrastructure code exists in `infra/` but was **never deployed** |
+| **Qwen (local AI model)** | **Not run.** The build environment's safety policy blocked installing its runtime. No Qwen results are claimed. |
+| Training or fine-tuning any language model | **Did not happen.** |
+| Real bank systems and HR feeds | **Not connected.** Simulated only. |
+| Customer and revenue impact | Proxy only. |
+| 7 of 36 research facts | Unresolved ([§34](#34-the-public-facts-and-the-seven-we-could-not-find)). |
+| Workforce "galaxy", 3D pipeline, financial "gravity chamber" and "risk domino" visuals | Not built. Equivalent 2D charts exist. |
+| Knowledge graph, multi-agent orchestration, proactive monitoring, enterprise integrations | **Planned** (see the Capability Map). |
+| Formal accessibility audit | Not done. Reduced motion, 2D fallbacks and keyboard focus styles exist. |
+| AWS deployment | Infrastructure code exists in `infra/` but was **never deployed**. |
+| The original `florina787/Data-sets` repository | Still **public**, with earlier work on one branch. Only the owner can make it private ([`docs/audit/REPOSITORY_DISCOVERY.md`](docs/audit/REPOSITORY_DISCOVERY.md)). |
+| Choosing C over A | Needs confirmation from the candidate and the Operating Committee. |
 
 ---
 
-## 14. How to run it yourself
+# Part VI: Running and checking it
 
-You need **Python 3.13**. The first build takes a few minutes because it creates the synthetic bank and runs the engine.
+## 37. Run it yourself
 
-Step 1: install the libraries.
+You need **Python 3.13**. It was tested on 3.13.18 under Linux. Allow about 5 minutes the first time.
+
+**Step 1.** Get the code (you need access to the private repository):
+
+```bash
+git clone https://github.com/florina787/simplify-2027.git
+```
+
+```bash
+cd simplify-2027
+```
+
+**Step 2.** Install the libraries:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Step 2: build everything (calibration, exports, models).
+**Step 3.** Build the pretend bank and check it against the 19 targets (about 4 seconds):
 
 ```bash
-python -m simplify.cli all
+python -m simplify.cli calibrate
 ```
 
-Step 3: start the app.
+**Step 4.** Run the proposed scenario and write all output files to `outputs/` (about 25 seconds):
+
+```bash
+python -m simplify.cli export
+```
+
+**Step 5 (optional).** Re-run all five options and verify NPV and M2 independently (about 3 minutes):
+
+```bash
+python -m simplify.reconcile
+```
+
+**Step 6.** Start the app:
 
 ```bash
 python -m uvicorn app.api:app --port 8027
 ```
 
-Step 4: open `http://localhost:8027` in a browser.
-
-Other useful commands:
-
-| Command | What it does |
-|---|---|
-| `python -m simplify.cli calibrate` | Rebuild the calibration table (model vs public targets) |
-| `python -m simplify.cli export` | Write all CSV outputs to `outputs/` |
-| `python -m simplify.cli status` | Show what has been built |
-| `python -m simplify.cli reset-demo` | Reset the Live Change demo to version V0 |
+**Step 7.** Open <http://localhost:8027> in a browser.
 
 **Tips**
 
-- The Strategy page runs five full futures. The first load takes about 90 seconds; after that it is cached.
-- Each Consequence Simulator decision takes about 20–30 seconds, because it runs the full engine twice.
+- The first visit to Strategy, Compare or the Studio runs all five futures, which takes about 90 seconds. After that the results are cached.
+- To re-download the public SEC filings and verify their fingerprints:
 
----
+```bash
+SEC_USER_AGENT="Your Name you@example.com" python scripts/fetch_public.py
+```
 
-## 15. Where everything lives (file map)
+- To reset the Live Change demo to version V0:
+
+```bash
+python -m simplify.cli reset-demo
+```
+
+## 38. Run it with GitHub Copilot
+
+This repository includes [`.github/copilot-instructions.md`](.github/copilot-instructions.md). GitHub Copilot reads that file automatically in VS Code, in JetBrains IDEs and as the Copilot coding agent on github.com. It tells Copilot how to install, run, test and change the project safely.
+
+**In VS Code:**
+1. Open the cloned folder.
+2. Open Copilot Chat (Ctrl+Alt+I on Windows/Linux, ⌃⌘I on Mac).
+3. Switch to **Agent** mode.
+4. Paste one of the prompts below.
+
+**Prompts you can paste:**
+
+> *Set up this project: install requirements, run calibrate and export, then run the test suite and tell me how many tests passed.*
+
+> *Start the Simplify 2027 app on port 8027 and tell me the URL.*
+
+> *Run `python -m simplify.reconcile` and summarise the five options' NPV and mandate status from `outputs/strategy_reconciliation.json`.*
+
+> *Explain how M2 is calculated, pointing to the exact lines in `simplify/engine.py` and the test that checks it.*
+
+> *Run the 20-run randomized QA campaign with `python qa/run_campaign.py` and summarise `qa/randomized_20_run_summary.md`.*
+
+> *Change the discount rate to 8% as a scenario override (do not edit the baseline), run it, and compare NPV with the reference scenario.*
+
+**On github.com (Copilot coding agent):** open an issue that describes the task (for example "Add a test that the 2027 net never includes the revenue scenario") and assign it to **Copilot**. It follows the same instructions file and opens a pull request for your review.
+
+> Copilot must follow the same rules as this README: synthetic data only, no invented numbers, no edits to the baseline assumptions without a new version, and human review of any change to the decision record.
+
+## 39. The automated tests and the 20-run QA campaign
+
+```bash
+python -m pytest -q
+```
+
+| Test file | Tests | What it proves, in plain words |
+|---|---|---|
+| `test_hierarchy_and_calibration.py` | 6 | There is one CEO and no other "top". Every boss exists. The chart is a proper tree with no loops. Layers and spans really are recalculated from reporting lines. All 19 calibration targets are met. |
+| `test_mandates_optimisation.py` | 10 | The optimiser meets the span and cost rules. The independent checker agrees with the engine. Nobody is below layer 7. The people flows add up. |
+| `test_finance.py` | 8 | NPV matches an independent calculation. Nothing is double-counted. Capacity is never counted as cash. No saving appears before the first exit. A higher discount rate gives a lower NPV. |
+| `test_exports_reproducibility_consistency.py` | 20 | All required CSV files exist and are valid, with one CEO root and layers ≤ 7. Exports come from the memo's scenario. The memo, the reconciliation and the strategy page name the same option. The same seed gives identical results. |
+| `test_copilot_and_disclosure.py` | 14+ | The Copilot refuses individual ranking and prompt injection, never states a number the tools did not produce, uses no external AI by default, and tells the same mandate story as the memo. Telemetry stores no question text. Qwen is never shown as active without proof. Routing respects capability health. |
+
+**The randomized QA campaign** (`qa/`) runs 20 independent end-to-end tests of the whole application, each with its own seed, scenario and inputs. It covers the API, the engine, the Copilot, exports, persistence and the browser UI, including deliberate failure cases. The scorecard is in [`qa/randomized_20_run_summary.md`](qa/randomized_20_run_summary.md), and every run is listed in `qa/randomized_20_run_results.csv`.
+
+Full reports: [`docs/audit/TEST_EXECUTION_REPORT.md`](docs/audit/TEST_EXECUTION_REPORT.md).
+
+## 40. Technology inventory
+
+What each technology does here, and how far it really went:
+
+| Technology | What it does here | Installed | Configured | Executed | Tested | Deployed |
+|---|---|---|---|---|---|---|
+| Python 3.13 | Everything | ✅ | ✅ | ✅ | ✅ | local only |
+| pandas, NumPy | Tables and arrays | ✅ | ✅ | ✅ | ✅ | local only |
+| SciPy (`milp`, HiGHS) | Optimiser for manager numbers | ✅ | ✅ | ✅ | ✅ | local only |
+| NetworkX | Checks that the org chart is a tree | ✅ | ✅ | ✅ | ✅ | local only |
+| scikit-learn, LightGBM | ML models on public HR data | ✅ | ✅ | ✅ (trained once; attrition models rejected) | ❌ not in pytest | local only |
+| statsmodels, PyTorch | Listed in requirements | ✅ | — | ❌ not used by the code | ❌ | — |
+| FastAPI + Uvicorn | Web server and API | ✅ | ✅ | ✅ | ✅ | local only |
+| SQLite | Scenarios, experiments, telemetry, session log | ✅ | ✅ | ✅ | ✅ | local only |
+| Plotly.js, Three.js | Charts and 3D (bundled locally, no CDN) | ✅ | ✅ | ✅ | browser-checked | local only |
+| Playwright + Chromium | Browser checks, screenshots, GIFs, QA campaign | ✅ | ✅ | ✅ | — | — |
+| pytest | Automated tests | ✅ | ✅ | ✅ | — | — |
+| Ollama + Qwen | Local language model | ❌ install blocked | prepared | ❌ | ❌ | ❌ |
+| Google Gemini API | Optional external phrasing | client code present | off by default | ❌ | "off by default" is tested | ❌ |
+| Docker | `Dockerfile` | file only | ✅ | ❌ not built | ❌ | ❌ |
+| Terraform / AWS | `infra/terraform` | file only | ✅ | ❌ | ❌ | ❌ **never applied** |
+
+## 41. Where the data comes from (provenance)
+
+| Source | Type | Licence / status | Where it is used |
+|---|---|---|---|
+| The bank's 10-K 2025, 10-Q Q3 2026, 8-K supplements and 2026 proxy (SEC EDGAR) | Public filings | Public; fingerprints in `data/bronze/MANIFEST.json` | Headcount, median pay, officers, segments |
+| US, UK, Philippine and Indian statutes and regulations (WARN, OWBPA, 29 CFR 1607, TULRCA, Labor Code, Industrial Disputes Act) | Public law | Public | Notice periods, severance minimums, fairness screen |
+| Banking Dive (28 May 2026) | News | Secondary | CEO remarks (labelled SECONDARY) |
+| Kaggle public HR datasets | Public datasets | Licence recorded from each dataset page | ML training and demonstrations only, never the org chart |
+| The case exercise | Given figures | Not published here | Layer, span and pay targets |
+| Synthetic organisation | Generated (seed 2027) | Created for this project | Everything structural |
+| Synthetic Jira, Confluence, SharePoint and HR exports | Generated fixtures | Created for this project; labelled DEMO | Connector demos and Live Change |
+
+## 42. Where everything lives
 
 ```
-simplify2027/
-├── README.md                  ← you are here
+simplify-2027/
+├── README.md                          ← this guide
+├── .github/copilot-instructions.md    ← how GitHub Copilot should run and change the project
 ├── app/
-│   ├── api.py                 ← web server (all /api/... routes)
-│   └── static/                ← the screens (app.js, style.css, 3D scenes)
-├── simplify/                  ← all the calculations
-│   ├── baseline.py            ← builds the synthetic bank (seed 2027)
-│   ├── engine.py              ← designs the future org chart
-│   ├── finance.py             ← cash, avoided cost, one-time, NPV, payback
-│   ├── strategy.py            ← five options + independent rule checker
-│   ├── consequences.py        ← "what happens if we decide X?" + data map
-│   ├── bottleneck.py          ← 15 risk rules, stress tests, mitigations
-│   ├── changes.py             ← document upload, extraction, versions
-│   ├── compliance.py          ← fact base, graph checks, reproducibility test
-│   ├── assistant.py           ← chat assistant (template, numeric guard)
-│   └── assumptions.py         ← every assumption with its source
-├── outputs/                   ← CSV results (big ones are .csv.gz)
-│   ├── synthetic_employees.csv.gz
-│   ├── synthetic_managers.csv.gz
-│   ├── reporting_relationships.csv.gz
-│   ├── business_unit_summary.csv
-│   ├── layer_distribution.csv
-│   ├── span_distribution.csv
-│   ├── calibration_table.csv
-│   └── fact_base.csv
+│   ├── api.py                         ← web server (all /api/... routes)
+│   └── static/                        ← the screens: app.js, style.css, twin3d.js, live3d.js, vendor/
+├── simplify/                          ← all the calculations
+│   ├── generate.py, baseline.py       ← builds the synthetic bank (seed 2027)
+│   ├── orgmetrics.py                  ← layers and spans from reporting lines
+│   ├── optimize.py                    ← the MILP optimiser
+│   ├── engine.py                      ← designs the future org, people flows, mandate checks
+│   ├── finance.py                     ← cash, avoidance, one-time, NPV, payback, Monte Carlo, tornado
+│   ├── fairness.py                    ← four-fifths and Fisher screens
+│   ├── strategy.py                    ← five options, independent validator, frontier, ranking
+│   ├── decision_record.py             ← the single place where the memo's proposal lives
+│   ├── reconcile.py                   ← independent re-check of all options
+│   ├── assistant.py, capabilities.py  ← Copilot router, tools, numeric guard, capability registry
+│   ├── observe.py                     ← System Observatory telemetry
+│   ├── session.py                     ← two-hour leadership session
+│   ├── evidence.py, compliance.py     ← fact base and required exports
+│   └── assumptions.py                 ← every assumption with its source and range
+├── qa/                                ← 20-run randomized QA campaign: runner, config, results, summary
+├── scripts/                           ← fetch_public.py, build_metric_dictionary.py
+├── tests/                             ← automated tests
+├── outputs/                           ← CSV results (large ones as .csv.gz)
 └── docs/
-    ├── readme/                ← images and GIFs used in this guide
-    ├── submission/            ← assumption register and submission documents
-    └── audit/                 ← compliance audit reports
+    ├── DECISION_MEMO.md               ← the three-page recommendation
+    ├── METRIC_DICTIONARY.md           ← 24 metrics × 15 fields
+    ├── RESEARCH_AND_AI_LOG.md         ← how research and AI assistance were used (1 page)
+    ├── REPRODUCIBILITY_GUIDE.md       ← how to rebuild every number
+    ├── submission/                    ← assumption register
+    ├── audit/                         ← repository discovery, gap closure, analytical validation,
+    │                                    test execution, recommendation reconciliation, final acceptance
+    ├── assets/gifs, assets/screenshots ← recordings from the running app
+    └── readme/                        ← charts used in this guide
 ```
+
+**The required output files** (all in `outputs/`):
+
+| File | What is in it |
+|---|---|
+| `synthetic_employees.csv.gz` | All 194,369 pretend employees: unit, layer, manager, title, pay, tenure, flags |
+| `synthetic_managers.csv.gz` | The 30,228 managers |
+| `reporting_relationships.csv.gz` | Who reports to whom, today and after option C |
+| `business_unit_summary.csv` | The unit table from [§11](#11-unit-by-unit-who-changes-most) |
+| `layer_distribution.csv`, `span_distribution.csv` | The tables from §7 and §8 |
+| `current_state.csv.gz`, `future_state.csv.gz` | Full before and after rosters |
+| `cashflows_monthly.csv` | 60 months of every money line |
+| `calibration_table.csv` | The 19 targets compared with the pretend bank |
+| `fact_base.csv`, `assumption_register.csv` | Research facts and assumptions |
+| `strategy_reconciliation.csv/.json` | The five options, checked independently |
+
+## 43. Glossary A–Z
+
+| Term | Plain meaning |
+|---|---|
+| **Assumption** | A reasoned guess, written down with a range so it can be challenged. |
+| **Baseline** | The "today" picture that everything is compared with (`BL-b91a341d22`). |
+| **Bridge / waterfall** | A chart that adds gains and subtracts costs step by step. |
+| **Calibration** | Tuning the pretend bank until its statistics match the real targets. |
+| **CONDITIONAL** | Met only if an outside condition holds, such as an exception being approved or a time buffer holding. |
+| **Contingent worker** | A contractor or agency worker, not an employee. |
+| **Cost avoidance** | Money not spent that would otherwise have been spent. Not the same as a cut. |
+| **Critical path** | The chain of tasks where any delay delays the whole project. |
+| **Direct report** | Someone whose immediate boss is you. |
+| **Discount rate** | How much less money in the future is worth than money today (10% a year here). |
+| **Error budget** | How many failures an SLO still allows before it is missed. |
+| **Exception (EX-01, EX-03)** | Formal approval to break a rule in one place, granted by the Operating Committee. |
+| **Fisher's exact test** | A test of whether a difference between two groups could be due to chance. |
+| **Four-fifths rule** | If one group's success rate is below 80% of the best group's rate, flag it for review. |
+| **FTE** | Full-time equivalent: one person's working hours for a year. |
+| **Layer** | Distance from the CEO (the CEO is layer 1). |
+| **Mandate (M1–M5)** | One of the board's five rules. |
+| **MILP** | Mixed-integer linear programming: a method that finds the cheapest arrangement obeying all the rules, using whole numbers. |
+| **Monte Carlo** | Running a model many times with randomly varied inputs to see the spread of outcomes. |
+| **NPV** | Net present value: all future money in and out, converted to today's value. |
+| **Numeric guard** | The Copilot's check that every number it states came from a calculation. |
+| **P10 / P50 / P90** | The values below which 10%, 50% and 90% of simulated outcomes fall. |
+| **Payback** | The month when the programme has paid for itself for good. |
+| **p-value** | The probability of seeing a difference this large by chance alone. Small means "probably not chance", not "important". |
+| **Redeployment** | Moving someone whose role disappears into another open job. |
+| **Run rate** | One month's figure × 12. |
+| **Sankey** | A chart of flows in which band width shows the number of people. |
+| **Scenario ID (`SC-…`)** | A fingerprint of a scenario's inputs. The same inputs always give the same ID and the same results. |
+| **Seed** | The starting number for the computer's "randomness". The same seed always gives the same pretend bank. |
+| **SLO** | Service-level objective: a target the tool sets for itself (not a contract). |
+| **Span of control** | The number of direct reports per manager. |
+| **Synthetic data** | Computer-generated pretend records that match real statistics but describe no real person. |
+| **Template mode** | The Copilot fills fixed, checked sentences with engine results; no language model is involved. |
+| **Tornado chart** | A chart showing which single assumption moves the result the most. |
+| **WARN** | A US law requiring advance notice of large layoffs. |
 
 ---
 
-*All employee data in this project is synthetic. Public information only. No confidential information from any bank or employer was used.*
+*All employee data in this project is synthetic. Public information only. No confidential information from any bank or employer was used. Human leadership retains every employment and restructuring decision.*

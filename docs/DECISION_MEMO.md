@@ -53,14 +53,14 @@ The earlier memo's "option C, $5.95bn" was a different scenario: War Room lever 
 
 | Test (30 Sep 2026 base) | Today (synthetic, calibrated) | After option C | Calc |
 |---|---|---|---|
-| In-scope employees | 191,842 of 194,369 (F01) | 187,248 after the programme | ORG-01 |
+| In-scope employees | 191,842 of 194,369 (F01) | 188,391 after 3,451 exits (whole workforce incl. Audit 187,248 once 3,670 AI non-backfill FTE leave) | ORG-01 |
 | M1: none below layer 7 | 132,623 below layer 7 (69%); maximum 16 | maximum 7, 0 below | ORG-01 |
 | M2: every manager ≥ 6 | 17,640 managers below 6 | 191 below 6, all in IRM/CIB, pending OC | ORG-02 |
 | M3: average span ≥ 8 | 6.35 (median 5) | 8.08 (median 8) | ORG-03 |
 | M4: manager cost −25% | $6.75bn loaded, excluding the CEO | −25.05% ($1.69bn) | FIN-10 |
 | M5: by 31 Dec 2027 | — | exits end 6 Dec 2027; **3.6 weeks buffer** | DQ-02 |
 
-M5 is CONDITIONAL in every option. The buffer is under 4 weeks, and the task durations are assumed. All 19 calibration targets are met (`outputs/calibration_table.csv`). Layers and spans are recomputed from `manager_id` by a validator that runs separately from the optimiser.
+M5 is CONDITIONAL in every option. The buffer is under 4 weeks, and the task durations are assumed. M4 is met by a thin margin: C clears 25% by 0.05 points (D by 0.03), so a small rise in assumed pay or load for retained managers would turn M4 to FAIL. Option A clears it by 7 points. All 19 calibration targets are met (`outputs/calibration_table.csv`). Layers and spans are recomputed from `manager_id` by a validator that runs separately from the optimiser.
 
 ## 3. Answers to the Operating Committee
 
