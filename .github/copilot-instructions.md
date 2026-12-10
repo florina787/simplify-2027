@@ -19,7 +19,10 @@ python -m simplify.cli export          # runs the reference scenario, writes out
 python -m uvicorn app.api:app --port 8027
 ```
 
-Then open **http://localhost:8027**.
+Then open **http://localhost:8027**. The Decision Copilot is at **http://localhost:8027/#copilot**.
+
+**Already cloned it before?** Get the latest version first: `git pull`, then restart the server (Ctrl+C, then the `uvicorn` line again).
+The Copilot rebuild and the fixes for the chat "HTTP 500" are in commit `300b0db` or later (`git log --oneline -1`).
 
 - The first visit to *Strategy Frontier*, *Scenario Compare* or *Org Design Studio* takes about 90 s, because it runs five full futures. After that the results are cached.
 - If port 8027 is busy, use `--port 8028` and open that port instead.
@@ -49,7 +52,8 @@ when Ollama answers on `OLLAMA_HOST` and the model named in `SIMPLIFY_QWEN_MODEL
    - then `python -m uvicorn app.api:app --port 8027`
 4. Verify: open http://localhost:8027. The top-bar pill should read `assistant: ollama · <model>` instead of
    `assistant: template (deterministic)`. `curl http://localhost:8027/api/meta` shows `provider.active` = `ollama`.
-   Ask the Executive Copilot "Are all five mandates met?". The answer footer shows the provider, and the System Observatory lists the model.
+   In the Decision Copilot (`#copilot`), the "let the local language model reword the answer" checkbox appears only when the model is reachable.
+   Tick it and ask "Are all five mandates met?". The answer shows a "Language-model wording" box with the guard result. The deterministic answer stays alongside it.
 5. Report what happened honestly. If the pill still says `template`, the model name did not match: the check is a prefix match on the
    part before `:`, so `qwen3` will not match a default of `qwen2.5`. Do not edit code to force it on.
 
@@ -60,6 +64,38 @@ Rules that stay in force with Qwen connected:
 - Do not describe the result as "trained" or "fine-tuned". Qwen is used by prompting only.
 - The README and audit reports record that Qwen was **not run in the build environment**. If you run it locally, you may add a dated
   note saying so, with the model name and what you observed. Do not rewrite the earlier statement.
+
+## 2b. Run and check the Decision Copilot
+
+The Copilot is deterministic-first. Python functions in `simplify/intel/` calculate every number. No language model is needed.
+
+1. Start the server (section 1) and open http://localhost:8027/#copilot. Leave it about 15 s after startup: the first
+   analytical question computes the reference scenario.
+2. Health check: `curl http://localhost:8027/api/copilot/health`. Expect `"status":"ok"`. `Scenario engine` reads `warming` for the first ~15 s.
+   `Language model (optional): unavailable` is normal without Ollama.
+3. Try these questions in the Copilot page and in the chat panel on any page:
+   - `Hi` → a greeting (does not use the engine)
+   - `Explain this page` → explains the page you are on
+   - `Is the CFO right about 14,000 roles?` → denominator comparison with a chart, evidence chips and a Table view
+   - `Compare the five strategies` → three charts
+   - follow-up `what about option D?` → uses the previous answer as context
+4. API check without the browser (PowerShell: use `Invoke-RestMethod`):
+   `curl -X POST http://localhost:8027/api/copilot -H "Content-Type: application/json" -d "{\"question\":\"Hi\"}"`
+5. Tests and evaluation:
+   ```bash
+   python -m pytest -q tests/test_copilot_intel.py   # 32 tests, ~30 s
+   python qa/copilot_eval.py                         # golden evaluation, ~2 min; writes qa/copilot_eval_report.md
+   node qa/copilot_browser.js http://127.0.0.1:8027 qa   # optional; needs Node + Playwright (npm i playwright; npx playwright install chromium)
+   ```
+   Report the numbers from `qa/copilot_eval_report.md` exactly as written. Do not round them up or restate them.
+
+**If a chat answer shows an error or HTTP 500:**
+- The answer, or the JSON response, shows a reference such as `reference 3aea830513` or `error_id`. Find that id in the terminal running
+  `uvicorn`. The full traceback is printed right after `error_id=<id>`. Copy that traceback, plus the output of `python --version` and the OS, into the report.
+  Do not guess the cause.
+- Health details with recent error references: `curl -H "X-Role: people_analytics" http://localhost:8027/api/copilot/health`.
+- An old database is not deleted automatically. If errors mention the database, stop the server and rename `data/app.db` to `data/app.db.bak`
+  (do not delete it), then start again. Tell the owner you did this.
 
 ## 3. Where things are
 
@@ -74,7 +110,10 @@ Rules that stay in force with Qwen connected:
 | Five strategy options, independent validator, ranking | `simplify/strategy.py` |
 | The memo's proposal (single source of truth) | `simplify/decision_record.py` |
 | Assumptions with ranges | `simplify/assumptions.py` |
-| Copilot router, numeric guard, capability registry | `simplify/assistant.py`, `simplify/capabilities.py` |
+| Decision Copilot: knowledge, 62 functions, catalogue (108 questions), router, orchestrator, charts | `simplify/intel/` (`kb.py`, `compute.py`, `catalogue.py`, `router.py`, `copilot.py`, `viz.py`) |
+| Copilot screen and chart renderer | `app/static/intel.js`, `intel.css` |
+| Copilot design, root cause of the chat 500, evaluation | `docs/COPILOT.md`, `qa/copilot_eval_report.md` |
+| Older assistant (still behind `/api/chat`), numeric guard, capability registry | `simplify/assistant.py`, `simplify/llm.py`, `simplify/capabilities.py` |
 | Metric definitions | `docs/METRIC_DICTIONARY.md` |
 | How to reproduce every number | `docs/REPRODUCIBILITY_GUIDE.md` |
 
@@ -85,7 +124,7 @@ Rules that stay in force with Qwen connected:
 3. **The memo's proposal lives only in `simplify/decision_record.py`.** If you change it, re-run `python -m simplify.cli export`, `python -m simplify.reconcile` and `pytest`.
 4. **Never hard-code a winning strategy or a PASS.** A mandate that passes only through an exception is `CONDITIONAL`.
 5. **No real people.** Do not add real employee data, credentials or confidential information. Do not build features that rank or recommend firing named individuals.
-6. **Do not claim a model ran when it did not.** The Copilot runs in template mode unless a local Qwen (Ollama) is installed and connected (section 2a). External Gemini stays off unless `SIMPLIFY_ALLOW_EXTERNAL_LLM=1` is set.
+6. **Do not claim a model ran when it did not.** The Copilot answers deterministically. A language model only rewords, and only when a local Qwen (Ollama) is installed and connected (section 2a). External Gemini stays off unless `SIMPLIFY_ALLOW_EXTERNAL_LLM=1` is set.
 7. **Do not deploy** anything in `infra/` (Terraform/AWS) unless the owner asks explicitly.
 8. **Keep tests green.** Add a test for every bug fix. Tests that write data must use the `tmp_db` fixture.
 
@@ -96,4 +135,7 @@ Rules that stay in force with Qwen connected:
 - "Explain how M2 (minimum 6 direct reports) is calculated, with file and line references."
 - "Run option D with IRM spans up to 10 as an override and compare its NPV and mandate status with the reference scenario."
 - "Run the QA campaign and summarise `qa/randomized_20_run_summary.md`."
+- "Pull the latest code, restart the server, open the Decision Copilot and check `Hi`, `Explain this page` and `Is the CFO right about 14,000 roles?` (section 2b). Report what each returned."
+- "Run `python qa/copilot_eval.py` and summarise `qa/copilot_eval_report.md` using its exact numbers."
+- "The Copilot showed reference <id>. Find the traceback for that id in the server terminal and explain the cause, without changing code yet."
 - "Connect my locally installed Qwen to Simplify 2027 by following section 2a, then show me the provider pill and one Copilot answer."
