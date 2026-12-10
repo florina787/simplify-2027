@@ -41,13 +41,14 @@ def exception_params(ids: list[str]) -> dict:
 
 # --------------------------------------------------------------------------- war room
 WAR_ROOM = [
-    dict(id="S1", title="Flatten vs preserve management capacity", owner="CEO with Operating Committee", deadline="2027-01-31",
+    dict(id="S1", title="Flatten vs preserve management capacity (lever test)", owner="CEO with Operating Committee", deadline="2027-01-31",
+         note="Lever test on the default design. Its options S1-A..S1-Q are NOT the Strategy Frontier options A-E; the programme choice and the memo proposal live on the Strategy page.",
          situation="Board mandate: 7 layers, min span 6, average span 8, -25% manager cost by 31 Dec 2027 (Given).",
          facts=["F01", "F05", "F14"], kind="engine",
-         options=[dict(key="A", name="Consolidate: full mandate, no exceptions", params={}),
-                  dict(key="B", name="Preserve: CRO + CIB exceptions", params=exception_params(["EX-01", "EX-02", "EX-03"])),
-                  dict(key="C", name="Redesign roles: mandate + 60% redeployment + 12-month pay protection", params=dict(redeploy_rate=0.60)),
-                  dict(key="Q", name="Status quo / defer one year", params="status_quo")],
+         options=[dict(key="A", name="S1-A Consolidate: full mandate, no exceptions", params={}),
+                  dict(key="B", name="S1-B Preserve: CRO + CIB exceptions", params=exception_params(["EX-01", "EX-02", "EX-03"])),
+                  dict(key="C", name="S1-C Redesign roles: mandate + 60% redeployment + 12-month pay protection", params=dict(redeploy_rate=0.60)),
+                  dict(key="Q", name="S1-Q Status quo / defer one year", params="status_quo")],
          monitoring=["avg span by unit", "managers < 6 reports", "top-rated manager attrition", "realised vs planned savings"]),
     dict(id="S2", title="AI automation vs augmentation", owner="Head of AI (Co-CEO CBL)", deadline="2027-03-31",
          situation="AI tools are widely available (F18) but measured productivity is not public.", facts=["F18", "F19"], kind="ai",

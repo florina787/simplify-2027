@@ -127,6 +127,9 @@ REQUIRED = ["synthetic_employees.csv", "synthetic_managers.csv", "reporting_rela
 
 def export_required(overrides: dict | None = None) -> dict:
     OUT.mkdir(exist_ok=True)
+    if overrides is None:  # default = the memo's reference scenario, so the CSVs match the memo
+        from . import decision_record as DR
+        overrides = DR.overrides()
     b = B.load()
     df = b["df"]
     _, r = S.run(overrides or {}, save=False)

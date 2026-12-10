@@ -348,10 +348,12 @@ def t_strategy(s, q):
         b = [f"Mandates: " + " ".join(f"{x['id']} {x['status']}" for x in o["mandates"]), f"NPV {_money(mm['npv'])} · 2027 net {_money(mm['net_2027'])}",
              f"Exits {mm['involuntary']:,} · risk index {mm['risk_index']}"]
     else:
-        txt = (f"Recommended under stated weights: {rec['recommended']} {rec['name']}. "
+        pr = rec.get("proposal") or {}
+        txt = (f"Highest weighted score under the stated weights: {rec['recommended']} {rec['name']} (a model ranking, not a decision). "
+               f"The memo proposes option {pr.get('option')} {pr.get('name')}: {pr.get('basis')} Price: {pr.get('price')}. Condition: {pr.get('condition')}. "
                + " ".join(f"{k}: NPV {_money(p['x_value'])}, risk {p['y_risk']}, exits {p['z_disruption']:,}{' FAILS ' + ','.join(p['fails']) if p['fails'] else ''}." for k, p in pts.items())
                + f" Strongest argument against: {rec['strongest_counter']}.")
-        b = [f"Pick {rec['recommended']} · {rec['name']} (weights shown, adjustable)",
+        b = [f"Top score: {rec['recommended']} · {rec['name']} · memo proposes {pr.get('option')} (judgement, pending OC)",
              "Fails: " + (", ".join(f"{k} {'/'.join(p['fails'])}" for k, p in pts.items() if p["fails"]) or "none"),
              f"Against: {rec['strongest_counter']}"]
     nums = [dict(label=f"{k} NPV", value=p["x_value"], ref="FIN-11") for k, p in pts.items()]

@@ -226,6 +226,9 @@ def list_decisions():
 # ------------------------------------------------------------------ exports
 def export_csvs(overrides: dict | None = None) -> dict:
     os.makedirs(EXPORT, exist_ok=True)
+    if overrides is None:  # default export = the memo's reference scenario (decision_record), so CSVs match the memo
+        from . import decision_record as DR
+        overrides = DR.overrides()
     sid, r = run(overrides or {})
     b = B.load()
     cur = b["df"].copy()

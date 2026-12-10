@@ -281,6 +281,8 @@ def recommend(opts, weights=None) -> dict:
     alt = max((p for p in fr["points"] if p["key"] != best["key"]), key=lambda p: p["x_value"])
     return dict(
         recommended=best["key"], name=o["name"], score=best["score"], pareto=best["pareto"],
+        label="Highest weighted score under the stated weights (a model ranking, not a decision)",
+        proposal=__import__("simplify.decision_record", fromlist=["PROPOSAL"]).PROPOSAL,
         why=f"Passes or conditionally passes all mandates; Pareto-efficient={best['pareto']}; best weighted score under stated weights",
         rejected=rejected,
         mandates={x["id"]: x["status"] for x in o["mandates"]},

@@ -24,6 +24,20 @@ All five options were run on one engine, one baseline and one set of definitions
 2. **Evidence.** D's extra value comes from 55% AI adoption, which has no public evidence (A-AI-01..03). A's comes from overshooting the target (32% against 25%) and redeploying only 15% of displaced managers, below our 35% history (G-REDEP).
 3. **Exits.** C has 2,865 fewer involuntary exits than A, and no California WARN sites against five.
 
+**How the ranking changes with leadership priorities** (all five options re-run on one baseline, `BL-b91a341d22`; see `docs/audit/RECOMMENDATION_RECONCILIATION.md`):
+
+| Priority (value / risk / disruption / timing) | A | B | C | D | Top score |
+|---|---|---|---|---|---|
+| Default (35 / 25 / 25 / 15) | **0.667** | 0.431 | 0.465 | 0.639 | A |
+| Value-first, CFO (60 / 15 / 15 / 10) | **0.800** | 0.303 | 0.384 | 0.769 | A |
+| Risk-first, CRO (20 / 50 / 20 / 10) | **0.633** | 0.318 | 0.432 | 0.415 | A |
+| People-first, CHRO (20 / 20 / 50 / 10) | 0.433 | **0.618** | 0.507 | 0.597 | B |
+| Equal (25 each) | **0.667** | 0.522 | 0.540 | 0.643 | A |
+
+Even risk-first weights pick A. The model's risk index counts bottleneck severities (33 for A, 34 for C) and does not measure how much independent-risk capacity each option removes.
+
+The earlier memo's "option C, $5.95bn" was a different scenario: War Room lever test S1-C, which is the default design with 60% redeployment, scored on six other criteria. It is now labelled S1-C in the app.
+
 **The price is explicit.** C gives up **$1.51bn of NPV** against A, about **$0.53m per avoided exit**. C is also conditional on the OC approving exceptions for **191 managers** in IRM and CIB who stay below 6 reports (EX-01, EX-03).
 
 **If the OC declines those exceptions, C fails M2.** My fallback is then D with IRM spans up to 10 (§3, CRO). It is not A.

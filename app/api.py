@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from simplify import (assistant as AS, assumptions as A, calc_registry as CR, connectors as C, decisions as DC,
+from simplify import (assistant as AS, assumptions as A, calc_registry as CR, connectors as C, decision_record as DR, decisions as DC,
                       engine as E, evidence as EV, lake, llm, ml, roadmap as RM, service as S)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -110,6 +110,7 @@ def meta():
                       external_llm_allowed=os.environ.get("SIMPLIFY_ALLOW_EXTERNAL_LLM") == "1"),
         war_room=[{k: v for k, v in s.items() if k != "options"} | dict(options=[dict(key=o["key"], name=o["name"]) for o in s["options"]]) for s in DC.WAR_ROOM],
         exceptions=DC.EXCEPTIONS, criteria=DC.CRITERIA, weights=DC.DEFAULT_WEIGHTS, stakeholders=DC.STAKEHOLDERS,
+        decision=DR.summary(), reference_overrides=DR.overrides(),
         disclosure="Synthetic workforce calibrated to public filings and the case fact sheet. Leadership positions are the case's fictional positions. No real employee data."))
 
 
@@ -207,10 +208,12 @@ def chat(req: ChatReq):
     q = req.question
     if req.page and PAGE_GENERIC.match(q):
         q = PAGE_Q.get(req.page, q)
-    r = AS.answer(q, _summary, provider=req.provider, overrides=req.overrides)
+    ov = req.overrides if req.overrides else DR.overrides()  # "the plan" = the memo's reference scenario unless the user changed it
+    r = AS.answer(q, _summary, provider=req.provider, overrides=ov)
     r["asked_as"] = q
     r["page"] = req.page
-    S.audit("chat", json.dumps(dict(q=req.question[:200], intent=r["intent"], provider=r.get("provider"))))
+    import hashlib
+    S.audit("chat", json.dumps(dict(q_hash=hashlib.sha256(req.question.encode()).hexdigest()[:10], q_len=len(req.question), intent=r["intent"], provider=r.get("provider"))))
     return _j(r)
 
 

@@ -261,8 +261,10 @@ R.strategy = async () => {
    <div class="grid g2" style="margin-top:12px"><div class="card"><h3>Strategy frontier</h3><div id="sf1" class="chart tall"></div></div>
     <div class="card"><h3>Five mandates × five futures</h3><div id="sf2" class="chart"></div>
      <h3 style="margin-top:8px">Weights</h3>${Object.entries(w).map(([k, v]) => `<div class="row small"><span style="width:80px">${k}</span><input type="range" min="0" max="1" step="0.05" value="${v.toFixed(2)}" data-sw="${k}" style="flex:1"><span>${(v * 100).toFixed(0)}%</span></div>`).join('')}</div></div>
-   <div class="card reco" style="margin-top:12px"><div class="row"><span class="pill ok">Recommended</span><b style="font-size:18px">${rec.recommended} · ${esc(rec.name)}</b><span class="muted small">score ${rec.score}</span></div>
+   <div class="grid g2" style="margin-top:12px"><div class="card reco"><div class="row"><span class="pill">Highest weighted score</span><b style="font-size:18px">${rec.recommended} · ${esc(rec.name)}</b><span class="muted small">score ${rec.score}</span></div><div class="small muted">${esc(rec.label || '')}</div>
      <ul class="bul"><li>NPV ${fmt.usd(rec.financial.npv)} · 2027 net ${fmt.usd(rec.financial.net_2027)} · payback ${rec.financial.payback}</li><li>Exits ${fmt.int(rec.workforce.involuntary)} · redeployed ${fmt.int(rec.workforce.redeployed)}</li><li>Against: ${esc(rec.strongest_counter)}</li></ul></div>
+   ${rec.proposal ? `<div class="card reco"><div class="row"><span class="pill ok">Memo proposal</span><b style="font-size:18px">${rec.proposal.option} · ${esc(rec.proposal.name)}</b></div><div class="small muted">${esc(rec.proposal.status)}</div>
+     <ul class="bul small"><li>${esc(rec.proposal.basis)}</li><li>${esc(rec.proposal.price)}</li><li>${esc(rec.proposal.condition)}</li><li>Fallback: ${esc(rec.proposal.fallback)}</li></ul></div>` : ''}</div>
    <div class="grid g3" style="margin-top:12px">${O.map(o => `<div class="opt ${o.key === rec.recommended ? 'best' : ''}" data-opt="${o.key}"><div class="row"><b>${o.key}</b><span>${esc(o.name)}</span></div>
      <div class="row" style="margin:6px 0">${o.mandates.map(m => `<span class="mchip" style="background:${MST[m.status]}" title="${m.id} ${m.status}: ${esc(m.result)}">${m.id}</span>`).join('')}</div>
      <ul class="bul small">${o.design.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
@@ -949,7 +951,7 @@ async function loadWar(id, weights) {
   const w = rk.weights;
   wr.innerHTML = `<div class="grid g3">
     <div class="card" style="grid-column:span 2"><h3>Situation · owner ${esc(sc.owner)} · decide by ${sc.deadline}</h3><p>${esc(sc.situation)}</p>
-      <div class="small">Facts: ${sc.facts.map(f => ref(f)).join(' · ')}</div><div class="small muted">${esc(d.note)}</div></div>
+      <div class="small">Facts: ${sc.facts.map(f => ref(f)).join(' · ')}</div><div class="small muted">${esc(d.note)}</div>${sc.note ? `<div class="small" style="margin-top:6px"><b>Note:</b> ${esc(sc.note)}</div>` : ''}</div>
     <div class="card"><h3>Criteria weights (editable)</h3>${rk.criteria.map(c => `<div class="small">${c.label}<input type="range" min="0" max="0.5" step="0.05" value="${w[c.key]}" data-w="${c.key}"><span class="muted"> ${w[c.key]}</span></div>`).join('')}
       <div class="small muted">${esc(rk.method)}</div></div></div>
     <div class="grid g4" style="margin-top:14px">${d.options.map(o => {
@@ -1033,7 +1035,7 @@ R.whatif = async () => {
   };
   const doRun = async (o, name) => { $('#srun').disabled = true; $('#wdiff').innerHTML = spin(); try { await show(await runScenario(expand(o), name)); } finally { $('#srun').disabled = false; } };
   $('#srun').onclick = () => doRun(collect(), $('#sname').value || undefined);
-  $('#sreset').onclick = () => { S.curOv = {}; R.whatif(); };
+  $('#sreset').onclick = () => { S.curOv = { ...(S.ref || {}) }; R.whatif(); };
   $('#sdup').onclick = () => { $('#sname').value = ($('#sname').value || S.curId) + ' (copy)'; };
   $('#sexp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ scenario_id: S.curId, overrides: S.curOv, summary: S.cur }, null, 1)], { type: 'application/json' })); a.download = `${S.curId}.json`; a.click(); };
   $('#scmpb').onclick = async () => { const d = await api('/api/compare', { a: JSON.parse($('#scmp').value || '{}'), b: S.curOv }); $('#scmpo').innerHTML = `<table>${d.diff.rows.map(x => `<tr><td>${x.metric}</td><td>${fmt[x.fmt](x.a)}</td><td>${fmt[x.fmt](x.b)}</td></tr>`).join('')}</table>`; };
@@ -1240,6 +1242,7 @@ addEventListener('hashchange', () => { const p = location.hash.slice(1); if (p &
   const tick = () => { const d = Math.ceil((new Date('2027-12-31T23:59:59') - new Date()) / 864e5); $('#deadline').textContent = `${d} days to 31 Dec 2027`; }; tick(); setInterval(tick, 36e5);
   buildNav(); Chat.init();
   S.meta = await api('/api/meta');
+  S.ref = S.meta.reference_overrides || {}; if (!Object.keys(S.curOv || {}).length) S.curOv = { ...S.ref };
   $('#provpill').textContent = `assistant: ${S.meta.provider.active}${S.meta.provider.model !== 'none' ? ' · ' + S.meta.provider.model : ' (deterministic)'}`;
   try { const st = await api('/api/live/state'); S.curOv = st.active.overrides || {}; $('#scnpill').textContent = `scenario: ${st.active.id} · ${st.active.scenario_id}`; } catch (e) { }
   go((location.hash || '#lab').slice(1));
