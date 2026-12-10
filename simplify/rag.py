@@ -41,7 +41,13 @@ def corpus() -> list[dict]:
     docs = []
     for f in EV.FACTS:
         per = f" ({f['period']})" if f.get("period") else ""
-        txt = f"{f['claim']}: {f.get('value')} {f.get('units', '')}{per}. {f.get('notes', '')}".strip()
+        val = f.get('value')
+        if f["status"] == "UNRESOLVED" or val in (None, ""):
+            # QA defect D-03: an unresolved fact used to read "claim:  ." with no status
+            val, units = "UNRESOLVED (no verified value)", ""
+        else:
+            units = f.get('units', '')
+        txt = f"{f['claim']}: {val} {units}{per}. {f.get('notes', '')}".strip()
         docs.append(dict(id=f["fact_id"], kind="fact", title=f["claim"], text=txt, status=f["status"],
                          cite=f"{f['fact_id']} - {f.get('source_title', '')} {f.get('location', '')}".strip()))
     for a in A.ASSUMPTIONS:

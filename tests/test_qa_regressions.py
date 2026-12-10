@@ -22,11 +22,14 @@ def test_generator_survives_seeds_that_used_to_crash(seed):
 
 
 def test_reference_seed_org_is_unchanged_by_the_fix():
-    """The fix must not move a single person in the reference organisation (seed 2027)."""
-    from simplify import baseline as B
-    base = B.load()
-    assert len(base) == 194369
-    assert int(base.layer.max()) == 16
+    """The fix must not move a single person in the reference organisation (seed 2027):
+    regenerate it from scratch and compare with the stored baseline built before the fix."""
+    from simplify import baseline as B, generate as G, orgmetrics as O
+    stored = B.load()["df"]
+    fresh = O.derive(G.attributes(G.build_tree(194369, 2027), 2027))
+    assert len(fresh) == len(stored) == 194369
+    for col in ["employee_id", "manager_id", "unit", "layer"]:
+        assert (fresh[col].to_numpy() == stored[col].to_numpy()).all(), col
 
 
 # D-04: unknown, mistyped or out-of-range overrides were silently accepted

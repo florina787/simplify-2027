@@ -314,7 +314,7 @@ def check_misc_api(run, c, feats, rng):
         keys = [x["key"] for x in (lst if isinstance(lst, list) else lst.get("decisions", []))]
         if keys:
             k = rng.choice(keys)
-            r, _ = api(c, "POST", f"/api/consequences/run/{k}", timeout=900)
+            r, _ = api(c, "GET", f"/api/consequences/run/{k}", timeout=900)  # runner fix R-04: this route is a GET
             run.check("api", r.status_code == 200, f"consequence {k} -> {r.status_code}")
 
 

@@ -124,7 +124,8 @@ def _sources() -> list[dict]:
                         provenance=f"{c['source']} · sha256 {c['bronze_sha256'][:12]} · licence {c['licence']}", schema=_schema(d), sample=_jsonable(d.iloc[0].to_dict()),
                         normalized="snake_case columns, typed, exact duplicates removed (silver)", dq=rules, downstream=[c["use"]],
                         limitations=f"{c['kind']}; not bank data; used for method calibration only.", destination=c["silver"]))
-    db = sqlite3.connect(S.DB)
+    from . import changes as CH  # QA defect D-02: creates the change tables on a fresh database
+    db = CH._db()
     for t, rel, cls in [("connector_events", "Organisational change events (SharePoint/HR, simulated)", "SIMULATED"),
                         ("ingestions", "Uploaded documents and extracted values", "DERIVED"),
                         ("versions", "Immutable scenario versions", "DERIVED"), ("audit", "Who did what: application telemetry", "DERIVED")]:

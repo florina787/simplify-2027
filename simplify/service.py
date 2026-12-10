@@ -32,6 +32,8 @@ def audit(action: str, detail: str, actor: str = "local-user"):
 
 
 def run(overrides: dict | None = None, name: str | None = None, owner: str = "local-user", save: bool = True) -> tuple[str, E.Result]:
+    from . import validate as V
+    V.validate_overrides(overrides)  # QA defect D-04: reject unknown / mistyped / out-of-range parameters
     p = E.merge_params(overrides)
     h = E.params_hash(p)
     with _lock:

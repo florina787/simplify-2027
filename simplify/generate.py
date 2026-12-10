@@ -116,11 +116,39 @@ def _integerise(x: np.ndarray, rows: np.ndarray, cols: np.ndarray, rng) -> np.nd
                 if moved: break
             if moved: break
         if not moved:
-            # simple greedy fallback
+            # greedy fallback. QA defect D-01: this used to add a person to cell (r, c) even when
+            # x[r, c] == 0, i.e. in a layer the unit does not have. The tree builder then stopped at
+            # the gap and lost that person (AssertionError, HTTP 500 for some org seeds). Now the
+            # direct move is used only on a supported cell; otherwise a 3-cell chain keeps every
+            # row and column total exact while touching supported cells only.
             r = (r_need if len(r_need) else r_over)[0]
             c = (c_need if len(c_need) else c_over)[0]
-            out[r, c] += np.sign(rdiff[r] or cdiff[c])
+            step = int(np.sign(rdiff[r] or cdiff[c]))
+            if x[r, c] > 0 and (step > 0 or out[r, c] > 1):
+                out[r, c] += step
+                continue
+            if not _chain(out, x, r, c, step):
+                raise RuntimeError(f"integerise: no feasible move for unit {r}, layer column {c}")
     raise RuntimeError("integerise did not converge")
+
+
+def _chain(out, x, r, c, step) -> bool:
+    """Move one person into (step=+1) or out of (step=-1) row r and column c through supported cells:
+    (r, c1) +step, (r2, c1) -step, (r2, c) +step. Row r2 and column c1 totals are unchanged."""
+    R, C = out.shape
+    for c1 in range(C):
+        if c1 == c or x[r, c1] <= 0 or (step < 0 and out[r, c1] <= 1):
+            continue
+        for r2 in range(R):
+            if r2 == r or x[r2, c1] <= 0 or x[r2, c] <= 0:
+                continue
+            if step > 0 and out[r2, c1] > 1:
+                out[r, c1] += 1; out[r2, c1] -= 1; out[r2, c] += 1
+                return True
+            if step < 0 and out[r2, c] > 1:
+                out[r, c1] -= 1; out[r2, c1] += 1; out[r2, c] -= 1
+                return True
+    return False
 
 
 def _draw_spans(m: int, total: int, rng, sigma=0.75) -> np.ndarray:
@@ -200,6 +228,7 @@ def build_tree(N: int, seed: int = 2027):
     seed_m = np.maximum(seed_m, 0) + (seed_m > 0) * 1e-3
     fit = _ipf(seed_m, rows.astype(float), cols.astype(float))
     cell = _integerise(fit, rows, cols, rng)        # U x 14, layers 3..16
+    assert not ((cell > 0) & (fit <= 0)).any(), "integerise placed people outside a unit's layers"
     nUL = np.zeros((U, 17), int)                    # index by layer number
     nUL[:, 2] = 1
     nUL[:, 3:17] = cell

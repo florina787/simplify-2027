@@ -25,6 +25,28 @@ BENCH = os.path.join(ROOT, "data", "benchmarks")
 app = FastAPI(title="Simplify 2027 Decision Platform", version=E.MODEL_VERSION)
 
 
+@app.exception_handler(ValueError)
+async def _bad_input(request: Request, exc: ValueError):
+    """QA defect D-04: invalid scenario parameters (OverrideError) and malformed JSON query values
+    (json.JSONDecodeError) are the caller's mistake: answer 422 with the reason instead of a 500."""
+    from simplify import validate as V
+    if isinstance(exc, (V.OverrideError, json.JSONDecodeError)):
+        return JSONResponse(status_code=422, content=dict(detail=str(exc)))
+    return await _unhandled(request, exc)
+
+
+@app.exception_handler(Exception)
+async def _unhandled(request: Request, exc: Exception):
+    """QA defect D-05: an unhandled error used to surface as a bare 500 and a dropped keep-alive connection.
+    Return a JSON body with a short reference; the traceback goes to the server log only (no user data echoed)."""
+    import hashlib
+    import logging
+    import traceback
+    ref = hashlib.sha256(f"{time.time()}{type(exc).__name__}".encode()).hexdigest()[:10]
+    logging.getLogger("simplify.api").error("error_id=%s %s %s\n%s", ref, request.method, request.url.path, "".join(traceback.format_exception(exc)))
+    return JSONResponse(status_code=500, content=dict(detail="internal error: the request could not be completed", error_id=ref))
+
+
 @app.middleware("http")
 async def _telemetry(request: Request, call_next):
     """Record route template (no path parameters, no query, no body), status and latency for the System Observatory."""
