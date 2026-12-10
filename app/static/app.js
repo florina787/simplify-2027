@@ -30,23 +30,22 @@ function plot(id, data, layout = {}, meta) {
 
 // ------------------------------------------------------------------ navigation
 const PAGES = [
-  ['ask', 'Overview', '💬'], ['datamap', 'Data Map', ''], ['strategy', 'Strategy', ''], ['consequences', 'Consequences', ''], ['live', 'Live Change', '📡'], ['radar', 'Bottlenecks', '🎯'], ['war', 'War Room', '⚔️'], ['twin', 'Digital Twin', '🧊'], ['whatif', 'What-if', '🎛️'],
-  ['newinfo', 'New Info', '📰'], ['challenge', 'Challenge', '🗣️'], ['finance', 'Finance', '💵'],
-  ['people', 'People', '👥'], ['exceptions', 'Exceptions', '🚩'], ['feas', 'Feasibility', '🗓️'],
-  ['evidence', 'Evidence', '📚'], ['data', 'Data & ML', '🧪'], ['qwen', 'Qwen Lab', '⚡'],
-  ['present', 'Present', '🎬'], ['roadmap', 'Roadmap', '🧭'],
+  ['lab', 'Data Science Lab', 'lab', 1], ['ask', 'Executive Copilot', 'chat', 1], ['consequences', 'Decision Simulator', 'sim', 1], ['teams', 'Workforce & Org', 'people', 1],
+  ['finance', 'Financial Impact', 'money', 1], ['radar', 'Risk & Controls', 'shield', 1], ['feas', 'Transformation Roadmap', 'flag', 1], ['evidence', 'Evidence & Research', 'book', 1],
+  ['strategy', 'Strategy Frontier'], ['live', 'Live Change'], ['war', 'War Room'], ['twin', 'Digital Twin'], ['whatif', 'What-if'], ['newinfo', 'New Info'], ['challenge', 'Challenge'],
+  ['people', 'People Impact'], ['exceptions', 'Exceptions'], ['datamap', 'Data Map'], ['data', 'Data & ML'], ['qwen', 'Qwen Lab'], ['present', 'Present'], ['roadmap', 'Platform Roadmap'],
 ];
 function buildNav() {
   const n = $('#nav');
-  PAGES.forEach(([k, label, ic], i) => {
-    if (i === PAGES.length - 1) n.insertAdjacentHTML('beforeend', '<div class="sep"></div>');
-    n.insertAdjacentHTML('beforeend', `<button data-p="${k}">${label}</button>`);
-  });
+  n.insertAdjacentHTML('beforeend', '<div class="grp">Primary</div>');
+  PAGES.filter(p => p[3]).forEach(([k, label, ic]) => n.insertAdjacentHTML('beforeend', `<button data-p="${k}">${ico(ic)}${label}</button>`));
+  n.insertAdjacentHTML('beforeend', `<details ${localStorage.getItem('moreOpen') ? 'open' : ''}><summary>More workspaces ▾</summary>${PAGES.filter(p => !p[3]).map(([k, label]) => `<button data-p="${k}">${label}</button>`).join('')}</details>`);
+  n.querySelector('details').ontoggle = e => localStorage.setItem('moreOpen', e.target.open ? '1' : '');
   n.addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b) go(b.dataset.p); });
 }
 function go(p) {
-  if (!PAGES.find(x => x[0] === p)) p = 'ask';
-  location.hash = p; S.page = p; if (S.cleanup) { try { S.cleanup(); } catch (e) { } S.cleanup = null; }
+  if (!PAGES.find(x => x[0] === p)) p = 'lab';
+  location.hash = p; S.page = p; if (S.cleanup) { try { S.cleanup(); } catch (e) { } S.cleanup = null; } S.cleanupLab && S.cleanupLab(); if (p !== 'lab') $('#stage').style.removeProperty('--chatw');
   Chat.context(p);
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
   $('#ptitle').textContent = (PAGES.find(x => x[0] === p) || PAGES[0])[1];
@@ -111,6 +110,9 @@ const R = {};
 
 // ------------------------------------------------------------------ COPILOT DOCK: centre of every page
 const PAGE_PROMPTS = {
+  lab: ['What if the average span is ten?', 'Which hypotheses were tested?', 'What data quality issues exist?'],
+  teams: ['Which units carry the cuts?', 'How many employees get a new manager?', 'What if the average span is ten?'],
+  consequences: ['What if redeployment is 50%?', 'Can IRM keep spans of 6?', 'Challenge this strategy'],
   strategy: ['Which strategy should the CEO approve?', 'What would make Option C fail?', 'What is option B?'],
   ask: ['Does the plan meet the mandate?', 'Challenge this strategy', 'Is the CFO right about 14,000 roles?'],
   live: ['What changed in the latest scenario?', 'Which mandates are affected?', 'What must leadership decide now?'],
@@ -200,11 +202,13 @@ async function canvas(r) {
 }
 async function drawChart(cid, chart, s) {
   const ch = chart && chart.data;
+  if (ch === 'none') { const el = document.getElementById(cid); if (el) el.style.display = 'none'; return; }
+  if (ch === 'lab_opt') { const d = chart.rows; return plot(cid, [{ type: 'bar', x: d.map(r => r.label), y: d.map(r => r.managers), text: d.map(r => r.cost_cut == null ? '' : `−${(r.cost_cut * 100).toFixed(1)}% cost`), textposition: 'outside', marker: { color: ['#64748b', '#22d3ee', '#f472b6'] } }], { yaxis: { title: 'people managers' }, title: { text: 'MILP: managers kept by average-span target', font: { size: 13 } } }, { calc: ['OPT-MILP'], note: 'unit-sizing optimiser, live run' }); }
   if (ch === 'strategy') { const d = S.strat || (S.strat = await api('/api/strategy')); return frontier3d(cid, d); }
   if (ch === 'bottleneck') { const d = await api('/api/bottlenecks?overrides=' + encodeURIComponent(JSON.stringify(S.curOv || {}))); return radarChart(cid, d); }
   if (ch === 'bridge' || ch === 'cfo14k' && false) waterfall(cid, s);
   else if (ch === 'cfo14k') plot(cid, [{ type: 'bar', x: ['25% of VP+ officers', "CFO's figure", '25% of managers', 'Roles removed (plan)'], y: [14092, 14000, Math.round(.25 * s.baseline.managers), s.people.displaced], marker: { color: ['#8b6cff', '#f87171', '#4f8cff', '#22d3ee'] } }], { title: 'Reconciling the 14,000' }, { calc: ['D-OFFICERS', 'ORG-02'] });
-  else if (ch === 'layer_capacity') plot(cid, [{ type: 'bar', x: ['IRM headcount', 'Capacity span 6', 'Capacity span 8', 'Capacity span 10'], y: [s.units.find(u => u.unit === 'IRM').H, 9331, 299593, 111111], marker: { color: ['#fbbf24', '#f87171', '#34d399', '#34d399'] } }], { title: 'IRM: span cap vs layer limit', yaxis: { type: 'log' } }, { calc: ['ORG-04'] });
+  else if (ch === 'layer_capacity') plot(cid, [{ type: 'bar', x: ['IRM headcount', 'Capacity span 6', 'Capacity span 8', 'Capacity span 10'], y: [s.units.find(u => u.unit === 'IRM').H, ...[6, 8, 10].map(k => [0, 1, 2, 3, 4, 5].reduce((a, e) => a + k ** e, 0))], marker: { color: ['#fbbf24', '#f87171', '#34d399', '#34d399'] } }], { title: 'IRM: span cap vs layer limit', yaxis: { type: 'log' } }, { calc: ['ORG-04'] });
   else if (ch === 'sankey') sankey(cid, s);
   else if (ch === 'gantt') gantt(cid, s.feasibility);
   else if (ch === 'ai') plot(cid, [{ type: 'bar', x: s.ai.by_unit.map(u => u.unit), y: s.ai.by_unit.map(u => u.capacity_fte), name: 'capacity FTE', marker: { color: '#22d3ee' } }, { type: 'bar', x: s.ai.by_unit.map(u => u.unit), y: s.ai.by_unit.map(u => u.nonbackfill_fte), name: 'converted to cash', marker: { color: '#34d399' } }], { title: 'AI capacity vs cash conversion', barmode: 'overlay' }, { calc: ['AI-02', 'FIN-03'] });
@@ -286,6 +290,364 @@ R.strategy = async () => {
   view().querySelectorAll('[data-sw]').forEach(sl => sl.onchange = () => { const nw = {}; view().querySelectorAll('[data-sw]').forEach(x => nw[x.dataset.sw] = +x.value); S.stratW = nw; R.strategy(); });
   $('#sf1').on && $('#sf1').on('plotly_click', e => { const k = e.points[0].text; if (k) pick(k); });
 };
+
+// ================================================================== DATA SCIENCE LABORATORY (primary experience)
+const ICON = {
+  lab: '<path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M7 15h10"/>',
+  chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+  sim: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+  people: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.4 6-5.4s5.4 2 6 5.4"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.6c2.6.2 4.4 2 5 4.9"/>',
+  money: '<path d="M12 3v18M16.5 7.5c-.6-1.5-2.3-2.5-4.5-2.5-2.5 0-4.5 1.3-4.5 3.3 0 4.6 9 2.4 9 7 0 2-2 3.4-4.5 3.4-2.3 0-4.1-1.1-4.7-2.8"/>',
+  shield: '<path d="M12 3l8 3v6c0 4.6-3.4 8.2-8 9-4.6-.8-8-4.4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+  flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/>',
+  db: '<ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/>',
+  pipe: '<circle cx="5" cy="12" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M7 11l10-4M7 13l10 4"/>',
+  chart: '<path d="M4 20V4M4 20h16"/><path d="M8 16v-5M12 16V8M16 16v-3"/>',
+  sigma: '<path d="M18 5H6l6 7-6 7h12"/>',
+  target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
+  dice: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="9" cy="15" r="1"/>',
+  reg: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  prio: '<path d="M4 6h9M4 12h6M4 18h3"/><path d="M17 20V6M14 9l3-3 3 3"/>',
+  orbit: '<circle cx="12" cy="12" r="2.5"/><ellipse cx="12" cy="12" rx="9.5" ry="4"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/>',
+};
+const ico = (k, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[k] || ''}</svg>`;
+const cmeta = m => m ? `<div class="cmeta"><span>${esc(m.metric)}</span><span>unit: ${esc(m.unit)}</span><span>${esc(m.population)}</span><span>${esc(m.period)}</span><span>${esc(m.source)}</span><span class="cls ${String(m.classification).split(' ')[0]}">${esc(m.classification)}</span></div>` : '';
+const clsTag = c => `<span class="cls ${String(c).split(' ')[0]}">${esc(c)}</span>`;
+const LABTABS = [['observatory', 'Data Observatory', 'db'], ['pipeline', 'Pipeline & Governance', 'pipe'], ['eda', 'Workforce EDA', 'chart'], ['hypotheses', 'Hypothesis Tests', 'sigma'],
+  ['optimisation', 'Optimisation Lab', 'target'], ['experiments', 'Flattening Experiments', 'dice'], ['priorities', 'Decision Priorities', 'prio'], ['registry', 'Experiment Registry', 'reg']];
+
+R.lab = async () => {
+  S.lab = S.lab || { tab: 'observatory' };
+  $('#stage').style.setProperty('--chatw', '30%');
+  view().innerHTML = `<div class="card">${spin('Loading the laboratory')}</div>`;
+  const j = S.labJ = S.labJ || await api('/api/lab/journey');
+  const b = j.baseline, pBelow = b.below7 / b.employees, pMgr = b.managers / b.employees;
+  view().innerHTML = `
+  <section class="hero fade"><div class="l"><div class="arc" style="display:none"></div><div class="logo">${ico('lab')} Simplify 2027 · Data Science Laboratory</div>
+     <h1>From raw workforce data<br>to evidence-led decisions</h1>
+     <p>${esc(j.problem)}</p>
+     <div class="row" style="margin-top:16px"><span class="pill" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.3)">dataset ${j.dataset_version}</span><span class="pill" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.3)">assumptions ${j.assumption_version}</span><span class="pill" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.3)">seed ${j.seed}</span></div></div>
+   <div class="r"><h2>Where the bank starts</h2><div class="small" style="opacity:.75">Synthetic roster · ${fmt.int(b.employees)} in scope</div>
+     <svg class="wedges" viewBox="0 0 330 230">
+       <rect x="20" y="${230 - 160 * pMgr / .7}" width="70" height="${160 * pMgr / .7}" rx="6" fill="#3b63e6"/><text x="55" y="${222 - 160 * pMgr / .7}" fill="#fff" font-size="15" font-weight="700" text-anchor="middle">${(pMgr * 100).toFixed(1)}%</text>
+       <path d="M110 230 L110 ${230 - 150 * pBelow} Q190 ${170 - 150 * pBelow} 200 230 Z" fill="#f5c84b"/><text x="148" y="${222 - 70 * pBelow}" fill="#111" font-size="15" font-weight="700" text-anchor="middle">${(pBelow * 100).toFixed(0)}%</text>
+       <path d="M210 230 L210 60 Q300 30 330 120 L330 230 Z" fill="#f3f4f6"/><text x="270" y="150" fill="#111" font-size="22" font-weight="800" text-anchor="middle">${b.max_layer}</text><text x="270" y="170" fill="#444" font-size="10" text-anchor="middle">layers deep</text></svg>
+     <ul class="bul small" style="max-width:52%;margin-top:14px"><li>${(pMgr * 100).toFixed(1)}% are managers</li><li>${(pBelow * 100).toFixed(0)}% sit below layer 7</li><li>avg span ${b.avg_span.toFixed(2)} → target 8</li></ul></div></section>
+  <div class="journey" id="journey">${j.steps.map((s, i) => `<button data-j="${s.key}" class="${S.lab.tab === s.key ? 'on' : ''}"><span class="n">${i + 1}</span><b>${esc(s.name)}</b><small>${esc(s.stat)}</small></button>`).join('')}</div>
+  <div class="icongrid">${LABTABS.map(([k, l, ic]) => `<button data-lt="${k}">${ico(ic)}<span>${l}</span></button>`).join('')}
+     <button data-go="consequences">${ico('sim')}<span>Decision Simulator</span></button><button data-go="teams">${ico('orbit')}<span>Teams & People</span></button><button data-go="strategy">${ico('target')}<span>Strategy Frontier</span></button><button data-go="finance">${ico('money')}<span>Financial Impact</span></button></div>
+  <div class="labtabs" id="labtabs">${LABTABS.map(([k, l]) => `<button data-lt="${k}" class="${S.lab.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+  <div id="labws"></div>`;
+  view().querySelectorAll('[data-lt],[data-j]').forEach(x => x.onclick = () => {
+    const k = x.dataset.lt || x.dataset.j;
+    if (k === 'consequences' || k === 'decision') return go(k === 'decision' ? 'strategy' : 'consequences');
+    labTab(k); $('#labws').scrollIntoView({ behavior: S.rm ? 'auto' : 'smooth' }); });
+  view().querySelectorAll('[data-go]').forEach(x => x.onclick = () => go(x.dataset.go));
+  labTab(S.lab.tab);
+};
+function labTab(k) {
+  if (S.labCleanup) { try { S.labCleanup(); } catch (e) { } S.labCleanup = null; }
+  S.lab.tab = k;
+  view().querySelectorAll('#labtabs button').forEach(b => b.classList.toggle('on', b.dataset.lt === k));
+  view().querySelectorAll('#journey button').forEach(b => b.classList.toggle('on', b.dataset.j === k));
+  const w = $('#labws'); w.innerHTML = `<div class="card">${spin('Computing from the data')}</div>`;
+  Chat.note && Chat.context('lab');
+  return ({ observatory: labObservatory, pipeline: labPipeline, eda: labEDA, hypotheses: labHyp, optimisation: labOpt, experiments: labStories, priorities: labPrio, registry: labRegistry }[k] || labObservatory)(w);
+}
+S.cleanupLab = () => { if (S.labCleanup) { try { S.labCleanup(); } catch (e) { } S.labCleanup = null; } };
+
+// ---------------- A. Observatory: 3D Data Universe + source explorer
+async function labObservatory(w) {
+  const src = S.labSrc = S.labSrc || await api('/api/lab/sources');
+  const cats = ['Structured', 'Semi-structured', 'Unstructured'];
+  w.innerHTML = `<div class="grid g2"><div class="card dark"><h3>The data universe</h3><div id="universe"></div>
+      <div class="cmeta"><span>planet = source</span><span>ring = data family</span><span>size ∝ log(records)</span><span>colour = ingestion status</span><span>click a planet</span></div></div>
+    <div class="card" id="srcx"><h3>Source explorer</h3><ul class="checks"><li><b>Pick a planet or a row</b><span>Metadata, schema, sample, validation, lineage and dependent metrics</span></li></ul></div></div>
+    <div class="card" style="margin-top:14px"><h3>All ${src.length} sources</h3><div class="tbl"><table><tr><th>Source</th><th>Family</th><th>Type</th><th>Records / bytes</th><th>Status</th><th>Class</th><th>Used for</th></tr>
+      ${src.map((s, i) => `<tr data-src="${i}" style="cursor:pointer"><td><b>${esc(s.name)}</b><div class="small muted">${esc(s.system)}</div></td><td>${s.category}</td><td>${esc(s.type)}</td><td>${fmt.int(s.records)}</td><td class="st-${s.status}">${s.status.replace(/_/g, ' ')}</td><td>${clsTag(s.classification)}</td><td class="small">${esc((s.downstream || []).slice(0, 3).join(', '))}</td></tr>`).join('')}</table></div></div>`;
+  const show = i => { const s = src[i]; $('#srcx').innerHTML = `<h3>${esc(s.name)}</h3>
+      <div class="row">${clsTag(s.classification)}<span class="st-${s.status}"><b>${s.status.replace(/_/g, ' ')}</b></span><span class="pill">${s.category}</span><span class="pill">${esc(s.period)}</span></div>
+      <ul class="checks"><li><b>Why it matters</b><span>${esc(s.relevance)}</span></li><li><b>Provenance</b><span>${esc(s.provenance)}</span></li><li><b>Limitation</b><span>${esc(s.limitations)}</span></li></ul>
+      <details open><summary class="small muted">1 · Representative record (${s.classification === 'SIMULATED' ? 'synthetic, not real bank data' : 'as stored'})</summary><pre class="hstat" style="white-space:pre-wrap;max-height:160px;overflow:auto">${esc(JSON.stringify(s.sample, null, 1))}</pre></details>
+      <details><summary class="small muted">2 · Schema (${s.schema.length} fields)</summary><div class="tbl" style="max-height:180px"><table><tr><th>Field</th><th>Type</th><th>Null %</th></tr>${s.schema.map(f => `<tr><td>${esc(f.field)}</td><td>${esc(f.dtype)}</td><td>${f.null_pct ?? '-'}</td></tr>`).join('')}</table></div></details>
+      <details><summary class="small muted">3 · Normalised representation</summary><pre class="hstat" style="white-space:pre-wrap">${esc(typeof s.normalized === 'string' ? s.normalized : JSON.stringify(s.normalized, null, 1))}</pre></details>
+      <details open><summary class="small muted">4 · Validation (${(s.dq || []).filter(d => d.passed).length}/${(s.dq || []).length} passed)</summary><ul class="bul small">${(s.dq || []).map(d => `<li style="${d.passed ? '' : 'color:#b42318'}">${esc(d.rule)}: ${esc(d.detail)}${d.passed ? '' : ' (FAILED)'}</li>`).join('') || '<li>No checks: source not available</li>'}</ul></details>
+      <div class="small"><b>Destination:</b> ${esc(s.destination)}</div><div class="small"><b>Metrics that depend on it:</b> ${esc((s.downstream || []).join(' · '))}</div>`; };
+  w.querySelectorAll('[data-src]').forEach(r => r.onclick = () => show(+r.dataset.src));
+  show(0);
+  dataUniverse($('#universe'), src, cats, show);
+}
+async function dataUniverse(el, src, cats, onPick) {
+  const THREE = await import('three');
+  const W = el.clientWidth, H = el.clientHeight;
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true }); r.setPixelRatio(Math.min(2, devicePixelRatio)); r.setSize(W, H); el.appendChild(r.domElement);
+  const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(45, W / H, 0.1, 200); cam.position.set(0, 21, 40); cam.lookAt(0, 0, 0);
+  sc.add(new THREE.AmbientLight(0xffffff, 0.6)); const pl = new THREE.PointLight(0x9fd8ff, 60, 60); sc.add(pl);
+  const core = new THREE.Mesh(new THREE.SphereGeometry(2.2, 48, 48), new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x0e7490, emissiveIntensity: 0.8, roughness: .3 })); sc.add(core);
+  const COL = { ACCEPTED: 0x34d399, ACCEPTED_WITH_LIMITATIONS: 0xfbbf24, AWAITING_HUMAN_VALIDATION: 0xa78bfa, NOT_AVAILABLE: 0x64748b, QUARANTINED: 0xf87171, REJECTED: 0xf87171 };
+  const planets = [], labels = [];
+  cats.forEach((c, ci) => {
+    const rad = 6 + ci * 4.2;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.03, 8, 160), new THREE.MeshBasicMaterial({ color: 0x3b4a7a })); ring.rotation.x = Math.PI / 2; sc.add(ring);
+    const items = src.map((s, i) => [s, i]).filter(([s]) => s.category === c);
+    items.forEach(([s, i], k) => {
+      const a = k / items.length * Math.PI * 2 + ci;
+      const size = 0.25 + Math.log10(Math.max(10, s.records)) * 0.12;
+      const m = new THREE.Mesh(new THREE.SphereGeometry(size, 24, 24), new THREE.MeshStandardMaterial({ color: COL[s.status] || 0x94a3b8, emissive: COL[s.status] || 0x94a3b8, emissiveIntensity: .35 }));
+      m.userData = { i, rad, a, speed: 0.08 / (1 + ci) }; sc.add(m); planets.push(m);
+      const lb = document.createElement('div'); lb.className = 'u-lab'; lb.textContent = s.name.replace('Public HR dataset: ', '').replace('Public filing: ', '').slice(0, 26); el.appendChild(lb); labels.push(lb);
+    });
+  });
+  // particles flowing into the core (one per available source)
+  const pg = new THREE.BufferGeometry(), N = planets.length, pos = new Float32Array(N * 3); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const pts = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0x7dd3fc, size: 0.25 })); sc.add(pts);
+  const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+  r.domElement.onclick = e => { const b = r.domElement.getBoundingClientRect(); mouse.set((e.clientX - b.left) / b.width * 2 - 1, -(e.clientY - b.top) / b.height * 2 + 1); ray.setFromCamera(mouse, cam);
+    const h = ray.intersectObjects(planets)[0]; if (h) onPick(h.object.userData.i); };
+  let t = 0, raf, alive = true;
+  const tick = () => { if (!alive) return; t += S.rm ? 0 : 0.016;
+    planets.forEach((m, k) => { const u = m.userData, a = u.a + t * u.speed; m.position.set(Math.cos(a) * u.rad, Math.sin(a * 2) * 0.3, Math.sin(a) * u.rad);
+      const f = ((t * 0.35 + k * 0.137) % 1); const avail = src[u.i].status !== 'NOT_AVAILABLE';
+      pos[k * 3] = avail ? m.position.x * (1 - f) : 999; pos[k * 3 + 1] = m.position.y * (1 - f); pos[k * 3 + 2] = m.position.z * (1 - f);
+      const v = m.position.clone().project(cam); labels[k].style.left = ((v.x + 1) / 2 * el.clientWidth + 8) + 'px'; labels[k].style.top = ((1 - v.y) / 2 * el.clientHeight - 6) + 'px'; });
+    pg.attributes.position.needsUpdate = true; core.rotation.y += S.rm ? 0 : 0.004; r.render(sc, cam); raf = requestAnimationFrame(tick); };
+  tick();
+  S.labCleanup = () => { alive = false; cancelAnimationFrame(raf); sc.traverse(o => { o.geometry && o.geometry.dispose(); o.material && o.material.dispose(); }); r.dispose(); r.domElement.remove(); labels.forEach(l => l.remove()); };
+}
+
+// ---------------- B. Pipeline & governance
+async function labPipeline(w) {
+  const p = await api('/api/lab/pipeline');
+  const sc = p.status_counts, ents = Object.entries(sc);
+  w.innerHTML = `<div class="card dark"><h3>Live journey · source to decision</h3><div class="flow">${p.stages.map((s, i) => `<div class="stage fade" style="animation-delay:${i * 60}ms"><small>${i + 1}</small><b>${esc(s.name)}</b><div class="c">${fmt.int(s.count)}</div><small>${esc(s.detail)}</small><span class="dotrun" style="animation-delay:${i * 0.2}s"></span></div>`).join('')}</div>
+     <div class="cmeta"><span>counts read from disk / app.db at request time</span><span class="cls DERIVED">DERIVED</span></div></div>
+   <div class="grid g3" style="margin-top:14px">
+    <div class="card"><h3>Source outcomes</h3><div id="pp1" class="chart" style="height:240px"></div>${cmeta({ metric: 'Sources by ingestion outcome', unit: 'sources', population: `${ents.reduce((a, b) => a + b[1], 0)} sources`, period: 'now', source: '/api/lab/pipeline', classification: 'DERIVED' })}</div>
+    <div class="card"><h3>Graph integrity (HR roster)</h3><ul class="bul">${p.checks.graph.map(c => `<li style="${c.passed ? '' : 'color:#b42318'}"><b>${esc(c.rule)}</b> · <span class="muted">${esc(c.detail)}</span></li>`).join('')}</ul></div>
+    <div class="card"><h3>Entity resolution · public Workday-like extract</h3><div id="pp2" class="chart" style="height:200px"></div><div class="small muted">${esc(p.entity_resolution.rule)}</div></div></div>
+   <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h3>Missing values · HR roster</h3><div id="pp3" class="chart" style="height:260px"></div>${cmeta({ metric: 'Share of null values per field', unit: '%', population: 'synthetic roster', period: 'snapshot', source: 'SRC-HR', classification: 'DERIVED' })}</div>
+    <div class="card"><h3>Public-data quality rules</h3><div class="tbl" style="max-height:290px"><table><tr><th>Dataset</th><th>Rule</th><th>Result</th></tr>${p.checks.public.map(r => `<tr><td>${esc(r.dataset)}</td><td>${esc(r.rule)}</td><td class="${r.passed ? 'st-ACCEPTED' : 'st-QUARANTINED'}">${r.passed ? 'pass' : 'FAIL'} · <span class="muted">${esc(r.detail)}</span></td></tr>`).join('')}</table></div></div></div>
+   <div class="card" style="margin-top:14px"><h3>Data lifecycle: collect → dispose</h3><div class="lifecycle">${p.lifecycle.map((l, i) => `<div class="lc"><span class="n">${i + 1}</span><b>${esc(l.step)}</b><span class="small">${esc(l.what)}</span><div class="small muted">${esc(l.who)} · ${esc(l.control)}</div></div>`).join('')}</div></div>
+   <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Outcome definitions</h3><ul class="checks">${Object.entries(p.outcomes.definitions).map(([k, v]) => `<li><b class="st-${k}">${k.replace(/_/g, ' ')}</b><span>${esc(v)} · ${sc[k] || 0} source(s)</span></li>`).join('')}</ul></div>
+    <div class="card"><h3>Access control</h3><table><tr><th>Role</th><th>Permissions</th></tr>${p.access.map(a => `<tr><td>${a.role}</td><td>${a.can.join(', ')}</td></tr>`).join('')}</table>
+     <ul class="checks small" style="margin-top:10px"><li><b>Conflicts awaiting a human</b><span>${p.conflicts.conflicts} extracted value(s) across ${p.conflicts.documents} ingested document(s)</span></li><li><b>Duplicates</b><span>employee_id ${p.duplicates.employee_id} · exact rows ${p.duplicates.exact_rows}</span></li></ul></div></div>`;
+  const SC = { ACCEPTED: '#34d399', ACCEPTED_WITH_LIMITATIONS: '#fbbf24', AWAITING_HUMAN_VALIDATION: '#a78bfa', NOT_AVAILABLE: '#64748b', QUARANTINED: '#f87171', REJECTED: '#f87171' };
+  plot('pp1', [{ type: 'pie', hole: .62, labels: ents.map(e => e[0].replace(/_/g, ' ')), values: ents.map(e => e[1]), marker: { colors: ents.map(e => SC[e[0]]) }, textinfo: 'value' }], { margin: { l: 10, r: 10, t: 10, b: 10 }, showlegend: true, legend: { orientation: 'v', x: 1, y: .5, font: { size: 10 } } });
+  const er = Object.entries(p.entity_resolution.counts);
+  plot('pp2', [{ type: 'bar', orientation: 'h', y: er.map(e => e[0]), x: er.map(e => e[1]), marker: { color: er.map(e => e[0].startsWith('MATCHED') ? '#34d399' : '#f87171') }, text: er.map(e => fmt.int(e[1])), textposition: 'auto' }], { margin: { l: 170, r: 10, t: 10, b: 30 } });
+  const ms = p.missing.slice(0, 14);
+  plot('pp3', [{ type: 'bar', x: ms.map(m => m.field), y: ms.map(m => m.pct), marker: { color: '#7dd3fc' } }], { yaxis: { title: '% null' }, xaxis: { tickangle: -35 }, margin: { b: 90, l: 50, t: 10, r: 10 } });
+}
+
+// ---------------- C. EDA
+async function labEDA(w) {
+  const f = S.labF = S.labF || {};
+  const q = new URLSearchParams({ unit: f.unit || '', layer: f.layer || 0, family: f.family || '' });
+  const [e, base] = await Promise.all([api('/api/lab/eda?' + q), S.base ? Promise.resolve(S.base) : api('/api/run', { overrides: {} }).then(r => (S.base = r.summary))]);
+  const h = e.headline, F = e.filters;
+  const sel = (k, opts, lab) => `<select data-f="${k}"><option value="">${lab}: all</option>${opts.map(o => `<option ${String(f[k] || '') === String(o) ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
+  w.innerHTML = `<div class="card"><div class="row"><b>Population</b>${sel('unit', F.units, 'Unit')}${sel('layer', F.layers, 'Layer')}${sel('family', F.families, 'Job family')}<span class="muted small">${esc(e.population)}</span><div class="grow"></div>${clsTag('SIMULATED')}</div>
+     <div class="grid g4" style="margin-top:10px">${[['Employees', fmt.int(h.employees)], ['Managers', `${fmt.int(h.managers)} · ${fmt.pct(h.manager_share)}`], ['Average span', `${fmt.f2(h.avg_span)} (median ${h.median_span ?? '-'})`], ['Manager cost', fmt.usd(h.manager_cost)]].map(([a, b]) => `<div class="pastel sky"><div class="small">${a}</div><div class="big">${b}</div></div>`).join('')}</div></div>
+   <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h3>1 · Workforce by business unit</h3><div id="e1" class="chart"></div>${cmeta(e.by_unit.meta)}</div>
+    <div class="card"><h3>2 · Managers vs individual contributors</h3><div id="e2" class="chart"></div>${cmeta(e.mgr_vs_ic.meta)}</div>
+    <div class="card"><h3>3 · Layer distribution</h3><div id="e3" class="chart"></div>${cmeta(e.layers.meta)}</div>
+    <div class="card"><h3>4 · Span of control</h3><div id="e4" class="chart"></div>${cmeta(e.spans.meta)}</div>
+    <div class="card"><h3>5 · Compensation & outliers</h3><div id="e5" class="chart"></div>${cmeta(e.comp.meta)}<div class="small muted">Tukey threshold ${fmt.usd(e.comp.outlier_threshold)} · ${fmt.int(e.comp.outliers)} above it · median ${fmt.usd(e.comp.median)}</div></div>
+    <div class="card"><h3>6 · Tenure</h3><div id="e6" class="chart"></div>${cmeta(e.tenure.meta)}</div>
+    <div class="card"><h3>7 · Manager-cost concentration</h3><div id="e7" class="chart"></div>${cmeta(e.concentration.meta)}<div class="small muted">Gini ${fmt.f2(e.concentration.gini)} · top 10% of managers hold ${fmt.pct(e.concentration.top10_share)} of manager cost</div></div>
+    <div class="card"><h3>8 · Unit comparison: span vs manager cost</h3><div id="e8" class="chart"></div>${cmeta(e.by_unit.meta)}</div>
+    <div class="card"><h3>9 · Employee → manager network (sample)</h3><div id="e9" class="chart tall"></div><div class="cmeta"><span>${esc(e.network.note)}</span>${clsTag('SIMULATED')}</div></div>
+    <div class="card"><h3>10 · Reporting hierarchy · pay band by layer</h3><div id="e10" class="chart tall"></div>${cmeta({ metric: 'P10 / median / P90 compensation by layer', unit: 'USD', population: e.population, period: 'snapshot', source: 'SRC-HR', classification: 'SIMULATED' })}</div>
+    <div class="card"><h3>11 · Correlation (Spearman)</h3><div id="e11" class="chart"></div>${cmeta(e.corr.meta)}<div class="small" style="color:#fbbf24">${esc(e.corr.caution)}</div></div>
+    <div class="card"><h3>12 · Before vs after (default plan)</h3><div id="e12" class="chart"></div>${cmeta({ metric: 'Employees by layer, baseline vs future', unit: 'people', population: 'all in scope (filters not applied)', period: 'baseline vs 31 Dec 2027', source: `engine ${base.scenario_hash}`, classification: 'SIMULATED' })}</div>
+   </div>`;
+  w.querySelectorAll('[data-f]').forEach(s => s.onchange = () => { f[s.dataset.f] = s.value; labTab('eda'); });
+  const bu = e.by_unit.rows;
+  plot('e1', [{ type: 'bar', name: 'employees', x: bu.map(r => r.unit), y: bu.map(r => r.employees), marker: { color: '#4f8cff' } }, { type: 'bar', name: 'managers', x: bu.map(r => r.unit), y: bu.map(r => r.managers), marker: { color: '#f472b6' } }], { barmode: 'group', yaxis: { title: 'people' } });
+  plot('e2', [{ type: 'pie', hole: .6, labels: ['Managers', 'Individual contributors'], values: [e.mgr_vs_ic.managers, e.mgr_vs_ic.ics], marker: { colors: ['#f472b6', '#4f8cff'] } }], { margin: { t: 10, b: 10 } });
+  plot('e3', [{ type: 'bar', x: e.layers.x, y: e.layers.current, marker: { color: e.layers.x.map(x => x > 7 ? '#f87171' : '#22d3ee') } }], { xaxis: { title: 'layer (CEO = 1)', dtick: 1 }, yaxis: { title: 'people' }, shapes: [{ type: 'line', x0: 7.5, x1: 7.5, yref: 'paper', y0: 0, y1: 1, line: { color: '#fbbf24', dash: 'dash' } }] });
+  plot('e4', [{ type: 'bar', x: e.spans.x, y: e.spans.y, marker: { color: e.spans.x.map(x => x < 6 ? '#f87171' : '#34d399') } }], { xaxis: { title: 'direct reports' }, yaxis: { title: 'managers' }, shapes: [{ type: 'line', x0: 5.5, x1: 5.5, yref: 'paper', y0: 0, y1: 1, line: { color: '#fbbf24', dash: 'dash' } }] });
+  plot('e5', [{ type: 'bar', x: e.comp.bins, y: e.comp.y, marker: { color: e.comp.bins.map(b => b > e.comp.outlier_threshold ? '#f87171' : '#8b6cff') } }], { xaxis: { type: 'log', title: 'USD / year (log)' }, yaxis: { title: 'people' }, shapes: [{ type: 'line', x0: e.comp.outlier_threshold, x1: e.comp.outlier_threshold, yref: 'paper', y0: 0, y1: 1, line: { color: '#fbbf24', dash: 'dash' } }] });
+  plot('e6', [{ type: 'bar', x: e.tenure.x, y: e.tenure.y, marker: { color: '#2dd4bf' } }], { xaxis: { title: 'years' }, yaxis: { title: 'people' } });
+  const lx = e.concentration.lorenz.map((_, i) => i / 100);
+  plot('e7', [{ x: lx, y: e.concentration.lorenz, name: 'managers', line: { color: '#22d3ee', width: 3 }, fill: 'tonexty' }, { x: [0, 1], y: [0, 1], name: 'equal', line: { dash: 'dot', color: '#64748b' } }], { xaxis: { title: 'share of managers (lowest cost first)', tickformat: '.0%' }, yaxis: { title: 'share of manager cost', tickformat: '.0%' } });
+  plot('e8', [{ type: 'scatter', mode: 'markers+text', x: bu.map(r => r.avg_span), y: bu.map(r => r.manager_cost / 1e6), text: bu.map(r => r.unit), textposition: 'top center', marker: { size: bu.map(r => 8 + Math.sqrt(r.employees) / 8), color: '#fbbf24', opacity: .85 } }], { xaxis: { title: 'average span' }, yaxis: { title: 'manager cost $m' } });
+  // radial tree layout for the network sample
+  const N = e.network.nodes, byId = Object.fromEntries(N.map(n => [n.employee_id, n])), kids = {};
+  e.network.edges.forEach(([a, b]) => (kids[a] = kids[a] || []).push(b));
+  const roots = N.filter(n => !e.network.edges.some(ed => ed[1] === n.employee_id)); let leaf = 0; const pos = {};
+  const total = N.length; const place = (id, d) => { const ch = kids[id] || []; if (!ch.length) { pos[id] = leaf++ / total * 2 * Math.PI; return pos[id]; } const a = ch.map(c => place(c, d + 1)); pos[id] = a.reduce((x, y) => x + y, 0) / a.length; return pos[id]; };
+  roots.forEach(r => place(r.employee_id, 0)); const minL = Math.min(...N.map(n => n.layer));
+  const xy = id => { const n = byId[id], rr = (n.layer - minL) + 0.6; return [rr * Math.cos(pos[id]), rr * Math.sin(pos[id])]; };
+  const ex = [], ey = []; e.network.edges.forEach(([a, b]) => { const p1 = xy(a), p2 = xy(b); ex.push(p1[0], p2[0], null); ey.push(p1[1], p2[1], null); });
+  const units = [...new Set(N.map(n => n.unit))];
+  plot('e9', [{ x: ex, y: ey, mode: 'lines', line: { color: 'rgba(125,211,252,.25)', width: 1 }, hoverinfo: 'skip', showlegend: false },
+    ...units.map((u, i) => { const nn = N.filter(n => n.unit === u); return { x: nn.map(n => xy(n.employee_id)[0]), y: nn.map(n => xy(n.employee_id)[1]), mode: 'markers', name: u, text: nn.map(n => `${n.employee_id} · L${n.layer} · ${n.direct_reports} reports`), hoverinfo: 'text', marker: { size: nn.map(n => 5 + Math.sqrt(n.direct_reports) * 2), color: COLORS[i % COLORS.length], line: { width: 0 } } }; })],
+    { xaxis: { visible: false }, yaxis: { visible: false, scaleanchor: 'x' }, margin: { l: 10, r: 10, t: 10, b: 10 }, legend: { font: { size: 9 } } });
+  const cl = e.comp_by_layer;
+  plot('e10', [{ x: cl.map(c => c.layer), y: cl.map(c => c.p90), name: 'P90', line: { color: '#f472b6' } }, { x: cl.map(c => c.layer), y: cl.map(c => c.p10), name: 'P10', fill: 'tonexty', fillcolor: 'rgba(139,108,255,.18)', line: { color: '#8b6cff' } }, { x: cl.map(c => c.layer), y: cl.map(c => c.p50), name: 'median', line: { color: '#fbbf24', width: 3 } }], { yaxis: { type: 'log', title: 'USD (log)' }, xaxis: { title: 'layer', dtick: 1 } });
+  plot('e11', [{ type: 'heatmap', x: e.corr.cols, y: e.corr.cols, z: e.corr.z, zmin: -1, zmax: 1, colorscale: 'RdBu', reversescale: true, text: e.corr.z, texttemplate: '%{text}' }], { margin: { l: 100, b: 90, t: 10 } });
+  const L0 = base.layer_dist.baseline, L1 = base.layer_dist.future, lk = Object.keys(L0).map(Number).sort((a, b) => a - b);
+  plot('e12', [{ type: 'bar', name: 'today', x: lk, y: lk.map(k => L0[k] || 0), marker: { color: '#64748b' } }, { type: 'bar', name: 'after plan', x: lk, y: lk.map(k => L1[k] || 0), marker: { color: '#22d3ee' } }], { barmode: 'group', xaxis: { title: 'layer', dtick: 1 }, yaxis: { title: 'people' } });
+}
+
+// ---------------- D. Hypotheses
+async function labHyp(w) {
+  const H = await api('/api/lab/hypotheses');
+  const sv = v => typeof v === 'number' ? (Math.abs(v) < 1e-3 && v !== 0 ? v.toExponential(2) : (Math.abs(v) >= 100 ? fmt.int(v) : (+v).toFixed(3))) : esc(JSON.stringify(v));
+  w.innerHTML = H.map(h => `<div class="card hyp" style="margin-bottom:14px"><div class="row"><span class="tier P2">${h.id}</span><b style="font-size:16px">${esc(h.title)}</b><div class="grow"></div>${clsTag(h.classification)}</div>
+     <div class="hcard" style="margin-top:8px"><div><ul class="checks"><li><b>Question</b><span>${esc(h.question)}</span></li><li><b>H₀ / H₁</b><span>${esc(h.h0)} / ${esc(h.h1)}</span></li>
+       <li><b>Test (n = ${fmt.int(h.n)})</b><span>${esc(h.test)}. Assumes: ${esc(h.assumptions)}</span></li><li><b>Variables</b><span>${esc(h.variables.join(', '))}</span></li></ul>
+       <div class="hstat">${Object.entries(h.statistic).map(([k, v]) => `${k} = ${sv(v)}`).join(' · ')}<br>${esc(h.estimate.label)}: <b>${sv(h.estimate.value)}</b>${h.estimate.ci95 ? ` · 95% CI [${h.estimate.ci95.map(x => (+x).toFixed(3)).join(', ')}]` : ''}</div>
+       <div class="grid g2" style="margin-top:10px"><div class="pastel mint"><h4>Interpretation</h4><span class="small">${esc(h.interpretation)}</span></div><div class="pastel cream"><h4>Business implication</h4><span class="small">${esc(h.implication)}</span></div>
+        <div class="pastel rose"><h4>Limitation</h4><span class="small">${esc(h.limitation)}</span></div><div class="pastel sky"><h4>Evidence still needed</h4><span class="small">${esc(h.needs_more)}</span></div></div></div>
+      <div class="dark" style="border-radius:14px;padding:8px"><div id="hy_${h.id}" class="chart"></div></div></div></div>`).join('') + `<div class="small muted">Statistical significance is not business significance: with n in the tens of thousands, read the effect size first.</div>`;
+  H.forEach(h => { const c = h.chart, id = 'hy_' + h.id;
+    if (c.type === 'bar') plot(id, [{ type: 'bar', name: c.names[0], x: c.x, y: c.y, marker: { color: '#f472b6' } }, { type: 'bar', name: c.names[1], x: c.x, y: c.y2, marker: { color: '#4f8cff' } }], { barmode: 'group', yaxis: { tickformat: '.0%' } });
+    if (c.type === 'box') plot(id, Object.entries(c.groups).map(([u, v], i) => ({ type: 'box', name: u, y: v, marker: { color: COLORS[i % COLORS.length] }, boxpoints: false })), { yaxis: { title: 'direct reports (capped 40)' }, showlegend: false });
+    if (c.type === 'scatter') plot(id, [{ type: 'scatter', mode: 'markers+text', x: c.x, y: c.y, text: c.text, textposition: 'top center', marker: { size: 12, color: '#fbbf24' } }], { xaxis: { title: 'deepest layer in unit' }, yaxis: { title: 'manager share', tickformat: '.0%' } });
+    if (c.type === 'heatmap') plot(id, [{ type: 'heatmap', z: c.z, x: c.labels, y: c.labels, colorscale: 'Viridis', zmin: 0, zmax: 1 }], { xaxis: { showticklabels: false }, yaxis: { showticklabels: false }, margin: { l: 10, r: 10, t: 10, b: 10 } });
+    if (c.type === 'sens') plot(id, [{ type: 'bar', x: c.x.map(x => (x * 100).toFixed(0) + '%'), y: c.y, marker: { color: '#22d3ee' }, name: 'expected manager leavers by Dec 2027' }], { xaxis: { title: 'annual manager attrition (assumed)' }, yaxis: { title: 'managers' }, shapes: [{ type: 'line', xref: 'paper', x0: 0, x1: 1, y0: c.need, y1: c.need, line: { color: '#f87171', dash: 'dash' } }], annotations: [{ xref: 'paper', x: 0, y: c.need, text: `roles to remove ${fmt.int(c.need)}`, showarrow: false, yshift: 10, font: { color: '#f87171' } }] });
+    if (c.type === 'table') { const by = {}; c.rows.forEach(r => by[r.ai_class] = (by[r.ai_class] || 0) + r.share); plot(id, [{ type: 'bar', x: Object.keys(by), y: Object.values(by), marker: { color: '#8b6cff' } }], { yaxis: { title: 'sum of task time shares (assumed)' } }); } });
+}
+
+// ---------------- E. Optimisation lab
+async function labOpt(w) {
+  const P = S.labOptP = S.labOptP || { avg_span_target: 8, min_span: 6, cost_target: 0.25, redeploy_rate: 0.35, max_layer: 7, cro_irm_span_cap: false };
+  const d = await api('/api/lab/optimise?params=' + encodeURIComponent(JSON.stringify(P)));
+  const r = d.result, rm = d.risk_math;
+  const sl = (k, lo, hi, st, lab, f = v => v) => `<div class="mini param"><div class="row"><b>${lab}</b><div class="grow"></div><output>${f(P[k])}</output></div><input type="range" min="${lo}" max="${hi}" step="${st}" value="${P[k]}" data-op="${k}"></div>`;
+  const vio = r.violations.reduce((a, v) => (a[v.id] = (a[v.id] || 0) + 1, a), {});
+  w.innerHTML = `<div class="grid g2"><div class="card"><h3>Five mandates as constraints</h3><ul class="checks">${d.constraints.map(c => `<li class="${vio[c.id] ? 'xli' : ''}"><b>${c.id} · ${esc(c.text)} ${c.id === 'M5' ? '<span class="pill">project plan</span>' : vio[c.id] ? `<span class="pill bad">${vio[c.id]} violation(s)</span>` : '<span class="pill ok">holds</span>'}</b><span class="hstat" style="display:block;margin-top:4px">${esc(c.form)}</span></li>`).join('')}</ul>
+      <div class="grid g2" style="margin-top:8px">${sl('avg_span_target', 6, 12, 0.5, 'Average span target')}${sl('min_span', 4, 8, 1, 'Minimum span')}${sl('cost_target', 0.15, 0.4, 0.01, 'Cost reduction', v => (v * 100).toFixed(0) + '%')}${sl('redeploy_rate', 0, 0.9, 0.05, 'Redeployment rate', v => (v * 100).toFixed(0) + '%')}${sl('max_layer', 6, 9, 1, 'Deepest layer')}
+       <div class="mini param"><label class="row"><input type="checkbox" data-op="cro_irm_span_cap" ${P.cro_irm_span_cap ? 'checked' : ''}><b>CRO: IRM span ≤ 6</b></label></div></div>
+      <div class="small muted" style="margin-top:6px">${esc(r.method)}</div></div>
+    <div class="card"><h3>Solution · ${r.feasible ? '<span class="pill ok">all modelled constraints hold</span>' : '<span class="pill bad">INFEASIBLE as specified</span>'}</h3>
+      <div class="grid g3">${[['Managers', `${fmt.int(r.managers0)} → ${fmt.int(r.managers1)}`, 'sky'], ['Manager cost', `−${fmt.pct(r.cost_cut)}`, 'mint'], ['Average span', fmt.f2(r.avg_span), 'lime']].map(([a, b, c]) => `<div class="pastel ${c}"><div class="small">${a}</div><div class="big">${b}</div></div>`).join('')}</div>
+      <h4 style="margin:12px 0 4px">Constraint violations (reported, never hidden)</h4><ul class="bul ${r.violations.length ? 'x' : ''}">${r.violations.map(v => `<li><b>${v.id}</b> ${esc(v.detail)}</li>`).join('') || '<li>None</li>'}</ul>
+      <div class="small muted">${esc(r.objective)} · solved in ${r.seconds}s · ${esc(r.note)}</div></div></div>
+   <div class="grid g2" style="margin-top:14px"><div class="card"><h3>CRO exception arithmetic · IRM span cap vs everyone else</h3><div id="o1" class="chart"></div>
+      <div class="hstat">${esc(rm.formula)} · R = ${fmt.int(rm.R)}, R_IRM = ${fmt.int(rm.R_irm)}</div><div class="small" style="margin-top:6px"><b>${esc(rm.reading)}</b></div>${cmeta({ metric: 'Span other units need so the firm averages 8', unit: 'direct reports', population: 'in-scope reports', period: 'baseline', source: 'SRC-HR', classification: 'DERIVED' })}</div>
+    <div class="card"><h3>Managers kept by unit</h3><div id="o2" class="chart"></div>${cmeta({ metric: 'Managers today vs MILP solution', unit: 'managers', population: 'in-scope units', period: 'baseline → design', source: 'MILP', classification: 'DERIVED' })}</div></div>
+   <div class="card" style="margin-top:14px"><h3>Unit table</h3><div class="tbl"><table><tr><th>Unit</th><th>People</th><th>Managers</th><th>→</th><th>Removed</th><th>Span ceiling</th><th>Exp. span</th><th>Fits 7 layers</th></tr>${r.table.map(u => `<tr><td>${u.unit}${u.protected ? ' <span class="pill">protected</span>' : ''}</td><td>${fmt.int(u.H)}</td><td>${fmt.int(u.M0)}</td><td>${fmt.int(u.M)}</td><td>${fmt.int(u.eliminated)}</td><td>${u.smax}</td><td>${fmt.f2(u.exp_reports_per_mgr)}</td><td class="${u.layer_feasible ? 'st-ACCEPTED' : 'st-QUARANTINED'}">${u.layer_feasible ? 'yes' : 'NO'}</td></tr>`).join('')}</table></div></div>
+   <div class="card" style="margin-top:14px" id="o5"><h3>Five strategies under the same constraints</h3>${spin('Loading the five strategies')}</div>`;
+  w.querySelectorAll('[data-op]').forEach(x => x.onchange = () => { P[x.dataset.op] = x.type === 'checkbox' ? x.checked : +x.value; labTab('optimisation'); });
+  w.querySelectorAll('input[type=range][data-op]').forEach(x => x.oninput = () => x.previousElementSibling.querySelector('output').textContent = x.value);
+  plot('o1', [{ x: rm.rows.map(x => x.irm_cap), y: rm.rows.map(x => x.required_other_span), mode: 'lines+markers', line: { color: '#f472b6', width: 3 }, name: 'other units must average' }], { xaxis: { title: 'IRM span cap', dtick: 1 }, yaxis: { title: 'required span elsewhere' }, shapes: [{ type: 'line', xref: 'paper', x0: 0, x1: 1, y0: 8, y1: 8, line: { color: '#fbbf24', dash: 'dash' } }] });
+  plot('o2', [{ type: 'bar', name: 'today', x: r.table.map(u => u.unit), y: r.table.map(u => u.M0), marker: { color: '#64748b' } }, { type: 'bar', name: 'solution', x: r.table.map(u => u.unit), y: r.table.map(u => u.M), marker: { color: '#22d3ee' } }], { barmode: 'group' });
+  api('/api/strategy').then(st => { const el = $('#o5'); if (!el) return; const MS = { PASS: 'ok', CONDITIONAL: 'warn', FAIL: 'bad' };
+    el.innerHTML = `<h3>Five strategies under the same constraints</h3><div class="tbl"><table><tr><th>Option</th><th>M1</th><th>M2</th><th>M3</th><th>M4</th><th>M5</th><th>NPV</th><th>Involuntary exits</th><th>Risk index</th></tr>${st.options.map(o => `<tr><td><b>${o.key}</b> ${esc(o.name)}</td>${o.mandates.map(m => `<td><span class="pill ${MS[m.status] || ''}">${m.status}</span></td>`).join('')}<td>${fmt.usd(o.metrics.npv)}</td><td>${fmt.int(o.metrics.involuntary)}</td><td>${o.metrics.risk_index}</td></tr>`).join('')}</table></div>
+     <div class="small muted">Independent mandate validator; no option is pre-selected. Scoring weights are on the Strategy page.</div>`; }).catch(() => {});
+}
+
+// ---------------- F. The Flattening Experiments
+async function labStories(w) {
+  const d = S.labStories = S.labStories || await api('/api/lab/stories');
+  const k = S.labStory || 'S1', s = d.stories.find(x => x.id === k);
+  const KIND = { deterministic: 'DERIVED', 'deterministic + simulated roster': 'SIMULATED', simulated: 'SIMULATED', assumed: 'ASSUMED', 'rule-based': 'DERIVED' };
+  w.innerHTML = `<div class="card dark" style="background:linear-gradient(135deg,#0b1020,#1a1050)"><div class="small" style="color:#a9b6d8;letter-spacing:1px">THE FLATTENING EXPERIMENTS</div><h2 style="margin:4px 0 0">Five strategies. Multiple futures. One defensible decision.</h2>
+     <div class="row" style="margin-top:12px">${d.stories.map(x => `<button class="btn ${x.id === k ? '' : 'ghost'}" data-st="${x.id}" style="${x.id === k ? '' : 'background:rgba(255,255,255,.06);color:#e6ecff;border-color:#334'}">${x.id} · ${esc(x.title)}</button>`).join('')}</div></div>
+   <div class="grid g2" style="margin-top:14px"><div class="card"><div class="row"><b style="font-size:18px">${esc(s.title)}</b><div class="grow"></div>${clsTag(KIND[s.kind] || 'DERIVED')}<span class="pill">${esc(s.kind)}</span></div>
+      <ul class="checks"><li><b>Question</b><span>${esc(s.question)}</span></li><li><b>Starting conditions</b><span>${esc(Object.entries(s.start).map(([a, b]) => `${a}: ${typeof b === 'number' ? (b > 100 ? fmt.int(b) : fmt.f2(b)) : b}`).join(' · '))}</span></li>
+       <li><b>Decision tested</b><span>${esc(s.decision)}</span></li><li><b>Method</b><span>${esc(s.method)}</span></li><li><b>Assumptions</b><span>${esc(s.assumptions.join(' · '))}</span></li></ul>
+      <div class="grid g2"><div class="pastel mint"><span class="tag">pros</span><h4>Benefits</h4><ul class="bul small">${s.benefits.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div class="pastel rose"><span class="tag">cons</span><h4>Risks</h4><ul class="bul x small">${s.risks.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>
+      <div class="pastel cream" style="margin-top:10px"><span class="tag">limits</span><h4>Evidence limitations</h4><span class="small">${esc(s.limitations)}</span></div></div>
+    <div class="card"><h3 id="stt1">Result</h3><div id="st1" class="chart tall"></div><div id="stm" class="cmeta"></div></div></div>
+   <div class="card" style="margin-top:14px"><h3 id="stt2">Detail</h3><div id="st2" class="chart"></div></div>`;
+  w.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { S.labStory = b.dataset.st; labTab('experiments'); });
+  const meta = (m, c) => { $('#stm').innerHTML = `<span>${esc(m)}</span>${clsTag(c)}`; };
+  if (k === 'S1') { const base = S.base || (S.base = (await api('/api/run', { overrides: {} })).summary); const L0 = base.layer_dist.baseline, lk = Object.keys(L0).map(Number);
+    $('#stt1').textContent = 'Mandates · independent validator (Option A)';
+    plot('st1', [{ type: 'bar', x: s.mandates.map(m => m.id), y: s.mandates.map(m => ({ PASS: 2, CONDITIONAL: 1, FAIL: 0 })[m.status]), text: s.mandates.map(m => m.status), textposition: 'inside', marker: { color: s.mandates.map(m => ({ PASS: '#34d399', CONDITIONAL: '#fbbf24', FAIL: '#f87171' })[m.status]) } }], { yaxis: { visible: false, range: [0, 2.2] } });
+    meta('Option A, mandate status from simplify/strategy.validate_mandates', 'DERIVED');
+    $('#stt2').textContent = 'Organisation depth: today vs after (default plan; Option A also ends at layer 7)';
+    plot('st2', [{ type: 'bar', name: 'today', x: lk, y: lk.map(x => L0[x]), marker: { color: '#64748b' } }, { type: 'bar', name: 'after', x: lk, y: lk.map(x => base.layer_dist.future[x] || 0), marker: { color: '#22d3ee' } }], { barmode: 'group', xaxis: { dtick: 1, title: 'layer' } }); }
+  if (k === 'S2') { const f = s.sankey; $('#stt1').textContent = 'People in motion (Option B)';
+    plot('st1', [{ type: 'sankey', node: { label: ['Start ' + fmt.int(f.start), ...f.terminals.map(t => `${t.outcome} ${fmt.int(t.count)}`)], pad: 14, color: ['#4f8cff', '#334155', '#8b6cff', '#22d3ee', '#2dd4bf', '#34d399', '#fbbf24', '#f87171'] }, link: { source: f.terminals.map(() => 0), target: f.terminals.map((_, i) => i + 1), value: f.terminals.map(t => t.count) } }], { margin: { l: 10, r: 10, t: 10, b: 10 } });
+    meta(`reconciles to start: ${f.reconciles ? 'yes' : 'NO'}`, 'SIMULATED');
+    $('#stt2').textContent = 'Skills-adjacency network (job-family Jaccard ≥ 0.5; synthetic tags, not validated placements)';
+    const H = await api('/api/lab/hypotheses'), h4 = H.find(h => h.id === 'H4').chart, L = h4.labels.slice(0, 24), n = L.length;
+    const ang = L.map((_, i) => i / n * 2 * Math.PI), X = ang.map(Math.cos), Y = ang.map(Math.sin), ex = [], ey = [];
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (h4.z[i][j] >= 0.5) { ex.push(X[i], X[j], null); ey.push(Y[i], Y[j], null); }
+    plot('st2', [{ x: ex, y: ey, mode: 'lines', line: { color: 'rgba(52,211,153,.25)', width: 1 }, hoverinfo: 'skip' }, { x: X, y: Y, mode: 'markers+text', text: L, textposition: 'top center', textfont: { size: 9 }, marker: { size: 9, color: '#fbbf24' } }], { xaxis: { visible: false }, yaxis: { visible: false, scaleanchor: 'x' }, showlegend: false, margin: { l: 10, r: 10, t: 10, b: 10 } }); }
+  if (k === 'S3') { $('#stt1').textContent = 'Value bridge: cash vs avoided vs one-time (kept separate)';
+    plot('st1', [{ type: 'waterfall', x: s.bridge.map(b => b.label), y: s.bridge.map(b => b.value / 1e6), measure: s.bridge.map(() => 'relative'), text: s.bridge.map(b => b.category), increasing: { marker: { color: '#34d399' } }, decreasing: { marker: { color: '#f87171' } } }], { xaxis: { tickangle: -25 }, margin: { b: 120 }, yaxis: { title: '$m' } });
+    meta('engine finance bridge (FIN-*)', 'DERIVED');
+    $('#stt2').textContent = 'Sensitivity tornado · 5-year NPV';
+    const t = s.tornado.slice().sort((a, b) => Math.abs(a.high - a.low) - Math.abs(b.high - b.low)), b0 = s.finance.npv_5yr / 1e6;
+    plot('st2', [{ type: 'bar', orientation: 'h', y: t.map(x => x.driver), x: t.map(x => x.low / 1e6), base: b0, name: 'low', marker: { color: '#f87171' } }, { type: 'bar', orientation: 'h', y: t.map(x => x.driver), x: t.map(x => x.high / 1e6), base: b0, name: 'high', marker: { color: '#34d399' } }], { barmode: 'overlay', margin: { l: 260 }, xaxis: { title: 'NPV $m' } }); }
+  if (k === 'S4') { const by = {}; s.tasks.forEach(t => { by[t.ai_class] = by[t.ai_class] || { share: 0, cost: 0 }; by[t.ai_class].share += t.share; by[t.ai_class].cost += t.monthly_token_cost_per_user; });
+    $('#stt1').textContent = 'Human + AI task flow (ASSUMED task library)';
+    const cls = Object.keys(by), fam = [...new Set(s.tasks.map(t => t.job_family))];
+    plot('st1', [{ type: 'sankey', node: { label: [...fam, ...cls], color: [...fam.map(() => '#4f8cff'), ...cls.map((_, i) => COLORS[i + 2])], pad: 10 }, link: { source: s.tasks.map(t => fam.indexOf(t.job_family)), target: s.tasks.map(t => fam.length + cls.indexOf(t.ai_class)), value: s.tasks.map(t => t.share) } }], { margin: { l: 10, r: 10, t: 10, b: 10 } });
+    meta(`capacity ${fmt.int(s.ai.capacity_fte)} FTE released (hours, NOT cash); non-backfill ${fmt.int(s.ai.nonbackfill_fte)} FTE`, 'ASSUMED');
+    $('#stt2').textContent = 'Token cost per user per month by task (list prices × assumed volumes)';
+    const tt = s.tasks.filter(t => t.monthly_token_cost_per_user > 0).sort((a, b) => b.monthly_token_cost_per_user - a.monthly_token_cost_per_user).slice(0, 15);
+    plot('st2', [{ type: 'bar', orientation: 'h', y: tt.map(t => t.task), x: tt.map(t => t.monthly_token_cost_per_user), marker: { color: '#8b6cff' }, text: tt.map(t => t.model), textposition: 'auto' }], { margin: { l: 260 }, xaxis: { title: 'USD / user / month' } }); }
+  if (k === 'S5') { const g = s.graph; $('#stt1').textContent = 'Risk domino network (scenario pathways, not causal findings)';
+    const nodes = g.nodes || [], n = nodes.length, P = {}; nodes.forEach((nd, i) => { const a = i / n * 2 * Math.PI; P[nd.id] = [Math.cos(a), Math.sin(a)]; });
+    const ex = [], ey = []; (g.edges || []).forEach(e => { const a = P[e.source || e[0]], b = P[e.target || e[1]]; if (a && b) { ex.push(a[0], b[0], null); ey.push(a[1], b[1], null); } });
+    plot('st1', [{ x: ex, y: ey, mode: 'lines', line: { color: 'rgba(248,113,113,.4)', width: 1.5 }, hoverinfo: 'skip' }, { x: nodes.map(nd => P[nd.id][0]), y: nodes.map(nd => P[nd.id][1]), mode: 'markers+text', text: nodes.map(nd => nd.label || nd.id), textposition: 'top center', textfont: { size: 9 }, marker: { size: nodes.map(nd => nd.root ? 18 : nd.affected ? 13 : 8), color: nodes.map(nd => nd.root ? '#f87171' : nd.affected ? '#fbbf24' : '#64748b') } }], { xaxis: { visible: false }, yaxis: { visible: false, scaleanchor: 'x' }, showlegend: false, margin: { l: 10, r: 10, t: 10, b: 10 } });
+    meta('bottleneck.propagation: engine and assumed edges', 'DERIVED');
+    $('#stt2').textContent = 'Bottlenecks by severity';
+    const sv = { High: 3, Med: 2, Low: 1 };
+    plot('st2', [{ type: 'bar', orientation: 'h', y: s.bottlenecks.map(b => b.id + ' ' + b.title.slice(0, 40)), x: s.bottlenecks.map(b => sv[b.severity]), marker: { color: s.bottlenecks.map(b => ({ High: '#f87171', Med: '#fbbf24', Low: '#34d399' })[b.severity]) }, text: s.bottlenecks.map(b => b.evidence), textposition: 'inside' }], { margin: { l: 300 }, xaxis: { tickvals: [1, 2, 3], ticktext: ['Low', 'Med', 'High'] } }); }
+}
+
+// ---------------- G. Decision priorities
+async function labPrio(w) {
+  const d = await api('/api/lab/priorities');
+  const tiers = ['P0', 'P1', 'P2'], T = { P0: 'Decide now', P1: 'Decide next', P2: 'Monitor' };
+  w.innerHTML = `<div class="sunhero"><h1>Decide in the right order</h1><p>${esc(d.rule)}</p></div>
+   <div class="grid g3" style="margin:14px 0">${tiers.map((t, i) => `<div class="card dark"><h3>${t} · ${T[t]}</h3><div id="pd${i}" class="chart" style="height:170px"></div></div>`).join('')}</div>
+   <div class="prio"><div class="side">${tiers.map((t, i) => `<a data-pt="${t}"><span class="n">${i + 1}</span>${t} · ${T[t]} <span class="muted small">(${d.counts[t]})</span></a>`).join('')}</div>
+    <div>${tiers.map(t => `<h3 id="pt_${t}" style="margin:6px 0">${t} · ${T[t]}</h3>${d.items.filter(x => x.tier === t).map(x => `<div class="pitem"><div class="rk">${x.rank}</div><div><b>${esc(x.title)}</b><div class="small muted">${esc(x.why)}</div>
+      <div class="row small" style="margin-top:4px"><span class="pill">${esc(x.owner)}</span><span class="pill">due ${esc(x.deadline)}</span><span class="pill">${esc(x.kind)}</span>${clsTag(x.evidence === 'measured' ? 'DERIVED' : x.evidence === 'modeled' ? 'SIMULATED' : String(x.evidence).toUpperCase())}${x.exposure_usd ? `<span class="pill">exposure ${fmt.usd(x.exposure_usd)}</span>` : ''}</div></div><span class="tier ${t}">${t}</span></div>`).join('')}`).join('')}
+     <div class="small muted">Human leadership owns every decision; the ranking only orders the agenda.</div></div></div>`;
+  const tot = d.items.length;
+  tiers.forEach((t, i) => plot('pd' + i, [{ type: 'pie', hole: .7, values: [d.counts[t], tot - d.counts[t]], marker: { colors: [['#f87171', '#fbbf24', '#4f8cff'][i], '#1f2a45'] }, textinfo: 'none', sort: false }], { margin: { l: 0, r: 0, t: 0, b: 0 }, showlegend: false, annotations: [{ text: `<b>${d.counts[t]}</b><br>of ${tot}`, showarrow: false, font: { size: 18, color: '#fff' } }] }));
+  w.querySelectorAll('[data-pt]').forEach(a => a.onclick = () => $('#pt_' + a.dataset.pt).scrollIntoView({ behavior: 'smooth' }));
+}
+
+// ---------------- H. Registry
+async function labRegistry(w) {
+  const r = await api('/api/lab/registry');
+  w.innerHTML = `<div class="card"><h3>Experiment registry · ${r.length} runs</h3><div class="tbl"><table><tr><th>ID</th><th>Question</th><th>Method</th><th>Dataset</th><th>Assumptions</th><th>Seed</th><th>Run</th><th>Validation</th><th>Result</th><th>Limitations</th></tr>
+    ${r.map(x => `<tr><td><b>${esc(x.exp_id)}</b></td><td>${esc(x.question)}</td><td class="small">${esc(x.method)}</td><td class="small">${esc(x.dataset_version)}</td><td class="small">${esc(x.assumption_version)}</td><td>${x.seed}</td><td class="small">${esc(x.ts)}</td><td><span class="pill ${/INFEAS|FAIL/.test(x.validation) ? 'bad' : 'ok'}">${esc(x.validation)}</span></td><td class="small"><code>${esc(String(x.result).slice(0, 140))}</code></td><td class="small muted">${esc(x.limitations)}</td></tr>`).join('')}</table></div>
+    <div class="small muted">Every optimisation and hypothesis run is appended here (SQLite, append-only): dataset version + assumption version + seed reproduce it.</div></div>`;
+}
+
+// ================================================================== TEAMS & PEOPLE (structural dashboards)
+R.teams = async () => {
+  view().innerHTML = `<div class="card">${spin('Loading teams')}</div>`;
+  const t = await api('/api/lab/teams');
+  const U = t.units, n = U.length, pct = Math.round(-t.centre.value * 100);
+  const pos = U.map((_, i) => { const a = i / n * 2 * Math.PI - Math.PI / 2; return [50 + 40 * Math.cos(a), 50 + 38 * Math.sin(a)]; });
+  const av = u => [u.unit.slice(0, 2), u.unit.slice(-2), 'M', '+'].map((x, i) => `<i style="background:${COLORS[(u.unit.length + i * 3) % COLORS.length]}">${x}</i>`).join('');
+  view().innerHTML = `<div class="orbit" id="orbit"><div class="centre" style="order:5"><div class="small" style="opacity:.7;font-family:ui-monospace">Enterprise · default plan V0</div><b>${esc(t.centre.label)}</b><div class="pct">−${pct}%</div>
+       <div class="row small" style="opacity:.85"><span>avg span ${fmt.f2(t.centre.before)} → ${fmt.f2(t.centre.after)}</span><span>${n} units</span></div>
+       <div class="bars">${Array.from({ length: 40 }, (_, i) => `<i class="${i < pct * 40 / 100 ? 'on' : ''}"></i>`).join('')}</div><div class="small" style="opacity:.6;margin-top:6px">${esc(t.note)}</div></div>${U.map((u, i) => `<div class="tcard fade" data-u="${u.unit}" style="left:calc(${pos[i][0]}% - 95px);top:calc(${pos[i][1]}% - 50px);animation-delay:${i * 50}ms"><div class="row"><b>${esc(u.unit)}</b><div class="grow"></div>${u.protected ? '🛡' : ''}</div>
+       <div class="av">${av(u)}</div><div class="stats"><span>👥 ${fmt.int(u.headcount)}</span><span>M ${fmt.int(u.managers_before)}→${fmt.int(u.managers_after)}</span></div><div class="stats"><span>span ${fmt.f2(u.span_before)}→${fmt.f2(u.span_after)}</span><span>−${(u.cut * 100).toFixed(0)}%</span></div></div>`).join('')}
+</div>
+   <div class="card" style="margin-top:14px" id="emp"><div class="row"><h3 style="margin:0">Synthetic employee view</h3><input id="eid" placeholder="E052204" style="width:130px">${t.examples.map(x => `<button class="btn ghost xs" data-eid="${x}">${x}</button>`).join('')}<div class="grow"></div>${clsTag('SIMULATED')}</div><div id="empv" class="small muted" style="margin-top:8px">Pick a synthetic record. Structural fields only.</div></div>`;
+  const showE = async id => { const e = await api('/api/lab/employee/' + encodeURIComponent(id)).catch(err => ({ err: String(err) })); const el = $('#empv');
+    if (e.err) { el.innerHTML = `<span class="pill bad">${esc(e.err)}</span>`; return; }
+    el.innerHTML = `<div class="etiles"><div class="etile g1"><small>${esc(e.unit)} · ${esc(e.job_family)}</small><div class="v">${esc(e.employee_id)}</div><small>${esc(e.corporate_title)} · ${esc(e.country)} · pay band ${esc(e.comp_band)}</small></div>
+       <div class="etile g2"><small>Layer today → after</small><div class="v">${e.layer} → ${e.future ? e.future.layer : '-'}</div><small>${e.layer > 7 ? 'below layer 7 today' : 'within 7 layers today'}</small></div>
+       <div class="etile g3"><small>Direct reports</small><div class="v">${e.direct_reports} → ${e.future ? e.future.direct_reports : '-'}</div><small>${e.is_manager ? 'people manager' : 'individual contributor'}</small></div>
+       <div class="etile g4"><small>Change for this role</small><div class="v" style="font-size:20px">${e.exited ? 'role removed' : esc(e.future.status)}</div><small>${e.future && e.future.manager_changed ? 'new manager' : 'same manager'}</small></div>
+       <div class="etile g5"><small>Tenure</small><div class="v">${(+e.tenure_years).toFixed(1)}</div><small>years</small></div>
+       <div class="etile g6"><small>Chain to CEO (${e.chain_to_ceo.length} steps)</small><div class="chainline">${e.chain_to_ceo.map(c => `<span>L${c.layer}</span>`).join('→')}</div></div></div>
+       <div class="small muted" style="margin-top:8px">${esc(e.note)}</div>`; };
+  view().querySelectorAll('[data-eid]').forEach(b => b.onclick = () => showE(b.dataset.eid));
+  $('#eid').onkeydown = ev => { if (ev.key === 'Enter') showE($('#eid').value.trim()); };
+  view().querySelectorAll('[data-u]').forEach(c => c.onclick = () => { S.labF = { unit: c.dataset.u }; S.lab = { tab: 'eda' }; go('lab'); });
+  showE(t.examples[t.examples.length - 1]);
+};
+
 
 // ================================================================== DATA MAP + CONSEQUENCE SIMULATOR
 R.datamap = async () => {
@@ -880,6 +1242,6 @@ addEventListener('hashchange', () => { const p = location.hash.slice(1); if (p &
   S.meta = await api('/api/meta');
   $('#provpill').textContent = `assistant: ${S.meta.provider.active}${S.meta.provider.model !== 'none' ? ' · ' + S.meta.provider.model : ' (deterministic)'}`;
   try { const st = await api('/api/live/state'); S.curOv = st.active.overrides || {}; $('#scnpill').textContent = `scenario: ${st.active.id} · ${st.active.scenario_id}`; } catch (e) { }
-  go((location.hash || '#ask').slice(1));
+  go((location.hash || '#lab').slice(1));
   ensureBase().catch(() => { });
 })();

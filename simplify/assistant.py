@@ -5,6 +5,7 @@ chart suggestion, follow-up questions, confidence and the provider actually used
 """
 from __future__ import annotations
 
+import math
 import re
 import time
 
@@ -272,6 +273,8 @@ def _answer(q: str, summary_fn, provider: str | None = None, mode: str = "optimi
                      f"5-yr NPV {_money(b['finance']['npv_5yr'])} -> {_money(s['finance']['npv_5yr'])}; exits {b['people']['exits']:,} -> {s['people']['exits']:,}; "
                      f"mandates met {sum(c['met'] for c in b['compliance'])}/5 -> {sum(c['met'] for c in s['compliance'])}/5.")
         cites.append("scenario engine")
+    if names and names[0] == "lab":
+        names = names[:1]  # the lab tool answers the whole question; a second tool would attach an unrelated chart
     for n in names[:2]:
         fn = dict((a, c) for a, _, c in TOOLS)[n]
         r = fn(s, q)
@@ -357,3 +360,51 @@ def t_strategy(s, q):
 
 TOOLS.insert(1, ("strategy", r"which (strategy|option)|compare (the )?(options|strategies|futures)|\boption [a-e]\b|radical flattening|people.first|phased|ai.led|differentiated|strategy frontier|ceo (approve|choose)|five (futures|options|strategies)|recommend(ation)?\b", t_strategy))
 FOLLOW["strategy"] = ["Challenge this strategy", "What would make Option C fail?", "What if severance costs increase by 20%?"]
+
+
+# ----------------------------------------------------------------------------- Data Science Laboratory tool
+_NUMW = {"seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12}
+
+
+def t_lab(s, q):
+    """Decompose -> pick method -> run deterministic engines -> return result, provenance and limits."""
+    from . import lab as L
+    m = re.search(r"span[^.?]{0,30}?(?:to|of|at|=)\s*(\d+(?:\.\d+)?|seven|eight|nine|ten|eleven|twelve)", q, re.I)
+    if m:
+        tgt = float(_NUMW.get(m.group(1).lower(), m.group(1)))
+        if not 5 <= tgt <= 15:
+            return (f"An average span of {tgt:g} is outside the range the optimiser supports (5-15).", [], [], None)
+        base = L.optimise({})
+        r = L.optimise(dict(avg_span_target=tgt))
+        rm = L.risk_exception_math()
+        req6 = rm["rows"][2]["required_other_span"]
+        need_other = (rm["R"] - rm["R_irm"]) / (rm["R"] / tgt - math.ceil(rm["R_irm"] / 6))
+        steps = ["Mandate: M3 average span (and M2 minimum 6, M4 cost)", "Baseline: 6.35 from manager_id edges (SRC-HR, synthetic)",
+                 f"Method: unit-sizing MILP (HiGHS), target {tgt:g}", "Check: CRO IRM span ≤ 6 exception arithmetic", "Finance: unit loaded cost × managers"]
+        viol = "; ".join(v["detail"] for v in r["violations"]) or "no constraint violations"
+        txt = (f"Decomposition: {' → '.join(steps)}. "
+               f"At an average span of {tgt:g} the optimiser keeps {r['managers1']:,} managers (vs {base['managers1']:,} at 8; {r['managers0']:,} today); "
+               f"manager cost falls {r['cost_cut']:.1%} (vs {base['cost_cut']:.1%} at 8). Constraint check: {viol}. "
+               f"If IRM stays at span 6, every other unit must average {need_other:.2f} (at the 8 target: {req6:.2f}). "
+               f"Not yet modelled for {tgt:g}: workload, escalation and control effects (no workflow data); run the Consequence Simulator for finance and people impacts. "
+               f"Experiment logged in the registry.")
+        b = [f"Managers {r['managers0']:,} → {r['managers1']:,} · cost −{r['cost_cut']:.0%}", f"IRM at 6 forces others to {need_other:.2f}", f"Constraints: {viol}"]
+        rows = [dict(label="Today", managers=r["managers0"], cost_cut=None), dict(label="Avg span 8", managers=base["managers1"], cost_cut=base["cost_cut"]), dict(label=f"Avg span {tgt:g}", managers=r["managers1"], cost_cut=r["cost_cut"])]
+        return txt, [dict(label="managers", value=r["managers1"], ref="OPT"), dict(label="cost cut", value=r["cost_cut"], ref="OPT")], ["ORG-03", "OPT-MILP", "SRC-HR"], dict(type="bar", data="lab_opt", rows=rows, bullets=b)
+    if re.search(r"hypothes|statistic|significan|p.?value|test", q, re.I):
+        H = L.hypotheses()
+        txt = "Hypotheses tested on the synthetic roster (findings describe the generator): " + " ".join(f"{h['id']} {h['title']}: {h['interpretation']}" for h in H)
+        b = [f"{h['id']}: {h['interpretation'][:110]}" for h in H[:3]]
+        return txt, [], ["LAB-HYP"], dict(type="none", data="none", bullets=b)
+    p = L.pipeline()
+    g = p["checks"]["graph"]
+    txt = (f"Data: {sum(p['status_counts'].values())} sources ({', '.join(f'{k} {v}' for k, v in p['status_counts'].items())}). "
+           f"Graph checks passed {sum(c['passed'] for c in g)}/{len(g)}. Entity resolution: {p['entity_resolution']['finding']} "
+           f"Missing: AI telemetry, escalation timestamps, real HRIS (all employee data is synthetic).")
+    b = [f"{sum(p['status_counts'].values())} sources · {p['status_counts'].get('ACCEPTED', 0)} accepted", f"Graph checks {sum(c['passed'] for c in g)}/{len(g)} passed",
+         "Missing: AI telemetry, escalation data, real HRIS"]
+    return txt, [], ["LAB-PIPE"], dict(type="none", data="none", bullets=b)
+
+
+TOOLS.insert(0, ("lab", r"span[^.?]{0,30}?(?:to|of|at|=)\s*(?:9|10|11|12|nine|ten|eleven|twelve)\b|data quality|data sources?|which data|hypothes|exploratory|\beda\b|p.?value|statistical(ly)? (test|signific)|lineage|provenance of the data", t_lab))
+FOLLOW["lab"] = ["What if the average span is ten?", "Which hypotheses were tested?", "What data is missing?"]

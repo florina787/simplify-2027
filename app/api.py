@@ -257,6 +257,83 @@ def bn_library():
 
 
 
+# ----------------------------------------------------------------------------- data science laboratory
+@app.get("/api/lab/journey")
+def lab_journey():
+    from simplify import lab as L
+    return _j(L.journey())
+
+
+@app.get("/api/lab/sources")
+def lab_sources():
+    from simplify import lab as L
+    return _j(L.sources())
+
+
+@app.get("/api/lab/pipeline")
+def lab_pipeline():
+    from simplify import lab as L
+    return _j(L.pipeline())
+
+
+@app.get("/api/lab/eda")
+def lab_eda(unit: str = "", layer: int = 0, family: str = ""):
+    from simplify import lab as L
+    return _j(L.eda(unit or None, layer or None, family or None))
+
+
+@app.get("/api/lab/hypotheses")
+def lab_hyp():
+    from simplify import lab as L
+    return _j(L.hypotheses())
+
+
+@app.get("/api/lab/optimise")
+def lab_opt(params: str = "{}"):
+    from simplify import lab as L
+    p = json.loads(params)
+    allowed = {"avg_span_target", "min_span", "cost_target", "redeploy_rate", "max_layer", "cro_irm_span_cap"}
+    bad = set(p) - allowed
+    if bad:
+        raise HTTPException(400, f"unsupported parameters: {sorted(bad)}")
+    return _j(dict(result=L.optimise(p), risk_math=L.risk_exception_math(), constraints=L.CONSTRAINTS))
+
+
+@app.get("/api/lab/stories")
+def lab_stories():
+    from simplify import lab as L
+    return _j(L.stories())
+
+
+@app.get("/api/lab/registry")
+def lab_registry():
+    from simplify import lab as L
+    return _j(L.registry())
+
+
+@app.get("/api/lab/teams")
+def lab_teams():
+    from simplify import lab as L
+    return _j(dict(L.teams(), examples=L.employee_examples()))
+
+
+@app.get("/api/lab/employee/{eid}")
+def lab_employee(eid: str):
+    from simplify import lab as L
+    if not re.fullmatch(r"E\d{6}", eid):
+        raise HTTPException(400, "employee id must look like E000123 (synthetic)")
+    try:
+        return _j(L.employee(eid))
+    except KeyError:
+        raise HTTPException(404, "no such synthetic employee")
+
+
+@app.get("/api/lab/priorities")
+def lab_priorities():
+    from simplify import lab as L
+    return _j(L.decision_priorities())
+
+
 # ----------------------------------------------------------------------------- consequence simulator
 @app.get("/api/consequences")
 def cq_catalogue():
