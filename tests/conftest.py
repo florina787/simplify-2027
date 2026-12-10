@@ -25,3 +25,11 @@ def reference():
 def default_run():
     from simplify import service as S
     return S.run({}, save=False)
+
+
+@pytest.fixture
+def tmp_db(tmp_path, monkeypatch):
+    """Write-tests use a throwaway SQLite file so test rows never enter the app's real telemetry or session log."""
+    from simplify import service as S
+    monkeypatch.setattr(S, "DB", str(tmp_path / "test_app.db"))
+    return S.DB

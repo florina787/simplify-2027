@@ -61,7 +61,7 @@ def test_copilot_mandate_status_matches_memo():
     assert "M2 Every manager >= 6 direct reports: CONDITIONAL" in r["text"]
 
 
-def test_session_capture_validates_and_stores():
+def test_session_capture_validates_and_stores(tmp_db):
     import pytest
     from simplify import session as SE
     with pytest.raises(ValueError):
@@ -71,7 +71,7 @@ def test_session_capture_validates_and_stores():
     assert "pytest entry" in SE.markdown("PYTEST")
 
 
-def test_observatory_stores_no_question_text():
+def test_observatory_stores_no_question_text(tmp_db):
     from simplify import observe as OB
     t = OB.Trace(); q = "SECRET-QUESTION-TEXT-123"
     t.stage("guard"); t.close(q, dict(intent="test", text="a"))
@@ -85,3 +85,19 @@ def test_observatory_never_marks_unverified_model_active():
     m = {x["id"]: x for x in OB.models()["registry"]}
     if not llm.Ollama().available():
         assert m["qwen"]["status"] == "UNAVAILABLE"
+
+
+def test_router_respects_capability_health(monkeypatch):
+    """A tool whose dependencies fail the live probe must not be routed to."""
+    from simplify import assistant as AS, capabilities as CAP
+    assert "mandates" in AS.route("Are all five mandates met?")
+    real = CAP.available_tools()
+    monkeypatch.setattr(CAP, "available_tools", lambda ttl=60: real - {"mandates"})
+    assert "mandates" not in AS.route("Are all five mandates met?")
+
+
+def test_planned_capabilities_are_never_available():
+    from simplify import capabilities as CAP
+    for c in CAP.registry():
+        if c["status"] in ("PLANNED", "RESEARCH"):
+            assert c["tool"] is None or c["tool"] not in CAP.available_tools(), c["id"]

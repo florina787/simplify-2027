@@ -169,6 +169,22 @@ def twin(overrides: str = "{}"):
     return _j(dict(twin=s["twin"], units=s["units"], scenario_hash=s["scenario_hash"], synthetic=True))
 
 
+@app.get("/api/studio")
+def studio(option: str = "C"):
+    """Org Design Studio: everything one strategy option's transformation needs, from one engine run."""
+    from simplify import strategy as ST
+    if option not in ST.OPTIONS:
+        raise HTTPException(404, "unknown option")
+    ov = dict(ST.OPTIONS[option]["overrides"])
+    sid, res = S.run(ov, save=False)
+    s = res.summary
+    keep = ("twin", "units", "layer_dist", "span_hist", "people", "baseline", "future", "compliance", "manager_cost", "sankey", "feasibility", "scenario_hash", "contingent")
+    o = ST.OPTIONS[option]
+    return _j(dict({k: s[k] for k in keep}, option=option, name=o["name"], stance=o["stance"], design=o["design"], scenario_id=sid,
+                   finance={k: s["finance"][k] for k in ("npv_5yr", "in_year_2027_net", "run_rate_cash_dec2027", "one_time_cost", "payback_month")},
+                   proposal=DR.PROPOSAL["option"], options={k: v["name"] for k, v in ST.OPTIONS.items()}, synthetic=True))
+
+
 # ----------------------------------------------------------------------------- decisions
 _wr_cache: dict = {}
 
@@ -598,6 +614,14 @@ def session_capture(req: CaptureReq):
 def session_log(session_id: str):
     from simplify import session as SE
     return _j(dict(rows=SE.log(session_id), markdown=SE.markdown(session_id)))
+
+
+@app.get("/api/capabilities")
+def capabilities():
+    from simplify import capabilities as CAP
+    return _j(dict(registry=CAP.registry(), stages=CAP.STAGES, version=CAP.V,
+                   legend=dict(IMPLEMENTED_TESTED="code + automated test", IMPLEMENTED="code runs in the app; no dedicated test", PROTOTYPE="demo path only",
+                               PLANNED="designed, not built", RESEARCH="open question", BLOCKED="cannot run here (reason given)")))
 
 
 # ----------------------------------------------------------------------------- system observatory

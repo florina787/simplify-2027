@@ -228,3 +228,45 @@ ul.checks li.xli::before{background:url("data:image/svg+xml;utf8,<svg xmlns='htt
 .orbit .tcard{position:relative;width:auto;left:auto!important;top:auto!important}
 .orbit .centre{position:relative;left:auto;top:auto;transform:none;width:auto;grid-column:2/4;grid-row:2/4;display:flex;flex-direction:column;justify-content:center}
 @container (max-width:900px){.orbit{grid-template-columns:repeat(2,minmax(0,1fr))}.orbit .centre{grid-column:1/3;grid-row:1}}
+
+/* ---- Studio, Compare, Observatory, Capability Map (added for the final delivery) */
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7d5ef0;font-weight:700;margin-bottom:4px}
+.studio-hero,.obs-hero{background:linear-gradient(135deg,#0b1220 0,#16151a 60%,#2a1d4a 100%);color:#e6ecff;border-radius:16px;padding:22px 24px;margin-bottom:12px}
+.studio-hero h2,.obs-hero h2{margin:4px 0 6px;font-size:22px}.studio-hero p,.obs-hero p{color:#a9b6d8;font-size:13px;margin:4px 0 10px}
+.stratpick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.spill{border:1px solid #3a2f63;background:#16151a;color:#e6ecff;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:13px;display:inline-flex;gap:6px;align-items:center}
+.spill:hover,.spill:focus-visible{border-color:#c9a86a;outline:none}.spill.on{background:#5010b0;border-color:#7d5ef0}
+.badge{font-size:10px;padding:2px 7px;border-radius:999px;background:#c9a86a;color:#16151a;font-weight:700}
+table.ba td:nth-child(2),table.ba td:nth-child(3){text-align:right;font-variant-numeric:tabular-nums}
+/* Compare: light HireByte-style cards */
+.cmp-hero{background:#fff;border:1px solid #ece8fb;border-radius:18px;padding:24px;margin-bottom:12px}
+.cmp-hero h2{margin:4px 0;font-size:24px;color:#16151a}.cmp-hero p{color:#64748b;margin:4px 0}
+.cmp-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:12px}
+.cmp-card{background:#fff;border:1px solid #ece8fb;border-radius:18px;padding:16px;box-shadow:0 6px 20px rgba(80,16,176,.06);color:#16151a}
+.cmp-card.prop{border-color:#c9a86a;box-shadow:0 6px 24px rgba(201,168,106,.25)}.cmp-card.top{border-color:#7d5ef0}
+.cmp-card h4{margin:0 0 4px;font-size:15px}.cmp-k{display:flex;justify-content:space-between;font-size:12.5px;color:#475569;margin:4px 0}
+.cmp-k b{color:#16151a;font-variant-numeric:tabular-nums}
+.mbar{margin:0 0 8px}.mbar>span{display:block;font-weight:700;font-size:14px;color:#16151a;font-variant-numeric:tabular-nums}.mbar>i{display:block;height:6px;border-radius:6px;background:linear-gradient(90deg,#7d5ef0,#ee98d0)}
+.cmp-foot{font-size:11.5px;color:#64748b;margin-top:8px}
+/* Observatory */
+.basis{font-size:10px;font-weight:700;letter-spacing:.06em;padding:1px 6px;border-radius:6px;margin-left:6px;vertical-align:middle;border:1px solid #94a3b8;color:#64748b}
+.basis.MEASURED,.basis.ACTUAL{border-color:#1f7a5c;color:#1f7a5c}.basis.PROBED{border-color:#2148c0;color:#2148c0}.basis.DERIVED{border-color:#7d5ef0;color:#7d5ef0}
+.basis.ESTIMATED{border-color:#9a6700;color:#9a6700}.basis.UNAVAILABLE{border-color:#b42318;color:#b42318}
+.pstage{flex:1 1 120px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--panel);cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:2px;font:inherit;color:inherit}
+.pstage.OK{border-left:4px solid #12b76a}.pstage.WARN{border-left:4px solid #f5c84b}.pstage.FAIL{border-left:4px solid #d92d20}.pstage span{font-size:12px;color:var(--mute)}
+/* Capability Map: Mega-HR purple palette (Snow White #F3F3F3, Pinky Mood #EE98D0, Soft Magenta #7D5EF0, Strong Violet #5010B0, Nova Dark #161515) */
+.mh-hero{display:flex;gap:20px;align-items:center;background:#161515;color:#f3f3f3;border-radius:18px;padding:24px;margin-bottom:14px;overflow:hidden}
+.mh-hero h2{margin:4px 0;font-size:24px}.mh-hero p{color:#cfc8e6;font-size:13px}
+.mh-pix{flex:0 0 120px;height:120px;border-radius:14px;background:
+  conic-gradient(from 90deg at 50% 50%,#5010b0 0 25%,#7d5ef0 0 50%,#ee98d0 0 75%,#5010b0 0) 0 0/24px 24px;opacity:.9}
+.mh-chip{display:inline-block;font-size:11px;padding:2px 9px;border-radius:999px;margin:2px 4px 2px 0;background:#2a2340;color:#f3f3f3;border:1px solid #3a2f63}
+.mh-chip.IMPLEMENTED_TESTED{background:#5010b0;border-color:#7d5ef0}.mh-chip.IMPLEMENTED{background:#7d5ef0;border-color:#7d5ef0}
+.mh-chip.PROTOTYPE{background:#ee98d0;color:#161515;border-color:#ee98d0}.mh-chip.PLANNED{background:transparent;color:#cfc8e6;border-style:dashed}
+.mh-chip.RESEARCH{background:transparent;color:#ee98d0;border-color:#ee98d0;border-style:dotted}.mh-chip.BLOCKED{background:#3b1414;border-color:#a5473f;color:#ffc2bd}
+.mh-stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.mh-stage{background:#f3f3f3;border-radius:16px;padding:12px}.mh-stage-h{display:flex;flex-direction:column;margin-bottom:8px;color:#161515}
+.mh-stage-h span{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#5010b0;font-weight:700}
+.mh-card{background:#161515;color:#f3f3f3;border-radius:12px;padding:10px 12px;margin-bottom:8px;border-left:4px solid #7d5ef0}
+.mh-card .small{color:#cfc8e6}.mh-card .muted{color:#9a91b8}.mh-card.PLANNED,.mh-card.RESEARCH{opacity:.75;border-left-style:dashed}.mh-card.BLOCKED{border-left-color:#d92d20}
+.mh-card.IMPLEMENTED_TESTED{border-left-color:#ee98d0}.mh-card code{color:#ee98d0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

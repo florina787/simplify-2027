@@ -206,7 +206,10 @@ SUGGESTED = DEFAULT_FOLLOW
 
 
 def route(q: str) -> list[str]:
-    return [n for n, pat, _ in TOOLS if re.search(pat, q, re.I)]
+    """Match the question to tools, keeping only tools the capability registry reports AVAILABLE."""
+    from . import capabilities as CAP
+    ok = CAP.available_tools()
+    return [n for n, pat, _ in TOOLS if re.search(pat, q, re.I) and (ok is None or n in ok)]
 
 
 WHATIF = [  # pattern -> param, scale

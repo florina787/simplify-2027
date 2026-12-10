@@ -30,8 +30,8 @@ function plot(id, data, layout = {}, meta) {
 
 // ------------------------------------------------------------------ navigation
 const PAGES = [
-  ['lab', 'Data Science Lab', 'lab', 1], ['ask', 'Executive Copilot', 'chat', 1], ['consequences', 'Decision Simulator', 'sim', 1], ['teams', 'Workforce & Org', 'people', 1],
-  ['finance', 'Financial Impact', 'money', 1], ['session', 'Leadership Session', 'flag', 1], ['radar', 'Risk & Controls', 'shield', 1], ['feas', 'Transformation Roadmap', 'flag', 1], ['evidence', 'Evidence & Research', 'book', 1],
+  ['lab', 'Data Science Lab', 'lab', 1], ['ask', 'Executive Copilot', 'chat', 1], ['consequences', 'Decision Simulator', 'sim', 1], ['studio', 'Org Design Studio', 'people', 1], ['compare', 'Scenario Compare', 'sim', 1], ['teams', 'Workforce & Org', 'people', 1],
+  ['finance', 'Financial Impact', 'money', 1], ['session', 'Leadership Session', 'flag', 1], ['radar', 'Risk & Controls', 'shield', 1], ['feas', 'Transformation Roadmap', 'flag', 1], ['evidence', 'Evidence & Research', 'book', 1], ['observatory', 'System Observatory', 'shield', 1], ['capabilities', 'Capability Map', 'lab', 1],
   ['strategy', 'Strategy Frontier'], ['live', 'Live Change'], ['war', 'War Room'], ['twin', 'Digital Twin'], ['whatif', 'What-if'], ['newinfo', 'New Info'], ['challenge', 'Challenge'],
   ['people', 'People Impact'], ['exceptions', 'Exceptions'], ['datamap', 'Data Map'], ['data', 'Data & ML'], ['qwen', 'Qwen Lab'], ['present', 'Present'], ['roadmap', 'Platform Roadmap'],
 ];
@@ -1070,6 +1070,175 @@ R.newinfo = async () => {
 };
 
 
+
+// ---- Org Design Studio: current -> selected strategy, all from one engine run
+R.studio = async () => {
+  S.studioOpt = S.studioOpt || (S.meta.decision && S.meta.decision.option) || 'C';
+  view().innerHTML = `<div class="studio-hero"><div><div class="eyebrow">Org Design Studio · living organisational twin · synthetic workforce</div>
+      <h2>Watch the organisation reshape itself</h2><p>Pick a strategy. The engine re-plans every unit (MILP), rebuilds the reporting lines and the twin morphs from today's structure to that future. Nothing here is drawn by hand.</p></div>
+      <div class="stratpick" id="spick"></div><div class="row"><button class="btn ghost" id="sreplay">Replay transformation</button><button class="btn ghost" id="scur">Show current</button><span class="small muted" id="sid"></span></div></div>
+    <div class="grid g3" style="margin-top:12px"><div class="card dark" style="grid-column:1/-1"><div id="stwin" style="height:460px"></div><div class="meta">Columns = business units; rows = layers (1 at top); block size = headcount (log scale); gold line = layer 7 limit. Hover a block.</div></div>
+      <div class="card"><h3>Before → after</h3><div id="skpi"></div><h3 style="margin-top:10px">Selected cell</h3><div id="sinfo" class="small muted">Hover a block in the twin.</div></div></div>
+    <div class="grid g3" style="margin-top:12px"><div class="card"><h3>Layer distribution</h3><div id="sl" class="chart"></div></div><div class="card"><h3>Span of control</h3><div id="ss" class="chart"></div></div><div class="card"><h3>Where displaced managers go</h3><div id="sk" class="chart"></div></div></div>
+    <div class="card" style="margin-top:12px"><h3>Units: managers today → future, and constraint status</h3><div id="sunits"></div></div>`;
+  const load = async (opt) => {
+    S.studioOpt = opt;
+    $('#spick').innerHTML = ['A', 'B', 'C', 'D', 'E'].map(k => `<button class="spill ${k === opt ? 'on' : ''}" data-o="${k}">${k}${k === (S.meta.decision || {}).option ? ' <span class="badge">memo</span>' : ''}</button>`).join('');
+    $('#stwin').innerHTML = `<div style="padding:30px">${spin('Engine re-planning option ' + opt)}</div>`;
+    const d = await api('/api/studio?option=' + opt); S.studio = d;
+    $('#sid').textContent = `${d.name} · scenario ${d.scenario_id}`;
+    const b = d.baseline, f = d.future, p = d.people, m2 = d.compliance.find(c => c.id === 'M2');
+    const row = (l, a, z, r) => `<tr><td>${l}</td><td>${a}</td><td>→</td><td><b>${z}</b></td><td>${r ? ref(r) : ''}</td></tr>`;
+    $('#skpi').innerHTML = `<table class="ba">${row('In-scope employees', fmt.int(b.employees), fmt.int(f.employees), 'ORG-01')}${row('People managers', fmt.int(b.managers), fmt.int(f.managers), 'ORG-02')}
+      ${row('Average span', fmt.f2(b.avg_span), fmt.f2(f.avg_span), 'ORG-03')}${row('Deepest layer', b.max_layer, f.max_layer, 'ORG-01')}${row('Manager cost', fmt.usd(d.manager_cost.baseline), fmt.usd(d.manager_cost.future), 'FIN-10')}</table>
+      <ul class="checks small"><li><b>${fmt.int(p.displaced)} manager roles removed</b><span>${fmt.int(p.redeployed)} redeployed · ${fmt.int(p.exits)} exits (${fmt.int(p.voluntary_exits)} voluntary)</span></li>
+      <li><b>${fmt.int(p.reassigned)} employees get a new manager</b><span>reporting lines rebuilt from manager_id</span></li>
+      <li class="${m2.status === 'PASS' ? '' : 'x'}"><b>M2 ${m2.status}</b><span>${esc(m2.value)}</span></li></ul>
+      <div class="row">${d.compliance.map(c => `<span class="mchip" style="background:${MST[c.status] || '#64748b'}" title="${esc(c.value)}">${c.id}</span>`).join('')}</div>`;
+    const Ls = [...Array(16)].map((_, i) => i + 1), ld = d.layer_dist;
+    plot('sl', [{ type: 'bar', name: 'today', x: Ls, y: Ls.map(l => ld.baseline[l] || ld.baseline[String(l)] || 0), marker: { color: '#64748b' } },
+      { type: 'bar', name: 'option ' + opt, x: Ls, y: Ls.map(l => ld.future[l] || ld.future[String(l)] || 0), marker: { color: '#c9a86a' } }],
+      { barmode: 'group', xaxis: { title: 'layer (CEO = 1)', dtick: 1 }, yaxis: { title: 'employees' }, shapes: [{ type: 'line', x0: 7.5, x1: 7.5, yref: 'paper', y0: 0, y1: 1, line: { color: '#fbbf24', dash: 'dash' } }], margin: { t: 10 } }, { calc: ['ORG-01'] });
+    const sh = d.span_hist, K = [...new Set([...Object.keys(sh.baseline), ...Object.keys(sh.future)].map(Number))].sort((a, z) => a - z).filter(k => k <= 30);
+    plot('ss', [{ type: 'bar', name: 'today', x: K, y: K.map(k => sh.baseline[k] || 0), marker: { color: '#64748b' } }, { type: 'bar', name: 'option ' + opt, x: K, y: K.map(k => sh.future[k] || 0), marker: { color: '#8b6cff' } }],
+      { barmode: 'group', xaxis: { title: 'direct reports per manager' }, yaxis: { title: 'managers' }, shapes: [{ type: 'line', x0: 5.5, x1: 5.5, yref: 'paper', y0: 0, y1: 1, line: { color: '#f87171', dash: 'dot' } }], margin: { t: 10 } }, { calc: ['ORG-02', 'ORG-03'] });
+    const fl = [['Roles removed', 'Redeployed', p.redeployed], ['Roles removed', 'Voluntary exit', p.voluntary_exits], ['Roles removed', 'Involuntary exit', p.involuntary_exits]];
+    const N = ['Roles removed', 'Redeployed', 'Voluntary exit', 'Involuntary exit'];
+    plot('sk', [{ type: 'sankey', node: { label: N.map((n, i) => `${n} ${fmt.int([p.displaced, p.redeployed, p.voluntary_exits, p.involuntary_exits][i])}`), color: ['#8b6cff', '#34d399', '#fbbf24', '#f87171'], pad: 18 },
+      link: { source: fl.map(x => N.indexOf(x[0])), target: fl.map(x => N.indexOf(x[1])), value: fl.map(x => x[2]), color: ['rgba(52,211,153,.35)', 'rgba(251,191,36,.35)', 'rgba(248,113,113,.35)'] } }],
+      { margin: { t: 10, l: 5, r: 5, b: 5 } }, { calc: ['PPL-01', 'PPL-02'], note: `reconciles: ${fmt.int(p.displaced)} = ${fmt.int(p.redeployed)} + ${fmt.int(p.exits)}` });
+    $('#sunits').innerHTML = `<table><tr><th>Unit</th><th>Managers today</th><th>Future</th><th>Removed</th><th>Future avg span</th><th>Deepest layer</th><th>Redeployed</th><th>Exits</th><th>Status</th></tr>${d.units.map(u => {
+      const st = u.future_max_layer > 7 ? 'layer > 7' : (u.unit === 'CEO' ? '' : u.future_avg_span < 6 ? 'span < 6 (exception)' : 'ok');
+      return `<tr><td><b>${u.unit}</b></td><td>${fmt.int(u.M0)}</td><td>${fmt.int(u.M)}</td><td>${fmt.int(u.eliminated)} <span class="muted small">(${u.M0 ? Math.round(100 * u.eliminated / u.M0) : 0}%)</span></td><td>${fmt.f2(u.future_avg_span)}</td><td>${u.future_max_layer}</td><td>${fmt.int(u.redeployed)}</td><td>${fmt.int(u.exits)}</td><td class="${st === 'ok' ? 'met' : st ? 'notmet' : ''}">${st}</td></tr>`; }).join('')}</table>`;
+    try { const m = await import('/twin3d.js'); const tb = document.createElement('button'), tf = document.createElement('button');
+      m.mount($('#stwin'), d, { reduced: S.rm, info: h => $('#sinfo').innerHTML = h, setFilter: fn => S.twinFilter = fn, btnB: tb, btnF: tf });
+      S.studioB = tb; S.studioF = tf; setTimeout(() => tf.click(), S.rm ? 0 : 700); }
+    catch (e) { $('#stwin').innerHTML = `<div style="padding:20px" class="muted">3D view unavailable (${esc(e.message)}). The charts below show the same engine output.</div>`; }
+  };
+  $('#spick').onclick = e => { const b = e.target.closest('[data-o]'); if (b) load(b.dataset.o); };
+  $('#sreplay').onclick = () => { if (!S.studioB) return; S.studioB.click(); setTimeout(() => S.studioF.click(), 1400); };
+  $('#scur').onclick = () => S.studioB && S.studioB.click();
+  load(S.studioOpt);
+};
+
+// ---- Scenario Compare: five futures side by side (light comparison layout)
+R.compare = async () => {
+  view().innerHTML = `<div class="cmp-hero"><h2>Compare five futures on one engine</h2><p>Same baseline, same definitions, same financial method. Mandates are tested first; scores only rank options that pass. The memo proposal and the model's top score are shown separately.</p><div id="cmpmeta" class="small"></div></div><div id="cmpbody">${spin('Loading the five strategy runs (cached after the first time)')}</div>`;
+  const d = await api('/api/strategy'); const O = d.options, P = Object.fromEntries(d.frontier.points.map(p => [p.key, p])), rec = d.recommendation, prop = (rec.proposal || {}).option;
+  $('#cmpmeta').innerHTML = `Highest weighted score: <b>${rec.recommended}</b> (${rec.score}) · memo proposal: <b>${prop}</b> (judgement, pending OC) · weights ${Object.entries(d.frontier.weights).map(([k, v]) => `${k} ${(v * 100).toFixed(0)}%`).join(' · ')}`;
+  const mx = k => Math.max(...O.map(o => Math.abs(o.metrics[k]) || 0)) || 1;
+  const bar = (o, k, f, good) => `<div class="mbar"><span>${f(o.metrics[k])}</span><i style="width:${Math.max(4, 100 * Math.abs(o.metrics[k]) / mx(k))}%;background:${good ? '#6d5efc' : '#f0a6c8'}"></i></div>`;
+  $('#cmpbody').innerHTML = `<div class="cmp-cards">${O.map(o => { const p = P[o.key]; return `<div class="cmp-card ${o.key === prop ? 'prop' : ''} ${o.key === rec.recommended ? 'top' : ''}">
+      <div class="row"><span class="cmp-k">${o.key}</span><b>${esc(o.name)}</b></div><div class="small muted">${esc(o.stance)}</div>
+      <div class="row" style="margin:8px 0">${o.mandates.map(m => `<span class="mchip" style="background:${MST[m.status]}" title="${m.id} ${m.status}: ${esc(m.result)}">${m.id}</span>`).join('')}</div>
+      <div class="small">5-yr NPV</div>${bar(o, 'npv', fmt.usd, 1)}<div class="small">2027 net</div>${bar(o, 'net_2027', fmt.usd, 1)}
+      <div class="small">Involuntary exits</div>${bar(o, 'involuntary', fmt.int, 0)}<div class="small">Risk index</div>${bar(o, 'risk_index', x => x, 0)}
+      <div class="small muted" style="margin-top:6px">IRM cut ${(o.metrics.irm_cut * 100).toFixed(0)}% · CIB cut ${(o.metrics.cib_cut * 100).toFixed(0)}% · buffer ${o.metrics.buffer_weeks} wks</div>
+      <div class="cmp-foot">${p.score == null ? '<span class="pill bad">fails ' + p.fails.join(', ') + ' – not scored</span>' : `score <b>${p.score}</b>`} ${o.key === prop ? '<span class="pill ok">memo proposal</span>' : ''} ${o.key === rec.recommended ? '<span class="pill">top score</span>' : ''}</div></div>`; }).join('')}</div>
+    <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Normalised trade-offs (1 = best of the five)</h3><div id="cmpr" class="chart tall"></div></div>
+      <div class="card"><h3>Money and people, side by side</h3><div id="cmpb" class="chart tall"></div></div></div>
+    <div class="card" style="margin-top:14px"><h3>Full comparison</h3><table><tr><th>Metric</th>${O.map(o => `<th>${o.key}</th>`).join('')}</tr>${[
+      ['Manager-cost cut', o => fmt.pct(o.metrics.cost_reduction)], ['Managers after', o => fmt.int(o.metrics.managers)], ['Average span', o => fmt.f2(o.metrics.avg_span)],
+      ['Roles removed', o => fmt.int(o.metrics.displaced)], ['Redeployed', o => fmt.int(o.metrics.redeployed)], ['Involuntary exits', o => fmt.int(o.metrics.involuntary)],
+      ['One-time cost', o => fmt.usd(o.metrics.one_time)], ['Cash run-rate Dec 2027', o => fmt.usd(o.metrics.run_rate)], ['2027 net', o => fmt.usd(o.metrics.net_2027)],
+      ['5-yr NPV (P10–P90)', o => `${fmt.usd(o.metrics.npv)} <span class="muted small">(${fmt.usd(o.metrics.npv_p10)}–${fmt.usd(o.metrics.npv_p90)})</span>`], ['Payback', o => o.metrics.payback],
+      ['Exits complete', o => `${o.metrics.exits_complete} (${o.metrics.buffer_weeks} wks)`], ['High-severity risks', o => o.metrics.high_bottlenecks], ['Scenario', o => `<span class="small">${o.scenario_id}</span>`]]
+      .map(([l, f]) => `<tr><td>${l}</td>${O.map(o => `<td>${f(o)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  const comps = ['value', 'risk', 'disruption', 'timing'];
+  plot('cmpr', d.frontier.points.map((p, i) => ({ type: 'scatterpolar', r: [...comps.map(c => p.components[c]), p.components.value], theta: [...comps, comps[0]], name: p.key, fill: 'toself', opacity: 0.55, line: { color: COLORS[i] } })),
+    { polar: { bgcolor: 'rgba(0,0,0,0)', radialaxis: { range: [0, 1], gridcolor: '#2a3550' }, angularaxis: { gridcolor: '#2a3550' } }, margin: { t: 20 } }, { calc: ['FIN-11', 'DQ-02'], note: 'min-max normalised across the five options' });
+  plot('cmpb', [{ type: 'bar', name: 'NPV $bn', x: O.map(o => o.key), y: O.map(o => o.metrics.npv / 1e9), marker: { color: '#6d5efc' } },
+    { type: 'bar', name: 'involuntary exits (000s)', x: O.map(o => o.key), y: O.map(o => o.metrics.involuntary / 1e3), marker: { color: '#f0a6c8' } }], { barmode: 'group', margin: { t: 20 } }, { calc: ['FIN-08', 'PPL-02'] });
+};
+
+
+// ---- System Observatory: measured telemetry only; every panel states its basis
+const MS = v => v == null ? '–' : v >= 1000 ? (v / 1000).toFixed(1) + ' s' : v.toFixed(0) + ' ms';
+const BASIS = b => `<span class="basis ${String(b || '').split(' ')[0]}">${esc(b || 'UNAVAILABLE')}</span>`;
+R.observatory = async () => {
+  view().innerHTML = `<div class="obs-hero"><div class="eyebrow">System Observatory</div><h2>Is the platform working, how fast, at what cost, and can we reproduce it?</h2>
+    <p>MEASURED = recorded by this process from real requests · PROBED = checked live now · DERIVED = computed from stored data · ESTIMATED = a calculation, not a bill · UNAVAILABLE = not measured. No live values are simulated.</p>
+    <div class="row"><button class="btn" id="orepro">Run reproducibility check</button><span id="oreprox" class="small"></span></div></div>
+    <div id="obody">${spin('Collecting telemetry and probing dependencies')}</div>`;
+  const [o, pl, md, rg, en, rs, ad] = await Promise.all(['', '/pipeline', '/models', '/rag', '/engine', '/resources', '/adoption'].map(x => api('/api/observatory' + x)));
+  if (!$('#obody')) return; // user navigated away while telemetry loaded
+  const h = o.health, c = o.copilot;
+  const kp = (l, v, b, sub) => `<div class="card kpi"><h3>${l}</h3><div class="v">${v}</div><div class="s">${sub || ''} ${BASIS(b)}</div></div>`;
+  $('#obody').innerHTML = `<div class="grid g4">${kp('API availability (24 h)', h.availability == null ? '–' : (h.availability * 100).toFixed(2) + '%', h.basis, `${fmt.int(h.requests)} requests · ${h.errors_5xx} 5xx`)}
+      ${kp('API latency p50 / p95', `${MS(h.latency.p50)} / ${MS(h.latency.p95)}`, h.basis, `p99 ${MS(h.latency.p99)} · includes engine runs`)}
+      ${kp('Copilot answers', fmt.int(c.answers), c.basis, `p50 ${MS(c.latency.p50)} · p95 ${MS(c.latency.p95)}`)}
+      ${kp('Billing (actual)', '$' + rs.billing.llm_usd.toFixed(2), 'ACTUAL', 'no paid model call made')}</div>
+    <div class="grid g2" style="margin-top:12px"><div class="card dark"><h3>Service dependency map ${BASIS('PROBED')}</h3><div id="odep" class="chart tall"></div></div>
+      <div class="card"><h3>Copilot request journey (last answer) ${BASIS(c.basis)}</h3><div id="ojour" class="chart tall"></div><div class="small muted">${esc(c.privacy)}</div></div></div>
+    <div class="grid g3" style="margin-top:12px"><div class="card"><h3>Latency by route category ${BASIS(h.basis)}</h3><div id="olat" class="chart"></div></div>
+      <div class="card"><h3>Stage latency percentiles ${BASIS(c.basis)}</h3><div id="ostage" class="chart"></div></div>
+      <div class="card"><h3>Service-level objectives</h3><div id="oslo"></div><div class="small muted">Targets set for this prototype; not contractual SLAs.</div></div></div>
+    <div class="grid g2" style="margin-top:12px"><div class="card"><h3>Data pipeline health ${BASIS(pl.basis)} · run ${pl.run_ms} ms</h3><div id="opipe"></div><div id="opipex" class="small" style="margin-top:8px"></div></div>
+      <div class="card"><h3>Model registry</h3><div id="omodel"></div></div></div>
+    <div class="grid g3" style="margin-top:12px"><div class="card"><h3>Retrieval (RAG) ${BASIS(rg.basis)}</h3><div id="orag"></div></div>
+      <div class="card"><h3>Experiment executions ${BASIS(en.basis)}</h3><div id="oexp" class="chart"></div><div id="oexpx" class="small"></div></div>
+      <div class="card"><h3>Cost: actual vs estimated</h3><div id="ocost" class="chart"></div><div class="small muted">${esc(rs.estimate.note)}</div></div></div>
+    <div class="grid g2" style="margin-top:12px"><div class="card"><h3>Incidents and errors ${BASIS(h.basis)}</h3><div id="oinc"></div></div>
+      <div class="card"><h3>Usage and resources</h3><div id="ores"></div></div></div>`;
+  // dependency network: fixed layered layout, node colour = live probe
+  const depOk = Object.fromEntries(h.dependencies.map(d => [d.id, d])); const L = { frontend: [0, 2], api: [1, 2], copilot: [2, 3.2], engine: [2, 1.8], lab: [2, 0.6], rag: [3, 4.2], template: [3, 3.4], qwen: [3, 2.8], gemini: [3, 2.2], solver: [3, 1.4], baseline: [3, 0.8], lake: [3, 0.2], sqlite: [4, 1.8], plotly: [1, 3.6], three: [1, 4.2] };
+  const col = k => depOk[k] ? (depOk[k].ok ? '#34d399' : '#f87171') : '#8b6cff';
+  plot('odep', [{ type: 'scatter', mode: 'lines', x: h.edges.flatMap(([a, b]) => [L[a][0], L[b][0], null]), y: h.edges.flatMap(([a, b]) => [L[a][1], L[b][1], null]), line: { color: 'rgba(201,168,106,.45)', width: 1.5 }, hoverinfo: 'skip' },
+    { type: 'scatter', mode: 'markers+text', x: Object.values(L).map(v => v[0]), y: Object.values(L).map(v => v[1]), text: Object.keys(L), textposition: 'top center', marker: { size: 18, color: Object.keys(L).map(col), line: { color: '#0b1220', width: 2 } },
+      hovertext: Object.keys(L).map(k => depOk[k] ? `${depOk[k].name}: ${depOk[k].ok ? 'OK' : 'DOWN'} · ${depOk[k].detail} · ${depOk[k].ms} ms` : `${k}: in-process component`), hoverinfo: 'text' }],
+    { showlegend: false, xaxis: { visible: false }, yaxis: { visible: false }, margin: { t: 10, l: 10, r: 10, b: 10 } });
+  const lt = c.last_trace;
+  if (lt) { let acc = 0; plot('ojour', [{ type: 'bar', orientation: 'h', y: lt.stages.map(s => s[0]), x: lt.stages.map(s => s[1]), base: lt.stages.map(s => { const b = acc; acc += s[1]; return b; }), marker: { color: lt.stages.map((_, i) => COLORS[i % COLORS.length]) }, hovertemplate: '%{y}: %{x:.1f} ms<extra></extra>' }],
+      { title: `trace ${lt.trace_id} · ${lt.intent} · ${lt.total_ms.toFixed(0)} ms · provider ${lt.provider}`, yaxis: { autorange: 'reversed' }, xaxis: { title: 'ms (waterfall)' }, margin: { l: 90, t: 30 } }); }
+  else $('#ojour').innerHTML = '<div class="muted small" style="padding:20px">No Copilot answers recorded yet. Ask the Copilot a question, then reload.</div>';
+  plot('olat', [{ type: 'bar', x: h.routes.slice(0, 12).map(r => r.category), y: h.routes.slice(0, 12).map(r => r.p50), name: 'p50', marker: { color: '#6d5efc' } }, { type: 'bar', x: h.routes.slice(0, 12).map(r => r.category), y: h.routes.slice(0, 12).map(r => r.p95), name: 'p95', marker: { color: '#c9a86a' } }],
+    { barmode: 'group', yaxis: { title: 'ms', type: 'log' }, margin: { t: 10, b: 80 } });
+  plot('ostage', [{ type: 'bar', x: c.stages.map(s => s.stage), y: c.stages.map(s => s.p50), name: 'p50', marker: { color: '#22d3ee' } }, { type: 'bar', x: c.stages.map(s => s.stage), y: c.stages.map(s => s.p95), name: 'p95', marker: { color: '#8b6cff' } }],
+    { barmode: 'group', yaxis: { title: 'ms', type: 'log' }, margin: { t: 10, b: 80 } });
+  $('#oslo').innerHTML = `<table>${o.slos.map(x => `<tr><td><b>${esc(x.name)}</b><div class="small muted">${esc(x.metric)}</div></td><td>target ${(x.target * 100).toFixed(1)}%</td><td>${x.actual == null ? '–' : (x.actual * 100).toFixed(1) + '%'}<div class="small muted">n=${x.n}</div></td><td><span class="pill ${x.status === 'MET' ? 'ok' : x.status === 'BREACHED' ? 'bad' : ''}">${x.status}</span>${x.error_budget_remaining != null ? `<div class="small muted">budget ${(x.error_budget_remaining * 100).toFixed(0)}%</div>` : ''}</td></tr>`).join('')}</table>`;
+  $('#opipe').innerHTML = `<div class="pipe">${pl.stages.map((s, i) => `<button class="pstage ${s.state}" data-i="${i}"><b>${esc(s.name)}</b><span>${fmt.int(s.count)}</span></button>`).join('')}</div>
+    <div class="small" style="margin-top:6px">processed ${fmt.int(pl.totals.processed)} · accepted ${fmt.int(pl.totals.accepted)} · quarantined ${fmt.int(pl.totals.quarantined)} · rule failures ${pl.totals.schema_failures} · integrity failures ${pl.totals.integrity_failures} · unresolved matches ${fmt.int(pl.totals.unresolved_matches)} · source coverage ${(pl.totals.source_coverage * 100).toFixed(1)}%</div>`;
+  $('#opipe').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; const s = pl.stages[+b.dataset.i], er = s.error;
+    $('#opipex').innerHTML = er ? `<b>${esc(s.name)} · ${s.state}</b><ul class="checks"><li class="x"><b>${esc(er.category)}</b><span>${fmt.int(er.affected_records)} records · sources: ${esc((er.sources || []).join(', '))}</span></li>
+      ${(er.rules || []).map(r => `<li class="x"><b>rule</b><span>${esc(r)}</span></li>`).join('')}<li><b>Downstream</b><span>${esc((er.downstream || []).join(', '))}</span></li><li><b>Remediation</b><span>${esc(er.remedy || '')}</span></li><li><b>Retry</b><span>${esc(er.retry || '')}</span></li></ul>` : `<b>${esc(s.name)}</b>: no failures (${esc(s.detail)})`; };
+  $('#omodel').innerHTML = `<table><tr><th>Model</th><th>Hosting</th><th>Status</th><th>Requests</th><th>Cost basis</th></tr>${md.registry.map(m => `<tr><td><b>${esc(m.name)}</b><div class="small muted">${esc(m.qwen_state || m.prompt_version)}</div></td><td class="small">${esc(m.hosting)}</td><td><span class="pill ${m.status.startsWith('ACTIVE') ? 'ok' : 'bad'}">${esc(m.status)}</span></td><td>${m.requests}</td><td class="small">${esc(m.cost_basis)}</td></tr>`).join('')}</table>
+    ${md.comparison ? `<div class="small" style="margin-top:8px"><b>Offline benchmark</b> (${esc(md.comparison.basis)}): ${md.comparison.configs.map(x => `${esc(x.config)}: score ${x.mean_score}/5, numeric accuracy ${(x.numeric_accuracy * 100).toFixed(0)}%`).join(' · ')}. Both passes used the template provider; Qwen and Gemini have no evaluation results, so no model ranking is shown.</div>` : ''}`;
+  $('#orag').innerHTML = `<ul class="checks small"><li><b>${rg.documents} passages indexed</b><span>${Object.entries(rg.by_kind).map(([k, v]) => `${k} ${v}`).join(' · ')}</span></li>
+    <li><b>Retrieval latency p50 ${rg.latency.p50} ms · p95 ${rg.latency.p95} ms</b><span>measured now on ${rg.benchmark_queries} benchmark questions</span></li>
+    <li class="${rg.stale_or_unresolved ? 'x' : ''}"><b>${rg.stale_or_unresolved} unresolved facts in the index</b><span>shown with an [UNRESOLVED] tag when retrieved</span></li>
+    <li><b>Embeddings: ${esc(rg.embedding.type)}</b><span>no external embedding API</span></li><li class="x"><b>Recall / precision: ${rg.recall.value ?? 'not measured'}</b><span>${esc(rg.recall.note || rg.precision.note)}</span></li>
+    <li><b>Duplicates ${rg.duplicates.length} · missing references ${rg.missing_references.length}</b><span>index version ${rg.version}</span></li></ul>`;
+  const hm = en.heatmap; if (hm.days.length) plot('oexp', [{ type: 'heatmap', x: hm.days, y: hm.kinds, z: hm.z, colorscale: [[0, '#f5f3ff'], [1, '#6d5efc']], hovertemplate: '%{y} %{x}: %{z} runs<extra></extra>' }], { margin: { t: 10, l: 60 } });
+  $('#oexpx').innerHTML = `${en.experiments} logged experiments · ${en.scenarios} saved scenarios · seed ${en.seed} · dataset ${esc(en.dataset_version)} · assumptions ${esc(en.assumption_version)}<br>${Object.entries(en.nature).map(([k, v]) => `${k}: ${esc(v)}`).join(' · ')}
+    <br>Reproducibility checks: ${en.reproducibility.length ? en.reproducibility.slice(0, 3).map(r => `${r.identical ? 'identical' : 'DIFFERENT'} ${r.hash_a} (${r.ms} ms)`).join(' · ') : 'none yet (press the button above)'}`;
+  plot('ocost', [{ type: 'waterfall', x: rs.waterfall.map(w => w.step), y: rs.waterfall.map(w => w.usd), measure: rs.waterfall.map(() => 'relative'), connector: { line: { color: '#94a3b8' } }, increasing: { marker: { color: '#c9a86a' } } }],
+    { yaxis: { title: 'USD' }, margin: { t: 10, b: 110 } });
+  $('#oinc').innerHTML = h.incidents.length ? `<table>${h.incidents.slice(0, 12).map(i => `<tr><td class="small">${esc(i.ts.slice(0, 19))}</td><td>${esc(i.route)}</td><td><span class="pill bad">${i.status}</span></td><td>${esc(i.kind)}</td><td>${fmt.int(i.ms)} ms</td></tr>`).join('')}</table>` : '<div class="small muted">No server errors or slow (> 30 s) requests in the window.</div>';
+  $('#ores').innerHTML = `<ul class="checks small"><li><b>Storage</b><span>data ${rs.storage.data_mb} MB · outputs ${rs.storage.outputs_mb} MB · SQLite ${rs.storage.sqlite_mb} MB ${BASIS(rs.storage.basis)}</span></li>
+    <li><b>Compute (this process)</b><span>CPU ${rs.compute.cpu_user_s}s user · max RSS ${rs.compute.max_rss_mb} MB ${BASIS(rs.compute.basis)}</span></li>
+    <li><b>Questions ${ad.questions} · simulations ${ad.simulations} · strategy views ${ad.strategy_comparisons} · decisions recorded ${ad.decisions_recorded}</b><span>${esc(ad.workflow.definition)} ${BASIS(ad.basis.split(' ')[0])}</span></li>
+    <li class="x"><b>Concurrent sessions, abandoned journeys, feedback</b><span>not collected by this prototype ${BASIS('UNAVAILABLE')}</span></li>
+    <li><b>Uptime ${fmt.int(h.uptime_s)} s</b><span>process started ${esc(h.process_started)}</span></li></ul>`;
+  $('#orepro').onclick = async () => { $('#oreprox').innerHTML = spin('Running the reference scenario twice from scratch'); const r = await api('/api/observatory/repro', {}); $('#oreprox').innerHTML = `${r.identical ? '<span class="pill ok">identical</span>' : '<span class="pill bad">DIFFERENT</span>'} ${r.hash_a} vs ${r.hash_b} · ${fmt.int(r.ms)} ms ${BASIS('MEASURED')}`; };
+};
+
+// ---- Capability Map: what works today vs what is planned (purple feature gallery)
+R.capabilities = async () => {
+  const d = await api('/api/capabilities');
+  const ST = { IMPLEMENTED_TESTED: 'Implemented · tested', IMPLEMENTED: 'Implemented', PROTOTYPE: 'Prototype', PLANNED: 'Planned', RESEARCH: 'Research', BLOCKED: 'Blocked' };
+  const byStage = Object.entries(d.stages).map(([k, v]) => [Number(k), v, d.registry.filter(c => c.stage === Number(k))]);
+  const n = s => d.registry.filter(c => c.status === s).length;
+  view().innerHTML = `<div class="mh-hero"><div class="mh-pix"></div><div><div class="eyebrow">Capability Map · registry v${d.version}</div><h2>The evolution of the Enterprise Copilot</h2>
+      <p>The Copilot routes only to capabilities whose dependencies pass a live probe. Planned items are shown as planned, never as features.</p>
+      <div class="row">${Object.keys(ST).map(s => `<span class="mh-chip ${s}">${ST[s]} · ${n(s)}</span>`).join('')}</div></div></div>
+    <div class="mh-stages">${byStage.map(([k, name, caps]) => `<div class="mh-stage"><div class="mh-stage-h"><span>Stage ${k}</span><b>${esc(name)}</b></div>
+      ${caps.length ? caps.map(c => `<div class="mh-card ${c.status}"><div class="row"><b>${esc(c.name)}</b></div><div class="row" style="margin:6px 0"><span class="mh-chip ${c.status}">${ST[c.status]}</span>
+        ${c.health !== 'N/A' ? `<span class="mh-chip ${c.health === 'AVAILABLE' ? 'IMPLEMENTED_TESTED' : 'BLOCKED'}">${c.health}</span>` : ''}${c.human_approval ? '<span class="mh-chip PLANNED">human approval</span>' : ''}</div>
+        <div class="small">${c.tool ? `Copilot tool <code>${c.tool}</code> · ` : ''}${c.dependencies.length ? 'needs ' + c.dependencies.join(', ') : 'no runtime dependency'}${c.dependencies_down.length ? ` · <b>down: ${c.dependencies_down.join(', ')}</b>` : ''}</div>
+        ${c.tests.length ? `<div class="small muted">tests: ${c.tests.map(esc).join(', ')}</div>` : ''}${c.notes ? `<div class="small muted">${esc(c.notes)}</div>` : ''}</div>`).join('') : '<div class="small muted">Nothing registered yet.</div>'}</div>`).join('')}</div>
+    <div class="small muted" style="margin-top:10px">${Object.entries(d.legend).map(([k, v]) => `<b>${ST[k]}</b>: ${esc(v)}`).join(' · ')}</div>`;
+};
+
 // ---- Leadership working session (2 hours)
 R.session = async () => {
   const A = await api('/api/session/agenda');
@@ -1278,8 +1447,11 @@ addEventListener('hashchange', () => { const p = location.hash.slice(1); if (p &
   buildNav(); Chat.init();
   S.meta = await api('/api/meta');
   S.ref = S.meta.reference_overrides || {}; if (!Object.keys(S.curOv || {}).length) S.curOv = { ...S.ref };
+  $('#provpill').style.cursor = 'pointer'; $('#provpill').title = 'Open the System Observatory (model status, latency, health)'; $('#provpill').onclick = () => go('observatory');
   $('#provpill').textContent = `assistant: ${S.meta.provider.active}${S.meta.provider.model !== 'none' ? ' · ' + S.meta.provider.model : ' (deterministic)'}`;
-  try { const st = await api('/api/live/state'); S.curOv = st.active.overrides || {}; $('#scnpill').textContent = `scenario: ${st.active.id} · ${st.active.scenario_id}`; } catch (e) { }
+  // The memo's reference scenario is the default everywhere; a live-mode version replaces it only once someone has activated a version other than V0.
+  const dp = S.meta.decision || {}; $('#scnpill').textContent = `scenario: memo proposal ${dp.option || ''} (reference)`;
+  try { const st = await api('/api/live/state'); if (st.active.id !== 'V0') { S.curOv = st.active.overrides || {}; $('#scnpill').textContent = `scenario: ${st.active.id} · ${st.active.scenario_id}`; } } catch (e) { }
   go((location.hash || '#lab').slice(1));
   ensureBase().catch(() => { });
 })();
