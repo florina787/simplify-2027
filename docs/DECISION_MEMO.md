@@ -1,93 +1,104 @@
 # Decision memo: Simplify 2027
 
-**To:** CEO and Operating Committee · **From:** Head of People Analytics (candidate) · **Date:** 9 Dec 2026 · **Decision needed by:** 31 Jan 2027
+**To:** CEO and Operating Committee · **From:** Head of People Analytics (candidate) · **Date:** 10 Dec 2026 · **Decision needed by:** 31 Jan 2027
 
-*Synthetic workforce calibrated to public filings and the case fact sheet. Executive positions are the case's fictional positions. Engine `simplify-engine 1.0.0`, parameters `2026.12.09-1`, seed 2027. Every number below links to an ID in the fact base (F/U), assumption register (R/G/D/A/M) or calculation registry (ORG/FIN/PPL/FAIR/DQ).*
+*Synthetic workforce calibrated to public filings and the case fact sheet; nothing here is real Wells Fargo employee data. Executive positions are the case's fictional positions. Engine seed 2027; option scenarios A `SC-3ab8908740b7`, C `SC-fdf27712914e` (re-run on the Strategy page or with `simplify.strategy.view()`). IDs refer to the fact base (F/U), assumption register (G/D/A) and calculation registry (ORG/FIN/PPL/DQ). Regenerated 10 Dec 2026; the 9 Dec version quoted superseded figures.*
 
-## 1. Recommendation
+## 1. Recommendation and the choice behind it
 
-Adopt the full mandate through **role redesign, not headcount targets** (War Room S1, option C):
+All five options were run on one engine, one baseline and one set of definitions. Four of the five meet the mandate; **E (phased) fails M5**, finishing exits in June 2028. The real choice is between three of them:
 
-- Remove **6,578** people-manager roles.
-- Aim to **redeploy 60%** of displaced managers, against 35% historically. Use 12-month pay protection.
-- Hold everything else to common rules.
+| | A Radical flattening | C Differentiated redesign | D AI-led |
+|---|---|---|---|
+| Manager-cost cut (M4 ≥ 25%) | 32.1% | 25.1% | 25.0% |
+| 5-year NPV at 10% (P10–P90) | $7.47bn ($6.68–7.74bn) | $5.96bn ($5.28–6.18bn) | $7.39bn ($6.22–7.88bn) |
+| 2027 net of one-time costs | $373m | $302m | $615m |
+| Involuntary exits | 6,126 | 3,261 | 3,133 |
+| IRM / CIB manager roles cut | 44% / 48% | 1% / 8% | 40% / 40% |
+| Mandate status | M5 conditional | M2, M5 conditional | M5 conditional |
+| Weighted score (default weights) | **0.667 (1st)** | 0.465 (3rd) | 0.639 (2nd) |
 
-In the base model this:
+**My recommendation is option C. It is a judgement, not the model's output.** On the default weights (value 35%, risk 25%, disruption 25%, timing 15%) the frontier ranks A first and C third. C only ranks first if value carries about 5% of the weight. I recommend C anyway, for three reasons the score does not price:
 
-- meets all five board tests (M1–M5).
-- cuts manager cost by **25.0%** (FIN-10).
-- delivers **$414m** net in 2027 and **$5.95bn** 5-year NPV at 10% (FIN-08).
-- limits involuntary exits to about **2,600**, against 4,421 if we redeploy at the historical rate.
+1. **Independent risk.** A removes 44% of IRM manager roles. That is exactly the CRO's objection, and the risk index (33 for A, 34 for C) barely registers it. C keeps IRM at about 6 reports per manager and cuts 1% of its manager roles.
+2. **Evidence.** D's extra value comes from 55% AI adoption, which has no public evidence (A-AI-01..03). A's comes from overshooting the target (32% against 25%) and redeploying only 15% of displaced managers, below our 35% history (G-REDEP).
+3. **Exits.** C has 2,865 fewer involuntary exits than A, and no California WARN sites against five.
 
-It ranks first on the default weights (0.805 against 0.746). It stays Pareto-efficient against the pure "consolidate" option A, which has a $0.21bn higher NPV but 1,789 more exits.
+**The price is explicit.** C gives up **$1.51bn of NPV** against A, about **$0.53m per avoided exit**. C is also conditional on the OC approving exceptions for **191 managers** in IRM and CIB who stay below 6 reports (EX-01, EX-03).
+
+**If the OC declines those exceptions, C fails M2.** My fallback is then D with IRM spans up to 10 (§3, CRO). It is not A.
 
 **Asks today:**
 
-1. Approve the design principles and the exception rules in §4.
-2. Mandate legal and adverse-impact review of the unit designs before 31 Mar 2027.
-3. Fund a redeployment office. 60% is twice our track record and is the largest assumption in this plan.
+1. Choose between A, C and D. I recommend C.
+2. Decide the IRM and CIB exceptions (EX-01, EX-03).
+3. Commission legal and adverse-impact review of the unit designs by 15 Mar 2027.
+4. Fund a redeployment office for 50% redeployment, against 35% historically.
 
-## 2. What the mandate means in numbers
+## 2. What the mandate means in numbers (option C)
 
-| Test (30 Sep 2026 base) | Today (synthetic, calibrated) | After plan | Calc |
+| Test (30 Sep 2026 base) | Today (synthetic, calibrated) | After option C | Calc |
 |---|---|---|---|
-| Employees | 194,369 (F01) | 189,210 in the redesigned organisation | ORG-01 |
-| Layers: none below 7 | 69% of staff below layer 7; maximum 16 | maximum 7 | ORG-01 |
-| Every manager ≥ 6 reports | 34% of managers have 1–3 | 0 below 6 (23,650 managers) | ORG-02 |
-| Average span ≥ 8 | 6.35 | 8.00 | ORG-03 |
-| Manager cost −25% | $6.75bn loaded (in scope) | −25.0% | FIN-10 |
-| By 31 Dec 2027 | — | final exit wave ends 6 Dec 2027; **3.6 weeks buffer** | DQ-02 |
+| In-scope employees | 191,842 of 194,369 (F01) | 187,248 after the programme | ORG-01 |
+| M1: none below layer 7 | 132,623 below layer 7 (69%); maximum 16 | maximum 7, 0 below | ORG-01 |
+| M2: every manager ≥ 6 | 17,640 managers below 6 | 191 below 6, all in IRM/CIB, pending OC | ORG-02 |
+| M3: average span ≥ 8 | 6.35 (median 5) | 8.08 (median 8) | ORG-03 |
+| M4: manager cost −25% | $6.75bn loaded, excluding the CEO | −25.05% ($1.69bn) | FIN-10 |
+| M5: by 31 Dec 2027 | — | exits end 6 Dec 2027; **3.6 weeks buffer** | DQ-02 |
 
-The calibration table (`outputs/calibration_table.csv`) shows the synthetic organisation matches all 19 fact-sheet targets. Every layer and span is derived from `manager_id`, never assigned directly.
+M5 is CONDITIONAL in every option. The buffer is under 4 weeks, and the task durations are assumed. All 19 calibration targets are met (`outputs/calibration_table.csv`). Layers and spans are recomputed from `manager_id` by a validator that runs separately from the optimiser.
 
 ## 3. Answers to the Operating Committee
 
-- **CFO: "25% of our managers is roughly 14,000 roles."** 14,000 is 25% of **VP+ officers**: 29% × 194,369 = 56,367, and 25% of that is 14,092 (D-OFFICERS). It is not 25% of managers. We have about 30,200 in-scope managers, so 25% would be about 7,550 roles. The mandate is a **cost** target. We reach it by removing about 6,600 roles, because the roles removed skew to higher-cost layers. Savings already counted in the 2027 plan must be netted out using the Savings Ledger: gross, then already-in-plan, then incremental. Each source of savings is counted once (DQ-03).
-- **CRO: "IRM exempt from the cost target, IRM spans ≤ 6, and meet the layer target."** These cannot all hold. With spans capped at 6 and nobody below layer 7, one IRM leader can reach at most 6⁰+…+6⁵ = **9,331 people** (ORG-04). IRM has about 15,500. Options, in order of preference:
-  1. Allow IRM spans up to 10.
-  2. Add a second IRM head at layer 2.
-  3. A time-bound layer exception.
+- **CFO: "25% of managers is roughly 14,000 roles."** 14,092 is 25% of **VP+ officers** (29% × 194,369; D-OFFICERS), not of people managers. We have 30,228 people managers, so 25% would be 7,557. M4 is a **cost** target. C meets it by removing 6,901 roles, because the cut falls on higher-cost layers. Savings already in the 2027 plan are netted out once, through the savings ledger (DQ-03).
+- **CRO: IRM exempt from cost, IRM spans ≤ 6, and layer 7.** These three cannot all hold. With spans capped at 6, one IRM leader can reach at most 6⁰+…+6⁵ = **9,331 people** within the layers (ORG-04). IRM has 15,549. To keep IRM spans at 6, every other unit must average about **8.24**; at an IRM cap of 4 they must average 8.77. C exempts IRM from the cost target and holds its spans near 6. In return, 191 managers need a named exception, shown as "raw versus with approved exceptions" (the denominator never changes silently). If the exception is refused, the choices in order are: IRM spans up to 10; a second IRM head at layer 2; a time-bound layer exception.
+- **CIB: exemption and more senior bankers.** Only **manager** roles are in scope; coverage bankers who are individual contributors are untouched. C cuts CIB manager roles from 1,739 to 1,608. A would cut them to 901.
+- **Consumer: "branches are deepest; uniform targets don't fit."** In C, branches reach layer 7 by re-parenting. C uses a branch span cap of 12 and cuts 11% of branch manager roles. Branches carry a service-level KPI in governance instead of a layer exception (EX-04 is not needed).
+- **CHRO: redesign and keep the best mid-career managers.** Who keeps a role depends only on span need, rating and critical skills. No protected characteristic and no model score is used. C funds $115m of retention awards, which cuts the modelled extra regretted leavers from 307 (A) to 161.
+- **Tech and Ops: contingent workers.** 8,552 of 21,381 contingent workers are directed by managers. Counting them, C's average span is 8.44. We report spans both ways.
 
-  Exempting IRM from the cost target (EX-01) keeps 2,588 IRM managers. That breaks the "≥ 6 reports" test inside IRM unless the board grants a named waiver. Exceptions are shown separately as "raw compliance vs with approved exceptions"; the denominator never changes silently.
-- **CIB: exemption and more senior bankers.** The programme removes **manager** roles; coverage bankers who are individual contributors are untouched. CIB managers fall from 1,739 to about 1,040. Exempting CIB structure (EX-03) still meets all five tests but costs about $70m of NPV. Inside the common rules, CIB can reinvest in bankers from the growth envelope (War Room S4, option C). The decision is the OC's; the cost of the exemption is now explicit.
-- **Consumer: "branches are deepest; uniform targets don't fit."** In option C the branch unit reaches layer 7 by re-parenting deep reporting chains, without removing any branch manager roles. The real issue is the operating model across 4,068 branches (F13), so the branch unit carries a **service-level** KPI in governance. It does not need a layer exception (EX-04 not needed).
-- **CHRO: redesign, keep the best mid-career managers.** Keepers are chosen on span need, rating and critical skills only. No protected characteristic and no model score is used. Even so, about 320 extra top-rated managers may leave in the 12 months after the announcement (1.8× uplift, PPL-01); retention offers should target that risk.
-
-## 4. Money (base plan, option C)
+## 4. Money (option C)
 
 | | $ |
 |---|---|
-| Manager-cost reduction (run-rate) | ~$1.69bn |
-| 2027 in-year net (after one-time costs) | $414m |
-| One-time cost (severance, transition, reskilling, programme) | $269m |
-| 5-year NPV at 10% | $5.95bn |
-| Sustained payback | Jul 2027 |
+| Manager-cost reduction | $1.69bn (25.05%) |
+| Run-rate saving used in the NPV | $1.13bn |
+| One-time cost (severance $180m, retention $115m, transition, reskilling, programme) | $426m |
+| 2027 net, after one-time costs | $302m |
+| 5-year NPV at 10% | $5.96bn (Monte Carlo P10 $5.28bn, P50 $5.73bn, P90 $6.18bn) |
+| Payback | Sep 2027 |
 
-Monte Carlo of option C (600 draws, FIN-11) puts the 5-year NPV between **$5.3bn (P10)** and **$6.2bn (P90)**. That spread comes from assumption ranges and is not a confidence interval. The tornado shows NPV is most sensitive to:
+The P10–P90 range comes from 600 draws over the assumption ranges. It is not a confidence interval. NPV is most sensitive to:
 
-1. the discount rate;
-2. AI adoption;
-3. the number of roles removed.
+1. the discount rate (±$0.6–0.7bn);
+2. AI adoption (±$0.65bn);
+3. the number of roles removed (±$0.6bn).
 
-**AI is over 40% of the run-rate cash** ($415m of $952m). About 3,700 FTE of AI-released capacity turns into cash only by not backfilling attrition (FIN-03). That depends on assumption A-AI-01..03, which has no public evidence. The other ~3,700 FTE of capacity is **time, not cash**, and is shown separately. Revenue scenarios are kept out of the savings bridge: revenue ≠ contribution ≠ profit.
+**Released capacity is not cash.** AI frees about 7,340 FTE of capacity. Only the half that is not backfilled (about 3,670 FTE) becomes cash, and that depends on assumptions with no public evidence. The other half is time, not money. Revenue scenarios stay out of the savings bridge.
 
 ## 5. Risks and controls
 
-1. **Timeline.** A 6-week slip in design or legal review breaks M5 (DQ-02). Notices must go out by early October 2027 for 90-day sites.
-2. **Legal.** The plan triggers:
-   - federal or state WARN at no site in option C (3 California sites in option A);
-   - OWBPA disclosures for 1,964 exits aged 40+ (75% of exits);
-   - Philippines notice and separation-pay rules.
+1. **Timeline.** A slip of about 4 weeks on the critical path (design, legal review, board approval) breaks M5. Notices for 90-day sites must go out by **2 Oct 2027**.
+2. **Legal.**
+   - C triggers no federal, California or New York WARN sites (A has 5 in California).
+   - 2,531 exits are of people aged 40+, which needs OWBPA disclosures.
+   - Philippines notice and separation-pay rules apply to 83 exits.
+   - India retrenchment rules for 501 exits are **unresolved (U06)**.
+   - Adverse-impact screens (four-fifths rule plus Fisher exact test) show no flags within the manager pool. The all-employee screen is statistically significant but small: impact ratios 0.98–1.00, reflecting who holds manager roles. Statistical significance is not business or legal significance; counsel reviews before any notice.
+3. **Redeployment.** 50% means 3,450 matched moves. The matching model finds at most 6,796 within the same country and family, out of 18,736 openings. The trigger is below 25% at Q2 2027, at which point we re-run C at the historical rate.
+4. **Models.** The attrition classifiers trained on public data failed our approval gate, and they are not used. No model scores individuals for exit.
+5. **Data.** Every figure here comes from a synthetic, calibrated organisation. Before any decision touches a person, the baseline must be rebuilt from the HR system and reconciled to payroll (U03: real reporting lines).
 
-   India retrenchment rules are **unresolved (U06)**. Adverse-impact screens (four-fifths rule plus Fisher exact test) show no flags within the manager pool. The firm-wide screen flags small but statistically significant differences (impact ratios 0.98–1.00) that reflect who holds manager roles; counsel must review before notices.
-3. **Redeployment.** 60% needs about 3,900 matched moves into ~18,700 openings within the same country and family. Our matching LP says that is feasible (maximum about 6,700), but it is twice our history. The trigger is <25% at Q2 2027, at which point we revert to option A economics.
-4. **Models.** Attrition classifiers trained on public data were **rejected by our own approval gate**. Their risk flag falls on under-40s at 0.52–0.59 of the four-fifths ratio. They are used for nothing.
-5. **Data.** All workforce data is synthetic. Before any decision touches a person, the baseline must be rebuilt from the HR system and reconciled to payroll (roadmap phase 2).
+## 6. What would change this recommendation
 
-## 6. Governance
+- **OC refuses the IRM/CIB exceptions:** switch to D with IRM spans up to 10.
+- **Credible AI adoption evidence (pilot telemetry):** D overtakes C on value with fewer exits than A.
+- **Severance more than 25% above plan, or redeployment below 25%:** re-check NPV and M5.
+- **Critical-path buffer below 2 weeks:** phase the work or descope.
 
-- **Decision owner:** CEO.
-- **Accountable executive:** COO.
-- **Independent sign-off:** CRO (risk) and General Counsel (legal).
+## 7. Governance
+
+- **Decision owner:** CEO. **Accountable executive:** COO. **Independent sign-off:** CRO and General Counsel.
 - **Quarterly cycle:** refresh data, re-run the same engine with a fixed seed, compare forecast to actual, review exceptions and their expiry, then the OC approves.
-- **KPIs and escalation triggers** are in the platform (Feasibility & Governance page). Every decision is stored as a decision record with its scenario ID, weights and rejected options.
+- Every decision is stored with its scenario ID, weights and the options rejected.
+- **Human leaders make every employment decision;** the platform only computes consequences.
