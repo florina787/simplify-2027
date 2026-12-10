@@ -31,7 +31,7 @@ function plot(id, data, layout = {}, meta) {
 // ------------------------------------------------------------------ navigation
 const PAGES = [
   ['lab', 'Data Science Lab', 'lab', 1], ['ask', 'Executive Copilot', 'chat', 1], ['consequences', 'Decision Simulator', 'sim', 1], ['teams', 'Workforce & Org', 'people', 1],
-  ['finance', 'Financial Impact', 'money', 1], ['radar', 'Risk & Controls', 'shield', 1], ['feas', 'Transformation Roadmap', 'flag', 1], ['evidence', 'Evidence & Research', 'book', 1],
+  ['finance', 'Financial Impact', 'money', 1], ['session', 'Leadership Session', 'flag', 1], ['radar', 'Risk & Controls', 'shield', 1], ['feas', 'Transformation Roadmap', 'flag', 1], ['evidence', 'Evidence & Research', 'book', 1],
   ['strategy', 'Strategy Frontier'], ['live', 'Live Change'], ['war', 'War Room'], ['twin', 'Digital Twin'], ['whatif', 'What-if'], ['newinfo', 'New Info'], ['challenge', 'Challenge'],
   ['people', 'People Impact'], ['exceptions', 'Exceptions'], ['datamap', 'Data Map'], ['data', 'Data & ML'], ['qwen', 'Qwen Lab'], ['present', 'Present'], ['roadmap', 'Platform Roadmap'],
 ];
@@ -92,9 +92,10 @@ async function runScenario(ov, name) {
   return r;
 }
 function kpis(s, el) {
-  const met = s.compliance.filter(c => c.met).length;
+  const st = c => c.status || (c.met ? 'PASS' : 'FAIL');
+  const pass = s.compliance.filter(c => st(c) === 'PASS').length, cond = s.compliance.filter(c => st(c) === 'CONDITIONAL').length;
   el.innerHTML = [
-    ['Mandates met', `${met} / 5`, 'M1-M5', 'ORG-01'],
+    ['Mandates', `${pass} pass${cond ? ` · ${cond} conditional` : ''}`, s.compliance.map(c => `${c.id} ${st(c)}`).join(' · '), 'ORG-01'],
     ['Manager cost', `-${fmt.pct(s.manager_cost.reduction_pct)}`, `${fmt.usd(s.manager_cost.reduction)} of ${fmt.usd(s.manager_cost.baseline)}`, 'FIN-10'],
     ['Average span', fmt.f2(s.future.avg_span), `from ${fmt.f2(s.baseline.avg_span)}`, 'ORG-03'],
     ['Max layer', s.future.max_layer, `from ${s.baseline.max_layer}`, 'ORG-01'],
@@ -1068,6 +1069,40 @@ R.newinfo = async () => {
   };
 };
 
+
+// ---- Leadership working session (2 hours)
+R.session = async () => {
+  const A = await api('/api/session/agenda');
+  S.sess = S.sess || { id: 'OC-' + new Date().toISOString().slice(0, 10), seg: 'S0', t0: null, timer: null };
+  const segBy = id => A.segments.find(s => s.id === id);
+  view().innerHTML = `<div class="card qhero"><div class="small muted">Two-hour leadership working session · ${A.minutes} minutes · session <b>${esc(S.sess.id)}</b></div>
+    <b>${esc(A.rule)}</b><div class="small" style="margin-top:6px">Proposal under discussion: option ${esc(A.proposal.option)} · ${esc(A.proposal.status)}</div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="sstart">${S.sess.t0 ? 'Restart clock' : 'Start clock'}</button><span id="sclock" class="pill">00:00</span><button class="btn ghost" id="sexport">Export record (Markdown)</button></div></div>
+   <div class="grid g2" style="margin-top:12px"><div class="card"><h3>Agenda</h3><div id="sagenda"></div></div>
+    <div class="card"><h3 id="sseg"></h3><div id="sdetail"></div>
+     <h3 style="margin-top:12px">Capture</h3><div class="row small"><select id="skind">${A.kinds.map(k => `<option>${k}</option>`).join('')}</select><select id="srole">${A.roles.map(k => `<option>${esc(k)}</option>`).join('')}</select>
+      <input id="sowner" placeholder="owner (role)" style="width:110px"><input id="sdue" placeholder="due (YYYY-MM-DD)" style="width:120px"></div>
+     <textarea id="stext" rows="3" style="width:100%;margin-top:6px" placeholder="What was decided, asked, objected to, or changed"></textarea><button class="btn" id="sadd">Add to record</button>
+     <div id="slog" style="margin-top:10px"></div></div></div>`;
+  const drawAgenda = () => { $('#sagenda').innerHTML = `<ol class="lifecycle">${A.segments.map(s => `<li class="${s.id === S.sess.seg ? 'on' : ''}" data-seg="${s.id}" style="cursor:pointer"><b>${s.start}-${s.start + s.minutes} min · ${esc(s.title)}</b><div class="small muted">${esc(s.decision)}</div></li>`).join('')}</ol>`; };
+  const drawSeg = () => { const s = segBy(S.sess.seg); $('#sseg').textContent = `${s.id} · ${s.title}`;
+    $('#sdetail').innerHTML = `<p><b>Question:</b> ${esc(s.question)}</p><p class="small"><b>Evidence:</b> ${s.evidence.map(esc).join(' · ')}</p><p class="small"><b>Decision needed:</b> ${esc(s.decision)}</p>
+      <div class="row"><button class="btn ghost" data-open="${s.page}">Open ${esc(s.page)} page</button></div><div class="sugg" style="margin-top:6px">${s.prompts.map(q => `<button>${esc(q)}</button>`).join('')}</div>`; };
+  const drawLog = async () => { const L = await api('/api/session/log/' + encodeURIComponent(S.sess.id)); S.sessMd = L.markdown;
+    $('#slog').innerHTML = L.rows.length ? `<table>${L.rows.map(r => `<tr><td>${r.segment}</td><td><span class="pill">${r.kind}</span></td><td>${esc(r.role)}</td><td>${esc(r.text)}${r.owner ? ` <span class="small muted">owner ${esc(r.owner)} ${esc(r.due)}</span>` : ''}</td></tr>`).join('')}</table>` : '<div class="small muted">Nothing recorded yet.</div>'; };
+  drawAgenda(); drawSeg(); drawLog();
+  $('#sagenda').onclick = e => { const li = e.target.closest('[data-seg]'); if (li) { S.sess.seg = li.dataset.seg; drawAgenda(); drawSeg(); } };
+  $('#sdetail').onclick = e => { const o = e.target.closest('[data-open]'); if (o) go(o.dataset.open); const b = e.target.closest('.sugg button'); if (b) Chat.send(b.textContent); };
+  $('#sadd').onclick = async () => { const t = $('#stext').value.trim(); if (!t) return;
+    await api('/api/session/capture', { session_id: S.sess.id, segment: S.sess.seg, kind: $('#skind').value, role: $('#srole').value, text: t, owner: $('#sowner').value, due: $('#sdue').value });
+    $('#stext').value = ''; drawLog(); };
+  $('#sexport').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([S.sessMd || ''], { type: 'text/markdown' })); a.download = `${S.sess.id}.md`; a.click(); };
+  const tick = () => { if (!S.sess.t0 || !$('#sclock')) return; const m = (Date.now() - S.sess.t0) / 60000; $('#sclock').textContent = `${String(Math.floor(m)).padStart(2, '0')}:${String(Math.floor((m % 1) * 60)).padStart(2, '0')}`;
+    const cur = A.segments.filter(s => s.start <= m).pop(); const due = cur && m > cur.start + cur.minutes; $('#sclock').className = 'pill ' + (m > A.minutes ? 'bad' : due ? 'warn' : 'ok'); };
+  $('#sstart').onclick = () => { S.sess.t0 = Date.now(); clearInterval(S.sess.timer); S.sess.timer = setInterval(tick, 1000); tick(); };
+  if (S.sess.t0) { clearInterval(S.sess.timer); S.sess.timer = setInterval(tick, 1000); tick(); }
+};
+
 // ---- Stakeholder challenge room
 R.challenge = async () => {
   view().innerHTML = `<div class="card">${spin('Running S1 options')}</div>`;
@@ -1132,7 +1167,7 @@ R.exceptions = async () => {
   $('#exgo').onclick = async () => {
     const ids = [...view().querySelectorAll('[data-ex]:checked')].map(x => x.dataset.ex); $('#exout').innerHTML = spin();
     const [a, b] = await Promise.all([api('/api/run', { overrides: {} }), api('/api/run', { overrides: expand({ __exceptions: ids }) })]);
-    const row = (s, lab) => `<tr><td>${lab}</td>${s.compliance.map(c => `<td class="${c.met ? 'met' : 'notmet'}" title="${esc(c.value)}">${c.met ? 'MET' : 'NOT MET'}<div class="small muted">${esc(c.value)}</div></td>`).join('')}<td>${fmt.usd(s.finance.npv_5yr)}</td></tr>`;
+    const row = (s, lab) => `<tr><td>${lab}</td>${s.compliance.map(c => `<td class="${c.met ? 'met' : 'notmet'}" title="${esc(c.value)}">${c.status || (c.met ? 'MET' : 'NOT MET')}<div class="small muted">${esc(c.value)}</div></td>`).join('')}<td>${fmt.usd(s.finance.npv_5yr)}</td></tr>`;
     $('#exout').innerHTML = `<table><tr><th></th>${a.summary.compliance.map(c => `<th>${c.id}</th>`).join('')}<th>NPV</th></tr>${row(a.summary, 'No exceptions')}${row(b.summary, 'With ' + (ids.join(', ') || 'none'))}</table>`;
   };
 };

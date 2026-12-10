@@ -177,6 +177,20 @@ def run(overrides: dict | None = None, monte_carlo: bool = True, mc_n: int = 600
         dict(id="M5", target="All of the above by 31 Dec 2027", met=(last_exit_month <= 14) and feas["feasible"],
              value=f"critical path completes exits {feas['exits_complete']} (buffer {feas['buffer_weeks']} weeks); last modelled exit {F.month_labels()[last_exit_month] if len(dd) else '-'}"),
     ]
+    # status uses the same rule as strategy.validate_mandates: a shortfall confined to units with a requested
+    # (not yet approved) exception is CONDITIONAL; the raw boolean `met` is kept unchanged
+    exc_req = set(p.get("exempt_layers", [])) | set(p.get("exempt_structure", [])) | set(p.get("protect_units", [])) | set(p.get("exempt_cost", []))
+    for c in compliance:
+        if c["met"]:
+            c["status"] = "PASS"
+        elif c["id"] == "M2" and len(below_min) and set(below_min.unit) <= exc_req:
+            c["status"] = "CONDITIONAL"
+            c["value"] += f"; all in units with requested exceptions ({', '.join(sorted(set(below_min.unit)))}), pending OC approval"
+        else:
+            c["status"] = "FAIL"
+    if compliance[4]["met"] and feas["buffer_weeks"] < 4:
+        compliance[4]["status"] = "CONDITIONAL"
+        compliance[4]["value"] += " - under 4 weeks; task durations are assumed"
     # --- fairness -----------------------------------------------------------------------
     pool = df[df.is_manager & df.in_scope & (df.layer > 2)]
     disp_flag = pd.Series(pool.employee_id.isin(displaced.employee_id).to_numpy(), index=pool.index)

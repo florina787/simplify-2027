@@ -27,7 +27,8 @@ def _money(x):
 
 def t_mandates(s, q):
     rows = s["compliance"]
-    txt = "Board mandates in the current scenario:\n" + "\n".join(f"- {c['id']} {c['target']}: {'MET' if c['met'] else 'NOT MET'} ({c['value']})" for c in rows)
+    lab = lambda c: {"PASS": "MET", "CONDITIONAL": "CONDITIONAL", "FAIL": "NOT MET"}.get(c.get("status"), "MET" if c["met"] else "NOT MET")
+    txt = "Board mandates in the current scenario:\n" + "\n".join(f"- {c['id']} {c['target']}: {lab(c)} ({c['value']})" for c in rows)
     return txt, [dict(label=c["id"], value=c["value"], ref="ORG-01/02/03, FIN-10") for c in rows], ["ORG-01", "ORG-02", "ORG-03", "FIN-10"], dict(type="table", data="compliance")
 
 
@@ -247,7 +248,7 @@ def parse_whatif(q: str) -> dict:
     return out
 
 
-def _answer(q: str, summary_fn, provider: str | None = None, mode: str = "optimised", overrides: dict | None = None) -> dict:
+def _answer(q: str, summary_fn, provider: str | None = None, mode: str = "optimised", overrides: dict | None = None, trace=None) -> dict:
     """summary_fn(overrides) -> engine summary dict (cached by the service)."""
     t0 = time.time()
     prov = llm.choose(provider)
@@ -259,10 +260,14 @@ def _answer(q: str, summary_fn, provider: str | None = None, mode: str = "optimi
         return dict(base, intent="refused_individual", text="I won't identify, rank or recommend individuals for exit, and selection never uses protected characteristics. The model works at role and unit level; individual decisions need line-manager judgement, HR review and legal review.",
                     numbers=[], citations=["FAIR-01", "F24"], follow_ups=["How are keepers selected?", "What does the fairness screen show?"], confidence="high", provider="guard",
                     latency_ms=round((time.time() - t0) * 1000))
+    trace and trace.stage("guard")
     wi = parse_whatif(q)
     ov = dict(overrides or {}, **wi)
-    s = summary_fn(ov)
     names = route(q) if mode == "optimised" else []
+    trace and trace.stage("intent")
+    s = summary_fn(ov)
+    trace and trace.stage("engine")
+
     if re.search(r"\baws\b|amazon|terraform|fargate|bedrock|sagemaker", q, re.I):
         names = []  # architecture questions are answered from docs/AWS_ARCHITECTURE.md
     parts, nums, cites, chart = [], [], [], None
@@ -275,14 +280,28 @@ def _answer(q: str, summary_fn, provider: str | None = None, mode: str = "optimi
         cites.append("scenario engine")
     if names and names[0] == "lab":
         names = names[:1]  # the lab tool answers the whole question; a second tool would attach an unrelated chart
+    used = []
     for n in names[:2]:
         fn = dict((a, c) for a, _, c in TOOLS)[n]
-        r = fn(s, q)
+        try:
+            r = fn(s, q)
+        except Exception:
+            if trace:
+                trace.tool_errors += 1
+            continue
         if r is None:
             continue
+        used.append(n)
         t, nn, cc, ch = r
         parts.append(t); nums += nn; cites += cc; chart = chart or ch
-    hits = rag.index().search(q, 6)
+    trace and trace.stage("tools")
+    try:
+        hits = rag.index().search(q, 6)
+    except Exception:
+        hits = []
+        if trace:
+            trace.retrieval_error = 1
+    trace and trace.stage("retrieval")
     if re.search(r"\baws\b", q, re.I):
         hits = [h for h in hits if "AWS" in h["cite"] or "aws" in h["text"].lower()] or hits
     if parts and hits and hits[0]["kind"] == "fact" and hits[0]["bm25"] >= 10 and hits[0]["id"] not in cites:
@@ -305,11 +324,12 @@ def _answer(q: str, summary_fn, provider: str | None = None, mode: str = "optimi
         intent = "+".join(names[:2]) or "whatif"
     tool_text = "\n\n".join(parts)
     ph = llm.phrase(q, tool_text, prov)
+    trace and trace.stage("model")
     unresolved = any(c.startswith("U0") for c in cites)
     return dict(base, intent=intent, text=ph["text"], tool_text=tool_text, numbers=nums, citations=list(dict.fromkeys(cites)),
                 chart=chart, follow_ups=FOLLOW.get(names[0], DEFAULT_FOLLOW) if names else DEFAULT_FOLLOW,
                 confidence="medium" if unresolved or intent == "retrieval" else "high", provider=ph["provider"], model=ph["model"], guard=ph["guard"],
-                overrides=ov, scenario_hash=s.get("scenario_hash"), retrieval=hits[:3], latency_ms=round((time.time() - t0) * 1000))
+                overrides=ov, scenario_hash=s.get("scenario_hash"), retrieval=hits[:3], tools_used=used, latency_ms=round((time.time() - t0) * 1000))
 
 
 def bullets(text: str, n: int = 3, width: int = 120) -> list[str]:
@@ -326,10 +346,12 @@ def bullets(text: str, n: int = 3, width: int = 120) -> list[str]:
     return out
 
 
-def answer(q: str, summary_fn, provider: str | None = None, mode: str = "optimised", overrides: dict | None = None) -> dict:
-    r = _answer(q, summary_fn, provider=provider, mode=mode, overrides=overrides)
+def answer(q: str, summary_fn, provider: str | None = None, mode: str = "optimised", overrides: dict | None = None, trace=None) -> dict:
+    r = _answer(q, summary_fn, provider=provider, mode=mode, overrides=overrides, trace=trace)
+    trace and trace.stage("validation")
     ch = r.get("chart") or {}
     r["bullets"] = ch.get("bullets") or r.get("bullets") or bullets(r.get("text", ""))
+    trace and trace.stage("visualisation")
     return r
 
 

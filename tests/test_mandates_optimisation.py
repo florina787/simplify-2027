@@ -80,3 +80,10 @@ def test_status_disjoint_no_double_count(reference):
     f = res.future_df
     if "status" in f.columns:
         assert f.employee_id.is_unique, "an employee appears twice (e.g. redeployed and exited)"
+
+
+def test_engine_status_matches_independent_validator(reference):
+    _, res = reference
+    v = {m["id"]: m["status"] for m in ST.validate_mandates(res, DR.overrides())["mandates"]}
+    e = {c["id"]: c["status"] for c in res.summary["compliance"]}
+    assert e == v, (e, v)

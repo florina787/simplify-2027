@@ -25,6 +25,25 @@ BENCH = os.path.join(ROOT, "data", "benchmarks")
 app = FastAPI(title="Simplify 2027 Decision Platform", version=E.MODEL_VERSION)
 
 
+@app.middleware("http")
+async def _telemetry(request: Request, call_next):
+    """Record route template (no path parameters, no query, no body), status and latency for the System Observatory."""
+    t0 = time.perf_counter()
+    status = 500
+    try:
+        resp = await call_next(request)
+        status = resp.status_code
+        return resp
+    finally:
+        route = request.scope.get("route")
+        path = getattr(route, "path", None) or request.url.path
+        try:
+            from simplify import observe as OB
+            OB.record_request(path, request.method, status, (time.perf_counter() - t0) * 1000)
+        except Exception:
+            pass  # telemetry must never break a request
+
+
 def _default(o):
     import numpy as np
     if isinstance(o, np.integer):
@@ -209,7 +228,10 @@ def chat(req: ChatReq):
     if req.page and PAGE_GENERIC.match(q):
         q = PAGE_Q.get(req.page, q)
     ov = req.overrides if req.overrides else DR.overrides()  # "the plan" = the memo's reference scenario unless the user changed it
-    r = AS.answer(q, _summary, provider=req.provider, overrides=ov)
+    from simplify import observe as OB
+    tr = OB.Trace()
+    r = AS.answer(q, _summary, provider=req.provider, overrides=ov, trace=tr)
+    r["trace"] = tr.close(q, r, r.get("tool_text", ""))
     r["asked_as"] = q
     r["page"] = req.page
     import hashlib
@@ -544,6 +566,61 @@ def benchmark():
         p = os.path.join(BENCH, f)
         out[f.replace(".json", "")] = json.load(open(p)) if os.path.exists(p) else None
     return _j(out)
+
+
+# ----------------------------------------------------------------------------- leadership session
+class CaptureReq(BaseModel):
+    session_id: str
+    segment: str
+    kind: str
+    role: str
+    text: str
+    owner: str = ""
+    due: str = ""
+
+
+@app.get("/api/session/agenda")
+def session_agenda():
+    from simplify import session as SE
+    return _j(SE.agenda())
+
+
+@app.post("/api/session/capture")
+def session_capture(req: CaptureReq):
+    from simplify import session as SE
+    try:
+        return _j(SE.capture(req.session_id, req.segment, req.kind, req.role, req.text, req.owner, req.due))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.get("/api/session/log/{session_id}")
+def session_log(session_id: str):
+    from simplify import session as SE
+    return _j(dict(rows=SE.log(session_id), markdown=SE.markdown(session_id)))
+
+
+# ----------------------------------------------------------------------------- system observatory
+@app.get("/api/observatory")
+def observatory():
+    from simplify import observe as OB
+    return _j(OB.overview())
+
+
+@app.get("/api/observatory/{part}")
+def observatory_part(part: str):
+    from simplify import observe as OB
+    fn = dict(pipeline=OB.pipeline, models=OB.models, rag=OB.rag_view, engine=OB.engine, resources=OB.resources, adoption=OB.adoption,
+              slos=OB.slos, dependencies=OB.dependencies, copilot=OB.copilot).get(part)
+    if not fn:
+        raise HTTPException(404, "unknown part")
+    return _j(fn())
+
+
+@app.post("/api/observatory/repro")
+def observatory_repro():
+    from simplify import observe as OB
+    return _j(OB.repro_check(DR.overrides()))
 
 
 @app.get("/api/roadmap")

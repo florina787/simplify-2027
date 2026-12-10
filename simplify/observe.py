@@ -132,8 +132,9 @@ def dependencies() -> list[dict]:
         n = len([f for f in os.listdir(os.path.join(ROOT, "data", "silver"))]) if os.path.isdir(os.path.join(ROOT, "data", "silver")) else 0
         return n > 0, f"{n} silver files"
     def baseline_ok():
-        p = [f for f in os.listdir(B.DATA) if f.startswith("baseline")] if os.path.isdir(B.DATA) else []
-        return bool(p), (p[0] if p else "no baseline file")
+        g = os.path.join(ROOT, "data", "gold")
+        p = [f for f in os.listdir(g) if f.startswith("org_current_")] if os.path.isdir(g) else []
+        return bool(p), (p[0] if p else "no gold baseline file")
     def vendor(name):
         p = os.path.join(ROOT, "app", "static", name)
         return lambda: (os.path.exists(p), name if os.path.exists(p) else f"{name} missing")
@@ -151,7 +152,7 @@ def dependencies() -> list[dict]:
     deps = [
         ("sqlite", "SQLite app database", "store", sqlite_ok), ("baseline", "Synthetic baseline roster", "data", baseline_ok),
         ("lake", "Data lake (silver layer)", "data", lake_ok), ("solver", "MILP solver (HiGHS)", "engine", solver),
-        ("rag", "Retrieval index (BM25 + LSA)", "rag", rag_ok), ("plotly", "Plotly (vendored)", "frontend", vendor("plotly.min.js")),
+        ("rag", "Retrieval index (BM25 + LSA)", "rag", rag_ok), ("plotly", "Plotly (vendored)", "frontend", vendor("vendor/plotly.min.js")), ("three", "Three.js (vendored)", "frontend", vendor("vendor/three.module.min.js")),
         ("template", "Deterministic phrasing provider", "model", lambda: (True, "always available")),
         ("qwen", "Qwen via local Ollama", "model", ollama), ("gemini", "Gemini (external API)", "model", gemini),
     ]
@@ -160,7 +161,7 @@ def dependencies() -> list[dict]:
 
 EDGES = [("frontend", "api"), ("api", "copilot"), ("api", "engine"), ("api", "lab"), ("copilot", "rag"), ("copilot", "engine"),
          ("copilot", "template"), ("copilot", "qwen"), ("copilot", "gemini"), ("engine", "solver"), ("engine", "baseline"),
-         ("lab", "lake"), ("lab", "baseline"), ("lab", "solver"), ("engine", "sqlite"), ("lab", "sqlite"), ("rag", "sqlite"), ("frontend", "plotly")]
+         ("lab", "lake"), ("lab", "baseline"), ("lab", "solver"), ("engine", "sqlite"), ("lab", "sqlite"), ("rag", "sqlite"), ("frontend", "plotly"), ("frontend", "three")]
 
 
 def health(hours: float = 24) -> dict:

@@ -95,7 +95,7 @@
   "retention_budget_per_top_manager": 20000,
   "ai_implementation_investment": 0
  },
- "runtime_sec": 15.13,
+ "runtime_sec": 15.49,
  "synthetic": true,
  "baseline": {
   "employees": 191842,
@@ -150,31 +150,36 @@
    "id": "M1",
    "target": "No employee below layer 7",
    "met": true,
-   "value": "0 employees below layer 7 (max layer 7)"
+   "value": "0 employees below layer 7 (max layer 7)",
+   "status": "PASS"
   },
   {
    "id": "M2",
    "target": "Every manager >= 6 direct reports",
    "met": false,
-   "value": "191 managers below 6 (of 23,327)"
+   "value": "191 managers below 6 (of 23,327); all in units with requested exceptions (CIB, IRM), pending OC approval",
+   "status": "CONDITIONAL"
   },
   {
    "id": "M3",
    "target": "Average span >= 8.0",
    "met": true,
-   "value": "8.08 (from 6.35)"
+   "value": "8.08 (from 6.35)",
+   "status": "PASS"
   },
   {
    "id": "M4",
    "target": "People-manager cost down >= 25%",
    "met": true,
-   "value": "25.1% ($1.69bn of $6.75bn)"
+   "value": "25.1% ($1.69bn of $6.75bn)",
+   "status": "PASS"
   },
   {
    "id": "M5",
    "target": "All of the above by 31 Dec 2027",
    "met": true,
-   "value": "critical path completes exits 2027-12-06 (buffer 3.6 weeks); last modelled exit 2027-12"
+   "value": "critical path completes exits 2027-12-06 (buffer 3.6 weeks); last modelled exit 2027-12 - under 4 weeks; task durations are assumed",
+   "status": "CONDITIONAL"
   }
  ],
  "optimiser": {

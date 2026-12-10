@@ -245,6 +245,7 @@ def export_csvs(overrides: dict | None = None) -> dict:
     with open(os.path.join(EXPORT, "scenario_results.json"), "w") as f:
         json.dump({k: v for k, v in r.summary.items() if k not in ("twin",)}, f, indent=1, default=str)
     r.cashflows.to_csv(os.path.join(EXPORT, "cashflows_monthly.csv"))
-    pd.DataFrame(EV.FACTS).to_csv(os.path.join(EXPORT, "fact_base.csv"), index=False)
+    from . import compliance as _C
+    pd.DataFrame(_C.facts_table()).to_csv(os.path.join(EXPORT, "fact_base.csv"), index=False)  # same format as export_required
     pd.DataFrame(A.register_rows()).to_csv(os.path.join(EXPORT, "assumption_register.csv"), index=False)
     return dict(scenario_id=sid, folder=EXPORT, files=sorted(os.listdir(EXPORT)))

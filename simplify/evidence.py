@@ -151,10 +151,10 @@ FACTS: list[dict] = [
        notes="EEO-1 covers US employees only: no non-US staff, no age, no pay, no contingent workers."),
     # Unresolved ---------------------------------------------------------------
     _f("U01", "Most recent Wells Fargo EEO-1 data (the '2023 EEO Data Addendum' PDF at wellsfargo.com/assets/pdf/about/corporate-responsibility/2023-eeo1-data.pdf)",
-       "", "", "", "Returned HTTP 404 on 2026-12-09; Internet Archive offline",
+       "", "", "", "Returned HTTP 404 on 2026-12-09 and again on 2026-12-10 (2022 and 2023 files); Internet Archive offline",
        dict(source_title="2023 EEO Data Addendum", publisher="Wells Fargo", url="https://www.wellsfargo.com/assets/pdf/about/corporate-responsibility/2023-eeo1-data.pdf", publication_date="unknown"),
        status="UNRESOLVED", topic="composition",
-       notes="A search snippet gave a total of 180,926 but I could not open the document, so the figure is NOT used. Composition uses F04 (10-K) instead."),
+       notes="Search snippets give 180,926 (2023) and 196,262 (31 Dec 2022) US employees, but neither document could be opened, so neither figure is used. Composition uses F04 (10-K) instead. Re-checked 2026-12-10: still unresolved."),
     _f("U02", "Non-US workforce by country (India and Philippines locations named on the careers site)", "", "", "",
        "wellsfargojobs.com returned HTTP 403; only press estimates (~10,000 in India) found",
        dict(source_title="About Wells Fargo India & Philippines", publisher="Wells Fargo careers",
@@ -171,12 +171,20 @@ FACTS: list[dict] = [
        notes="Title/manager relationship uses the case fact sheet (44% of officers manage people). Officer titles 'Senior EVP' and 'EVP' are verified in F05 / AR p.195."),
     _f("U05", "US headcount by state", "", "", "", "Not disclosed", dict(source_title="(not disclosed)", publisher="", url="", publication_date=""),
        status="UNRESOLVED", topic="geography", notes="State mix is an assumption (A-GEO-03)."),
-    _f("U06", "India: retrenchment rules (Industrial Disputes Act s.25F/25N; 'workman' definition)", "", "", "",
-       "Primary text not retrieved (indiankanoon timeout; labour.gov.in 404)", dict(source_title="Industrial Disputes Act 1947", publisher="", url="", publication_date=""),
-       status="UNRESOLVED", topic="legal", notes="Flagged for counsel; not modelled beyond a notice-period assumption."),
-    _f("U07", "Wells Fargo severance plan terms", "", "", "", "Not researched in the time available",
-       dict(source_title="", publisher="", url="", publication_date=""), status="UNRESOLVED", topic="compensation",
-       notes="Severance formula is an assumption (A-FIN-03)."),
+    _f("U06", "India: retrenchment rules (Industrial Disputes Act s.25F/25N; 'workman' definition) and which statute now applies", "", "", "",
+       "ID Act PDF p.11 (s.2(s)) and p.33 (s.25F(b)-(c)); s.25F(a) from labour.delhi.gov.in/node/4011 (Chapter VA). Retrieved 2026-12-10; PDF sha256 e2162926...b911c",
+       dict(source_title="Industrial Disputes Act, 1947 (government copy) and Delhi Labour Department, Chapter VA", publisher="thc.nic.in; Labour Department, Govt of NCT of Delhi",
+            url="https://www.thc.nic.in/Central%20Governmental%20Acts/Industrial%20Disputes%20Act,%201947.pdf", publication_date="consolidated, undated"),
+       status="UNRESOLVED", topic="legal",
+       notes=("Read in the ID Act text: s.25F requires one month's written notice (or wages in lieu), compensation of 'fifteen days' average pay "
+              "[for every completed year of continuous service] or any part thereof in excess of six months', and notice to the appropriate Government, "
+              "for workmen with at least one year's continuous service. s.2(s) excludes from 'workman' persons 'employed mainly in a managerial or administrative "
+              "capacity' and supervisors drawing over ten thousand rupees a month - which may exclude most people managers. NOT RESOLVED because secondary "
+              "legal sources (taxmann, SCC Online, DLA Piper, K&S) report that the Industrial Relations Code, 2020 replaced the ID Act from 21 Nov 2025; the official "
+              "notification (labour.gov.in) returned HTTP 403 and the Code's retrenchment text was not read. Flagged for counsel; the model keeps a notice-period assumption only.")),
+    _f("U07", "Wells Fargo severance plan terms", "", "", "", "Searched 2026-12-10: no plan document found on SEC EDGAR; only the Bonus Plan exhibit refers to a 'Wells Fargo & Company Severance Plan'",
+       dict(source_title="Wells Fargo & Company Severance Plan (not retrieved)", publisher="Wells Fargo", url="", publication_date="unknown"), status="UNRESOLVED", topic="compensation",
+       notes="Employee forum posts give conflicting formulas (e.g. two weeks per year, capped); they are anecdotal and NOT used. Severance formula stays an assumption (A-FIN-03) and a Monte Carlo range (0.8x-1.4x)."),
 ]
 
 # Public model prices used by the AI economics engine. Verified on the
