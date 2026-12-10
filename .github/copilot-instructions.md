@@ -19,7 +19,7 @@ python -m simplify.cli export          # runs the reference scenario, writes out
 python -m uvicorn app.api:app --port 8027
 ```
 
-Then open **http://localhost:8027**. The Decision Copilot is at **http://localhost:8027/#copilot**.
+Then open **http://localhost:8027**. That is the front page; the feature showcase is at **http://localhost:8027/#features**, the Lab at **/#lab** and the Decision Copilot at **http://localhost:8027/#copilot**.
 
 **Already cloned it before?** Get the latest version first: `git pull`, then restart the server (Ctrl+C, then the `uvicorn` line again).
 The Copilot rebuild and the fixes for the chat "HTTP 500" are in commit `300b0db` or later (`git log --oneline -1`).

@@ -790,6 +790,8 @@ For each bottleneck the page shows its trigger, the units affected, the mitigati
 
 ## 27. Executive Copilot: the chat assistant
 
+> **New: front page (`#home`) and feature showcase (`#features`).** Opening the app now shows a cinematic front page. Its dotted globe is drawn from `/api/home`: each gold cluster is one business unit of the synthetic baseline, sized by headcount, and you can hover it for the unit's figures. The status pill reads `/api/copilot/health`. "Explore the intelligence platform" opens 11 feature slides. Each shows a recording of that screen in this app, its status taken from the capability registry, and a link to the working page. "Enter the experience" opens the Data Science Lab, and the Simplify 2027 name in the side bar returns to the front page. The Wells Fargo logo is shown only if you place the official, permitted file at `app/static/media/brand-logo.svg`; otherwise a plain text label appears. The page is labelled "Independent case study prototype".
+>
 > **New: Decision Copilot (`#copilot`).** The docked chat and the full-page Copilot now use a deterministic-first pipeline. It has 108 canonical questions with 342 paraphrases, 62 registered functions, and 1–3 charts per answer, each with an accessible table. Greetings and page questions never touch the engine, and a failed calculation shows a reference id instead of an HTTP 500. Architecture, root cause of the reported chat 500 and measured evaluation: [docs/COPILOT.md](docs/COPILOT.md) and [qa/copilot_eval_report.md](qa/copilot_eval_report.md).
 
 ![Copilot answering a question](docs/assets/gifs/10-copilot.gif)
@@ -1099,7 +1101,7 @@ This repository includes [`.github/copilot-instructions.md`](.github/copilot-ins
 ## 39. The automated tests and the 20-run QA campaign
 
 ```bash
-python -m pytest -q        # 113 tests, about 3 minutes
+python -m pytest -q        # 115 tests, about 3 minutes
 ```
 
 | Test file | Tests | What it proves, in plain words |

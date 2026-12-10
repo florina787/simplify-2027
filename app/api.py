@@ -139,6 +139,30 @@ class CompareReq(BaseModel):
     b: dict = {}
 
 
+# ----------------------------------------------------------------------------- landing page
+@lru_cache(maxsize=1)
+def _home_units():
+    from simplify import baseline as B
+    d = B.load()
+    df = d["df"][d["df"]["in_scope"]]
+    g = df.groupby(["unit", "unit_label"])
+    out = []
+    for (u, lab), x in g:
+        m = x[x["is_manager"]]
+        out.append(dict(unit=u, label=lab, headcount=int(len(x)), managers=int(len(m)), max_layer=int(x["layer"].max()),
+                        share_below_7=round(float((x["layer"] > 7).mean()), 3), avg_span=round(float(m["direct_reports"].mean()), 2) if len(m) else None))
+    return dict(baseline_id=d["id"], employees=int(len(df)), managers=int(df["is_manager"].sum()), max_layer=int(df["layer"].max()),
+                units=sorted(out, key=lambda r: -r["headcount"]), synthetic=True,
+                note="Synthetic baseline calibrated to public facts; not real employee data.")
+
+
+@app.get("/api/home")
+def home():
+    """Landing-page data: today's synthetic baseline by unit (no engine run, so it answers in well under a second)."""
+    # The official logo is shown only if the owner has placed the permitted file in the brand slot; nothing is downloaded or redrawn.
+    return _j({**_home_units(), "brand_logo": os.path.isfile(os.path.join(STATIC, "media", "brand-logo.svg"))})
+
+
 # ----------------------------------------------------------------------------- meta
 @app.get("/api/meta")
 def meta():

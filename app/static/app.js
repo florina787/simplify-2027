@@ -1,5 +1,6 @@
 // Simplify 2027 decision platform - single-page UI. Every number shown comes from the API (Python engine).
 import { renderAnswer, askCopilot, copilotPage } from './intel.js';
+import { showHome, showFeatures, hideHome } from './cinema.js';
 const $ = (s, el = document) => el.querySelector(s);
 const view = () => $('#view');
 const S = { meta: null, base: null, cur: null, curOv: {}, saved: [], rm: matchMedia('(prefers-reduced-motion: reduce)').matches };
@@ -45,6 +46,12 @@ function buildNav() {
   n.addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b) go(b.dataset.p); });
 }
 function go(p) {
+  // The cinematic front page (#home) and the feature showcase (#features) are overlays; the app underneath is untouched.
+  if (p === 'home' || p === 'features') {
+    if (location.hash !== '#' + p) location.hash = p;
+    S.page = p; (p === 'home' ? showHome : showFeatures)(go); return;
+  }
+  hideHome();
   if (!PAGES.find(x => x[0] === p)) p = 'lab';
   location.hash = p; S.page = p; if (S.cleanup) { try { S.cleanup(); } catch (e) { } S.cleanup = null; } S.cleanupLab && S.cleanupLab(); if (p !== 'lab') $('#stage').style.removeProperty('--chatw');
   Chat.context(p);
@@ -1447,6 +1454,8 @@ addEventListener('hashchange', () => { const p = location.hash.slice(1); if (p &
   document.body.classList.toggle('rm', S.rm);
   const tick = () => { const d = Math.ceil((new Date('2027-12-31T23:59:59') - new Date()) / 864e5); $('#deadline').textContent = `${d} days to 31 Dec 2027`; }; tick(); setInterval(tick, 36e5);
   buildNav(); Chat.init();
+  const br = document.querySelector('#nav .brand'); if (br) { br.style.cursor = 'pointer'; br.title = 'Back to the front page'; br.onclick = () => go('home'); }
+  if (!location.hash || location.hash === '#home') { S.page = 'home'; showHome(go); }   // front page paints before metadata loads
   S.meta = await api('/api/meta');
   S.ref = S.meta.reference_overrides || {}; if (!Object.keys(S.curOv || {}).length) S.curOv = { ...S.ref };
   $('#provpill').style.cursor = 'pointer'; $('#provpill').title = 'Open the System Observatory (model status, latency, health)'; $('#provpill').onclick = () => go('observatory');
@@ -1454,6 +1463,6 @@ addEventListener('hashchange', () => { const p = location.hash.slice(1); if (p &
   // The memo's reference scenario is the default everywhere; a live-mode version replaces it only once someone has activated a version other than V0.
   const dp = S.meta.decision || {}; $('#scnpill').textContent = `scenario: memo proposal ${dp.option || ''} (reference)`;
   try { const st = await api('/api/live/state'); if (st.active.id !== 'V0') { S.curOv = st.active.overrides || {}; $('#scnpill').textContent = `scenario: ${st.active.id} · ${st.active.scenario_id}`; } } catch (e) { }
-  go((location.hash || '#lab').slice(1));
+  { const h = (location.hash || '#home').slice(1); if (h !== 'home') go(h); }
   ensureBase().catch(() => { });
 })();

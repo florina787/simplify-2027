@@ -20,7 +20,7 @@ const PAGES = (process.argv[3] || ALL).split(' ');
   await p.goto(BASE + '/');
   for (const pg of PAGES) {
     cur = pg;
-    if (pg !== 'lab') await p.evaluate(x => { location.hash = x; }, pg);
+    await p.evaluate(x => { location.hash = x; }, pg);   // the root now opens the front page (#home)
     let ok = false, t0 = Date.now();
     while (Date.now() - t0 < 120000) {
       const st = await p.evaluate(() => { const v = document.querySelector('#view'); return v ? { len: v.innerText.trim().length, spin: !!v.querySelector('.spinner') } : { len: 0, spin: true }; });
