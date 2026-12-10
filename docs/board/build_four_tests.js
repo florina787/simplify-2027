@@ -1,16 +1,23 @@
 // Builds the board briefing "The four tests" as a Word file and as Markdown (for the README) from one content file.
-// Usage (from the repository root):  node docs/board/build_four_tests.js
+// Usage (from the repository root):
+//   node docs/board/build_four_tests.js                      -> the four tests briefing
+//   node docs/board/build_four_tests.js interview_playbook   -> the interview playbook
 const fs = require('fs');
 const path = require('path');
 const {
   Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, ShadingType, BorderStyle,
   AlignmentType, LevelFormat, HeadingLevel, PageBreak, Footer, PageNumber,
 } = require('docx');
-const C = require('./four_tests_content');
+const DOCS = {
+  four_tests: ['./four_tests_content', 'Simplify2027_Four_Tests_Board_Brief.docx', 'FOUR_TESTS.md'],
+  interview_playbook: ['./interview_playbook_content', 'Simplify2027_Interview_Playbook.docx', 'INTERVIEW_PLAYBOOK.md'],
+};
+const [MOD, DOCX_NAME, MD_NAME] = DOCS[process.argv[2] || 'four_tests'];
+const C = require(MOD);
 
 const OUT_DIR = __dirname;
-const DOCX = path.join(OUT_DIR, 'Simplify2027_Four_Tests_Board_Brief.docx');
-const MD = path.join(OUT_DIR, 'FOUR_TESTS.md');
+const DOCX = path.join(OUT_DIR, DOCX_NAME);
+const MD = path.join(OUT_DIR, MD_NAME);
 const FONT = 'Arial', NAVY = '1F2A44', GOLD = 'B8892E', GREY = '555555';
 const PAGE_W = 12240, MARGIN = 1440, TEXT_W = PAGE_W - 2 * MARGIN; // US Letter, 1" margins -> 9360 DXA
 
