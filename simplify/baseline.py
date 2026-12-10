@@ -12,7 +12,7 @@ from . import generate as G, orgmetrics as O, assumptions as A
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
-GOLD = os.path.join(DATA, "gold")
+GOLD = os.environ.get("SIMPLIFY_GOLD_DIR") or os.path.join(DATA, "gold")
 
 
 def baseline_id(headcount: int, seed: int) -> str:

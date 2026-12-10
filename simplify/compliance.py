@@ -15,7 +15,7 @@ import pandas as pd
 from . import assumptions as A, baseline as B, calc_registry as CR, evidence as EV, generate as G, service as S
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "outputs"
+OUT = Path(S.EXPORT)
 SUB = ROOT / "docs" / "submission"
 AUD = ROOT / "docs" / "audit"
 

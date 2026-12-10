@@ -124,7 +124,7 @@ def _sources() -> list[dict]:
                         provenance=f"{c['source']} · sha256 {c['bronze_sha256'][:12]} · licence {c['licence']}", schema=_schema(d), sample=_jsonable(d.iloc[0].to_dict()),
                         normalized="snake_case columns, typed, exact duplicates removed (silver)", dq=rules, downstream=[c["use"]],
                         limitations=f"{c['kind']}; not bank data; used for method calibration only.", destination=c["silver"]))
-    db = sqlite3.connect(_p("data/app.db"))
+    db = sqlite3.connect(S.DB)
     for t, rel, cls in [("connector_events", "Organisational change events (SharePoint/HR, simulated)", "SIMULATED"),
                         ("ingestions", "Uploaded documents and extracted values", "DERIVED"),
                         ("versions", "Immutable scenario versions", "DERIVED"), ("audit", "Who did what: application telemetry", "DERIVED")]:
@@ -240,7 +240,7 @@ def pipeline() -> dict:
 
 def _conflicts():
     try:
-        db = sqlite3.connect(_p("data/app.db"))
+        db = sqlite3.connect(S.DB)
         rows = db.execute("select id, filename, extracted from ingestions").fetchall()
     except Exception:
         return dict(documents=0, conflicts=0, items=[])

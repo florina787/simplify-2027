@@ -15,3 +15,5 @@ data/ingest/
 outputs/synthetic_employees.csv
 outputs/synthetic_managers.csv
 outputs/reporting_relationships.csv
+# QA campaign working files (isolated DB, exports, browser specs); results live in qa/campaigns/
+qa/runtime/

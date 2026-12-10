@@ -8,8 +8,9 @@ import numpy as np
 import pandas as pd
 from . import engine as E, decisions as DC, assumptions as A, baseline as B, ai_econ as AI, evidence as EV
 
-DB = os.path.join(B.DATA, "app.db")
-EXPORT = os.path.join(os.path.dirname(B.DATA), "outputs")
+# SIMPLIFY_DB / SIMPLIFY_EXPORT_DIR let a test or QA process use its own database and output folder (never the production ones)
+DB = os.environ.get("SIMPLIFY_DB") or os.path.join(B.DATA, "app.db")
+EXPORT = os.environ.get("SIMPLIFY_EXPORT_DIR") or os.path.join(os.path.dirname(B.DATA), "outputs")
 _lock = threading.RLock()
 _cache: "OrderedDict[str, E.Result]" = OrderedDict()
 

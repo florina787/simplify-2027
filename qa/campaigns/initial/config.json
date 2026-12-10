@@ -1,0 +1,211 @@
+{
+ "master_seed": 20271210,
+ "runs": 20,
+ "label": "initial",
+ "fixed_case_inputs": {
+  "headcount": 194369,
+  "median_comp": 82044,
+  "max_layer": 7,
+  "min_span": 6,
+  "avg_span_target": 8.0,
+  "cost_target": 0.25
+ },
+ "randomized_parameters": "see draw_inputs() in qa/run_campaign.py; ranges: unit spans 8-18 (IRM 6-12), comp multiple 1.9-2.3, load 0.2-0.4, attrition 4-10%, redeploy 10-80%, severance x0.8-1.4, programme $20-80m, delay 0-13 wk, AI adoption 10-50%, discount 6-14%, retention $0-30k, max unit cut 30-60%, engine/org seed unique per run",
+ "isolation": {
+  "db": "/home/user/Data-sets/simplify2027/qa/runtime/initial/qa_app.db",
+  "exports": "/home/user/Data-sets/simplify2027/qa/runtime/initial/exports",
+  "gold": "/home/user/Data-sets/simplify2027/qa/runtime/initial/gold",
+  "port": 8127
+ },
+ "feature_plan": {
+  "QA-2027-001": [
+   "consequences",
+   "evidence",
+   "observatory",
+   "optimisation",
+   "studio"
+  ],
+  "QA-2027-002": [
+   "command_centre",
+   "copilot",
+   "exports",
+   "observatory"
+  ],
+  "QA-2027-003": [
+   "api_endpoints",
+   "command_centre",
+   "exports",
+   "finance",
+   "observatory"
+  ],
+  "QA-2027-004": [
+   "api_endpoints",
+   "capabilities",
+   "navigation",
+   "session",
+   "statistics"
+  ],
+  "QA-2027-005": [
+   "capabilities",
+   "exports",
+   "finance",
+   "optimisation",
+   "repro_centre"
+  ],
+  "QA-2027-006": [
+   "capabilities",
+   "copilot",
+   "digital_twin",
+   "optimisation",
+   "studio"
+  ],
+  "QA-2027-007": [
+   "api_endpoints",
+   "command_centre",
+   "copilot",
+   "evidence",
+   "observatory"
+  ],
+  "QA-2027-008": [
+   "compare",
+   "data_universe",
+   "lab",
+   "statistics"
+  ],
+  "QA-2027-009": [
+   "finance",
+   "navigation",
+   "repro_centre",
+   "risk",
+   "session"
+  ],
+  "QA-2027-010": [
+   "api_endpoints",
+   "capabilities",
+   "consequences",
+   "optimisation",
+   "statistics"
+  ],
+  "QA-2027-011": [
+   "api_endpoints",
+   "compare",
+   "studio"
+  ],
+  "QA-2027-012": [
+   "consequences",
+   "finance",
+   "optimisation",
+   "repro_centre"
+  ],
+  "QA-2027-013": [
+   "digital_twin",
+   "exports",
+   "observatory",
+   "statistics"
+  ],
+  "QA-2027-014": [
+   "navigation",
+   "optimisation",
+   "session",
+   "statistics"
+  ],
+  "QA-2027-015": [
+   "consequences",
+   "data_universe",
+   "evidence",
+   "finance"
+  ],
+  "QA-2027-016": [
+   "capabilities",
+   "digital_twin",
+   "evidence",
+   "session",
+   "studio"
+  ],
+  "QA-2027-017": [
+   "command_centre",
+   "evidence",
+   "exports",
+   "observatory",
+   "studio"
+  ],
+  "QA-2027-018": [
+   "data_universe",
+   "lab",
+   "risk",
+   "statistics",
+   "studio"
+  ],
+  "QA-2027-019": [
+   "api_endpoints",
+   "command_centre",
+   "digital_twin",
+   "exports",
+   "finance"
+  ],
+  "QA-2027-020": [
+   "api_endpoints",
+   "compare",
+   "copilot",
+   "optimisation",
+   "studio"
+  ]
+ },
+ "failure_plan": {
+  "QA-2027-001": [
+   "missing_inputs"
+  ],
+  "QA-2027-002": [
+   "extreme_spans",
+   "unavailable_capability"
+  ],
+  "QA-2027-003": [],
+  "QA-2027-004": [
+   "small_population"
+  ],
+  "QA-2027-005": [
+   "invalid_scenario_ref"
+  ],
+  "QA-2027-006": [],
+  "QA-2027-007": [
+   "invalid_scenario_ref"
+  ],
+  "QA-2027-008": [
+   "impossible_layers"
+  ],
+  "QA-2027-009": [
+   "zero_population"
+  ],
+  "QA-2027-010": [],
+  "QA-2027-011": [],
+  "QA-2027-012": [
+   "failed_export"
+  ],
+  "QA-2027-013": [
+   "repeated_actions"
+  ],
+  "QA-2027-014": [
+   "zero_population",
+   "failed_export"
+  ],
+  "QA-2027-015": [],
+  "QA-2027-016": [
+   "repeated_actions"
+  ],
+  "QA-2027-017": [
+   "missing_inputs",
+   "impossible_layers",
+   "missing_evidence",
+   "client_timeout"
+  ],
+  "QA-2027-018": [
+   "invalid_numbers"
+  ],
+  "QA-2027-019": [
+   "refresh_during_execution"
+  ],
+  "QA-2027-020": [
+   "empty_results"
+  ]
+ }
+}
