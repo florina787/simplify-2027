@@ -90,7 +90,7 @@ def _sources() -> list[dict]:
     cont = _CACHE["cont"]
     cat = lake.build()  # QA defect D-06: builds data/gold/catalog.json on a fresh clone instead of crashing
     dq = pd.DataFrame(cat["dq"])
-    man = json.load(open(_p("data/bronze/MANIFEST.json")))
+    man = json.load(open(_p("data/bronze/MANIFEST.json"), encoding="utf-8"))
     out = []
     emp_cols = ["employee_id", "manager_id", "unit", "job_family", "country", "site_id", "corporate_title", "layer", "direct_reports",
                 "is_manager", "tenure_years", "total_comp_usd", "loaded_cost_usd", "synthetic"]
@@ -213,7 +213,7 @@ def pipeline() -> dict:
     miss = df.isna().mean().sort_values(ascending=False)
     stages = [
         ("Source systems", f"{len(src)} sources", sum(1 for s in src if s['status'] != 'NOT_AVAILABLE')),
-        ("Ingestion", "bronze: raw copy + sha256", len(json.load(open(_p('data/bronze/MANIFEST.json')))) + len(cat["catalog"])),
+        ("Ingestion", "bronze: raw copy + sha256", len(json.load(open(_p('data/bronze/MANIFEST.json'), encoding="utf-8"))) + len(cat["catalog"])),
         ("Parsing & extraction", "CSV/HTML/PDF/DOCX/XLSX parsers; no execution", sum(1 for s in src if s["category"] == "Unstructured")),
         ("Validation", f"{len(dq)} rule checks on public data; {len(graph_checks())} graph checks", int(dq.passed.sum())),
         ("Classification", "GIVEN / RESEARCHED / DERIVED / ASSUMED / SIMULATED", len(src)),
@@ -241,7 +241,7 @@ def pipeline() -> dict:
 
 def _conflicts():
     try:
-        db = sqlite3.connect(S.DB)
+        db = sqlite3.connect(S.DB, timeout=30)
         rows = db.execute("select id, filename, extracted from ingestions").fetchall()
     except Exception:
         return dict(documents=0, conflicts=0, items=[])

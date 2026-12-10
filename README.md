@@ -790,6 +790,8 @@ For each bottleneck the page shows its trigger, the units affected, the mitigati
 
 ## 27. Executive Copilot: the chat assistant
 
+> **New: Decision Copilot (`#copilot`).** The docked chat and the full-page Copilot now use a deterministic-first pipeline. It has 108 canonical questions with 342 paraphrases, 62 registered functions, and 1–3 charts per answer, each with an accessible table. Greetings and page questions never touch the engine, and a failed calculation shows a reference id instead of an HTTP 500. Architecture, root cause of the reported chat 500 and measured evaluation: [docs/COPILOT.md](docs/COPILOT.md) and [qa/copilot_eval_report.md](qa/copilot_eval_report.md).
+
 ![Copilot answering a question](docs/assets/gifs/10-copilot.gif)
 
 **What it does.** You ask a question in plain English, for example *"Are all five mandates met?"*. The Copilot then:
@@ -1097,7 +1099,7 @@ This repository includes [`.github/copilot-instructions.md`](.github/copilot-ins
 ## 39. The automated tests and the 20-run QA campaign
 
 ```bash
-python -m pytest -q        # 81 tests, about 3 minutes
+python -m pytest -q        # 113 tests, about 3 minutes
 ```
 
 | Test file | Tests | What it proves, in plain words |
@@ -1106,6 +1108,7 @@ python -m pytest -q        # 81 tests, about 3 minutes
 | `test_mandates_optimisation.py` | 10 | The optimiser meets the span and cost rules. The independent checker agrees with the engine. Nobody is below layer 7. The people flows add up. |
 | `test_finance.py` | 8 | NPV matches an independent calculation. Nothing is double-counted. Capacity is never counted as cash. No saving appears before the first exit. A higher discount rate gives a lower NPV. |
 | `test_exports_reproducibility_consistency.py` | 20 | All required CSV files exist and are valid, with one CEO root and layers ≤ 7. Exports come from the memo's scenario. The memo, the reconciliation and the strategy page name the same option. The same seed gives identical results. |
+| `test_copilot_intel.py` | 32 | Decision Copilot: "Hi" and page questions work with the engine down, engine failure gives a degraded answer with a reference (never a 500), refusals, out-of-scope, routing, follow-ups, CFO 14,000 neutrality, visuals accessible, SQLite concurrency on a fresh database. |
 | `test_copilot_and_disclosure.py` | 14+ | The Copilot refuses individual ranking and prompt injection, never states a number the tools did not produce, uses no external AI by default, and tells the same mandate story as the memo. Telemetry stores no question text. Qwen is never shown as active without proof. Routing respects capability health. |
 | `test_qa_regressions.py` | 23 | One test for each bug the QA campaign found: unusual random seeds no longer crash the org generator, nonsense inputs are refused with a reason, a brand-new install's Data Pipeline page works, and an unresolved fact is always called UNRESOLVED. |
 

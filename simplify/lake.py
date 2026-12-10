@@ -120,7 +120,7 @@ def build(force: bool = False) -> dict:
     os.makedirs(GOLD, exist_ok=True)
     cat_path = os.path.join(GOLD, "catalog.json")
     if os.path.exists(cat_path) and not force:
-        return json.load(open(cat_path))
+        return json.load(open(cat_path, encoding="utf-8"))
     catalog, dq = [], []
     for name, meta in DATASETS.items():
         bp = os.path.join(BRONZE, meta["path"])
@@ -143,7 +143,7 @@ def build(force: bool = False) -> dict:
                             lineage=GOLD_LINEAGE[gname], kind="derived"))
     drift = psi_report()
     out = dict(catalog=catalog, dq=dq, drift=drift)
-    json.dump(out, open(cat_path, "w"), indent=1, default=str)
+    json.dump(out, open(cat_path, "w", encoding="utf-8"), indent=1, default=str)
     return out
 
 

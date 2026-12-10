@@ -1,4 +1,5 @@
 // Simplify 2027 decision platform - single-page UI. Every number shown comes from the API (Python engine).
+import { renderAnswer, askCopilot, copilotPage } from './intel.js';
 const $ = (s, el = document) => el.querySelector(s);
 const view = () => $('#view');
 const S = { meta: null, base: null, cur: null, curOv: {}, saved: [], rm: matchMedia('(prefers-reduced-motion: reduce)').matches };
@@ -30,7 +31,7 @@ function plot(id, data, layout = {}, meta) {
 
 // ------------------------------------------------------------------ navigation
 const PAGES = [
-  ['lab', 'Data Science Lab', 'lab', 1], ['ask', 'Executive Copilot', 'chat', 1], ['consequences', 'Decision Simulator', 'sim', 1], ['studio', 'Org Design Studio', 'people', 1], ['compare', 'Scenario Compare', 'sim', 1], ['teams', 'Workforce & Org', 'people', 1],
+  ['lab', 'Data Science Lab', 'lab', 1], ['copilot', 'Decision Copilot', 'chat', 1], ['ask', 'Executive Copilot', 'chat', 1], ['consequences', 'Decision Simulator', 'sim', 1], ['studio', 'Org Design Studio', 'people', 1], ['compare', 'Scenario Compare', 'sim', 1], ['teams', 'Workforce & Org', 'people', 1],
   ['finance', 'Financial Impact', 'money', 1], ['session', 'Leadership Session', 'flag', 1], ['radar', 'Risk & Controls', 'shield', 1], ['feas', 'Transformation Roadmap', 'flag', 1], ['evidence', 'Evidence & Research', 'book', 1], ['observatory', 'System Observatory', 'shield', 1], ['capabilities', 'Capability Map', 'lab', 1],
   ['strategy', 'Strategy Frontier'], ['live', 'Live Change'], ['war', 'War Room'], ['twin', 'Digital Twin'], ['whatif', 'What-if'], ['newinfo', 'New Info'], ['challenge', 'Challenge'],
   ['people', 'People Impact'], ['exceptions', 'Exceptions'], ['datamap', 'Data Map'], ['data', 'Data & ML'], ['qwen', 'Qwen Lab'], ['present', 'Present'], ['roadmap', 'Platform Roadmap'],
@@ -114,6 +115,12 @@ function kpis(s, el) {
 
 // ------------------------------------------------------------------ pages
 const R = {};
+// overrides the user actually changed (the reference scenario is the Copilot's default, so it is not sent)
+const userOverrides = () => (JSON.stringify(S.curOv || {}) === JSON.stringify(S.ref || {}) ? {} : (S.curOv || {}));
+R.copilot = async () => {
+  const initial = S.cpInitial; S.cpInitial = null;
+  await copilotPage(view(), { onLeave: fn => { S.cleanup = fn; }, overrides: userOverrides, initial });
+};
 
 // ------------------------------------------------------------------ COPILOT DOCK: centre of every page
 const PAGE_PROMPTS = {
@@ -144,7 +151,7 @@ const Chat = {
   init() {
     const th = $('#thread');
     th.innerHTML = `<div class="msg a fade"><b>Decision Copilot</b><ul class="tight"><li>Ask</li><li>What-if</li><li>Challenge</li></ul></div>`;
-    th.addEventListener('click', e => { const b = e.target.closest('.sugg button'); if (b) Chat.send(b.textContent); const ap = e.target.closest('[data-apply]'); if (ap) { S.curOv = JSON.parse(ap.dataset.apply); runScenario(S.curOv, 'from copilot').then(() => go(S.page)); } });
+    th.addEventListener('click', e => { const b = e.target.closest('.sugg button, [data-ask]'); if (b) Chat.send(b.dataset.ask || b.textContent); if (e.target.closest('[data-open-copilot]')) { S.cpInitial = Chat.log.length ? Chat.log[Chat.log.length - 1].q : null; go('copilot'); } const ap = e.target.closest('[data-apply]'); if (ap) { S.curOv = JSON.parse(ap.dataset.apply); runScenario(S.curOv, 'from copilot').then(() => go(S.page)); } });
     $('#pagesugg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) Chat.send(b.textContent); });
     $('#send').onclick = () => Chat.send($('#q').value);
     $('#q').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); Chat.send($('#q').value); } };
@@ -166,28 +173,20 @@ const Chat = {
     $('#q').placeholder = 'Ask...';
   },
   note(html) { $('#thread').insertAdjacentHTML('beforeend', `<div class="msg a fade">${html}</div>`); $('#thread').scrollTop = 1e9; },
+  ctx: {},
   async send(q) {
     if (!q || !q.trim()) return; $('#q').value = '';
     const th = $('#thread');
     th.insertAdjacentHTML('beforeend', `<div class="msg q fade">${esc(q)}<span class="chip-ctx">${esc(S.page)}</span></div>`);
-    const id = 'a' + Date.now(); th.insertAdjacentHTML('beforeend', `<div class="msg a" id="${id}">${spin('Understanding the question, calling engine tools, checking evidence...')}</div>`); th.scrollTop = 1e9;
-    try {
-      const r = await api('/api/chat', { question: q, overrides: S.curOv, page: S.page });
-      const el = document.getElementById(id);
-      const nums = (r.numbers || []).map(n => `<tr><td>${esc(n.label)}</td><td>${typeof n.value === 'number' ? (Math.abs(n.value) > 1e5 ? fmt.usd(n.value) : fmt.int(n.value)) : esc(n.value)}</td><td>${ref(String(n.ref).split(/[ ,/]/)[0], n.ref)}</td></tr>`).join('');
-      const wf = r.overrides && Object.keys(r.overrides).length ? `<button class="btn ghost xs" data-apply='${esc(JSON.stringify(r.overrides))}'>Apply this scenario to the dashboard</button>` : '';
-      el.innerHTML = `${r.asked_as && r.asked_as !== q ? `<div class="small muted">Interpreted on this page as: “${esc(r.asked_as)}”</div>` : ''}<ul class="bul">${(r.bullets || []).map(b => `<li>${esc(b)}</li>`).join('')}</ul>
-        ${r.chart ? `<div class="chart" id="${id}c"></div>` : ''}<details class="calc"><summary>Detail</summary><pre class="ans"></pre></details>
-        ${nums ? `<details class="calc"><summary>Show calculation inputs (${r.numbers.length})</summary><table><tr><th>Number</th><th>Value</th><th>Calc / evidence</th></tr>${nums}</table></details>` : ''}
-        <div class="foot"><span class="pill">${r.intent}</span><span class="pill">${r.provider}${r.model && r.model !== 'none' ? ' · ' + r.model : ''}</span><span class="pill">confidence: ${r.confidence}</span>${r.guard ? `<span class="pill">guard: ${esc(r.guard)}</span>` : ''}<span class="pill">${r.latency_ms} ms</span>${wf}</div>
-        ${r.citations.length ? `<div class="foot">Evidence: ${r.citations.map(c => ref(c)).join(' · ')}</div>` : ''}
-        <div class="sugg" style="margin-top:8px">${(r.follow_ups || []).map(f => `<button>${esc(f)}</button>`).join('')}</div>`;
-      const pre = el.querySelector('pre');
-      pre.textContent = r.text; th.scrollTop = 1e9;
-      Chat.log.push({ q, r }); S.lastAnswer = r;
-      if (r.chart) await answerChart(id + 'c', r);
-      if (S.page === 'ask') canvas(r);
-    } catch (err) { document.getElementById(id).textContent = 'The engine could not answer: ' + err.message; }
+    const id = 'a' + Date.now(); th.insertAdjacentHTML('beforeend', `<div class="msg a" id="${id}"><span class="spinner"></span> <span class="muted">Routing the question and running the calculation…</span></div>`); th.scrollTop = 1e9;
+    let r;
+    try { r = await askCopilot(q, { context: Chat.ctx, page: S.page, overrides: userOverrides() }); }
+    catch (err) { r = { kind: 'degraded', direct: 'The server could not be reached. Nothing was computed; check that the API is running and try again.', follow_ups: [] }; }
+    const el = document.getElementById(id); if (!el) return;
+    renderAnswer(el, r, { compact: true });
+    Chat.ctx = r.context || Chat.ctx; Chat.log.push({ q, r }); S.lastAnswer = r;
+    th.scrollTop = Math.max(0, el.offsetTop - th.offsetTop - 60);  // show the start of the answer, not its end
+    if (S.page === 'ask') canvas(r);
   },
 };
 
@@ -200,12 +199,9 @@ async function answerChart(id, r) {
   const s = r.overrides && Object.keys(r.overrides).length ? (await api('/api/run', { overrides: r.overrides })).summary : (S.cur || await ensureBase());
   drawChart(id, r.chart, s);
 }
-async function canvas(r) {
+function canvas(r) {
   const c = $('#canvas'); if (!c) return;
-  const s = r.overrides && Object.keys(r.overrides).length ? (await api('/api/run', { overrides: r.overrides })).summary : await ensureBase();
-  const nums = (r.numbers || []).map(n => `<tr><td>${esc(n.label)}</td><td>${typeof n.value === 'number' ? (Math.abs(n.value) > 1e5 ? fmt.usd(n.value) : fmt.int(n.value)) : esc(n.value)}</td><td>${ref(String(n.ref).split(/[ ,/]/)[0], n.ref)}</td></tr>`).join('');
-  c.innerHTML = `${nums ? `<table><tr><th>Number</th><th>Value</th><th>Calc</th></tr>${nums}</table>` : ''}<div id="cv1" class="chart tall"></div>`;
-  drawChart('cv1', r.chart, s);
+  renderAnswer(c, r);
 }
 async function drawChart(cid, chart, s) {
   const ch = chart && chart.data;

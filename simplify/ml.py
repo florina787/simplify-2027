@@ -225,11 +225,11 @@ def train_all(save: bool = True) -> dict:
     out["trained_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
     if save:
         os.makedirs(MODELS, exist_ok=True)
-        json.dump(out, open(REGISTRY, "w"), indent=1, default=str)
+        json.dump(out, open(REGISTRY, "w", encoding="utf-8"), indent=1, default=str)
     return out
 
 
 def load_registry() -> dict:
     if not os.path.exists(REGISTRY):
         return train_all()
-    return json.load(open(REGISTRY))
+    return json.load(open(REGISTRY, encoding="utf-8"))

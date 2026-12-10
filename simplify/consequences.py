@@ -185,7 +185,7 @@ def datamap() -> dict:
         add("Structured", "Contingent workers", "parquet", len(pd.read_parquet(con[0], columns=["worker_id"])), "workers", "hidden span")
     for f in sorted(glob.glob(P("data/silver/*.parquet"))):
         add("Structured", "Public dataset: " + os.path.basename(f)[:-8], "parquet", len(pd.read_parquet(f).index), "rows", "calibration")
-    db = sqlite3.connect(S.DB)
+    db = sqlite3.connect(S.DB, timeout=30)
     for t, why in [("connector_events", "change events"), ("ingestions", "uploaded documents"), ("versions", "scenario versions"), ("audit", "who did what")]:
         try:
             add("Semi-structured", f"{t} (JSON in SQLite)", "json", db.execute(f"select count(*) from {t}").fetchone()[0], "records", why)

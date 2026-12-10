@@ -260,21 +260,106 @@ def decisions():
 
 
 # ----------------------------------------------------------------------------- assistant
+def _legacy(r: dict, q: str, page: str | None) -> dict:
+    """Map a Decision Copilot answer onto the older /api/chat shape (text, bullets, numbers, citations ...)."""
+    text = r.get("direct", "")
+    if r.get("findings"):
+        text += "\n" + "\n".join(f"- {x}" for x in r["findings"][:6])
+    return dict(question=q, intent=r.get("kind"), text=text, bullets=r.get("findings", [])[:3],
+                numbers=[dict(label=n["label"], value=n["value"], ref=n.get("ref") or n.get("tag")) for n in r.get("numbers", [])],
+                citations=[e["id"] for e in r.get("evidence", [])], follow_ups=r.get("follow_ups", []), chart=None, overrides={},
+                confidence=r.get("confidence"), provider=r.get("provider", "deterministic"), model=r.get("model", "none"), guard=r.get("guard", "n/a"),
+                latency_ms=r.get("latency_ms"), asked_as=q, page=page, error_id=r.get("error_id"), visuals=r.get("visuals", []))
+
+
 @app.post("/api/chat")
 def chat(req: ChatReq):
+    """Older assistant endpoint, hardened: conversational and page questions never touch the engine, and any failure
+    returns a structured answer with a reference id (HTTP 200) instead of a 500."""
+    import hashlib
+    from simplify import validate as V
+    from simplify.intel import copilot as CP, router as R
+    V.validate_overrides(req.overrides or None)  # the caller's mistake stays a 422, never a fallback answer
     q = req.question
+    try:
+        kind = R.route(q).get("kind")
+    except Exception:
+        kind = None
+    if kind in ("greeting", "thanks", "help", "health", "refused", "unsupported") or (kind == "page" and req.page not in PAGE_Q):
+        r = _legacy(CP.ask(q, page=req.page), q, req.page)
+        S.audit("chat", json.dumps(dict(q_hash=hashlib.sha256(q.encode()).hexdigest()[:10], q_len=len(q), intent=r["intent"], provider="deterministic")))
+        return _j(r)
     if req.page and PAGE_GENERIC.match(q):
         q = PAGE_Q.get(req.page, q)
-    ov = req.overrides if req.overrides else DR.overrides()  # "the plan" = the memo's reference scenario unless the user changed it
-    from simplify import observe as OB
-    tr = OB.Trace()
-    r = AS.answer(q, _summary, provider=req.provider, overrides=ov, trace=tr)
-    r["trace"] = tr.close(q, r, r.get("tool_text", ""))
-    r["asked_as"] = q
-    r["page"] = req.page
-    import hashlib
-    S.audit("chat", json.dumps(dict(q_hash=hashlib.sha256(req.question.encode()).hexdigest()[:10], q_len=len(req.question), intent=r["intent"], provider=r.get("provider"))))
+    try:
+        ov = req.overrides if req.overrides else DR.overrides()  # "the plan" = the memo's reference scenario unless the user changed it
+        from simplify import observe as OB
+        tr = OB.Trace()
+        r = AS.answer(q, _summary, provider=req.provider, overrides=ov, trace=tr)
+        try:
+            r["trace"] = tr.close(q, r, r.get("tool_text", ""))
+        except Exception:
+            r["trace"] = None  # telemetry must never break an answer
+        r["asked_as"] = q
+        r["page"] = req.page
+    except Exception as exc:
+        import logging
+        import traceback
+        ref = hashlib.sha256(f"{time.time()}{type(exc).__name__}".encode()).hexdigest()[:10]
+        logging.getLogger("simplify.api").error("chat error_id=%s\n%s", ref, "".join(traceback.format_exception(exc)))
+        from simplify.intel import kb
+        kb.record_error(ref, "chat:legacy", exc)
+        r = _legacy(CP.ask(q, page=req.page, overrides=req.overrides or None), q, req.page)  # deterministic Copilot as the fallback
+        r["fallback_from_error"] = ref
+    try:
+        S.audit("chat", json.dumps(dict(q_hash=hashlib.sha256(req.question.encode()).hexdigest()[:10], q_len=len(req.question), intent=r.get("intent"), provider=r.get("provider"))))
+    except Exception:
+        pass
     return _j(r)
+
+
+# ----------------------------------------------------------------------------- Decision Copilot (deterministic-first)
+class CopilotReq(BaseModel):
+    question: str
+    context: dict = {}
+    page: str | None = None
+    overrides: dict = {}
+    narrate: bool = False
+
+
+@app.post("/api/copilot")
+def copilot(req: CopilotReq):
+    """Never returns 500: every failure becomes a structured 'degraded' answer with a reference id."""
+    import hashlib
+    from simplify import validate as V
+    from simplify.intel import copilot as CP
+    V.validate_overrides(req.overrides or None)  # invalid scenario parameters -> 422 with the reason
+    r = CP.ask(req.question, context=req.context, page=req.page, overrides=req.overrides or None, narrate=req.narrate)
+    try:
+        from simplify import observe as OB
+        tr = OB.Trace()
+        tr.stage("copilot")
+        tr.close(req.question, dict(intent=r.get("kind"), provider=r.get("provider"), model=r.get("model"), guard=r.get("guard"),
+                                   tools_used=[r.get("route", {}).get("function")], text=r.get("direct", "")), "")
+        S.audit("copilot", json.dumps(dict(q_hash=hashlib.sha256(req.question.encode()).hexdigest()[:10], q_len=len(req.question), kind=r.get("kind"),
+                                           entry=r.get("route", {}).get("entry"))))
+    except Exception:
+        pass  # telemetry and audit must never break an answer
+    return _j(r)
+
+
+@app.get("/api/copilot/health")
+def copilot_health(x_role: str | None = Header(default=None)):
+    """Component status for everyone; recent error references (type and stage only) for the people-analytics role."""
+    from simplify.intel import copilot as CP
+    return _j(CP.health(detail=(x_role == "people_analytics")))
+
+
+@app.get("/api/copilot/catalogue")
+def copilot_catalogue():
+    from simplify.intel import catalogue as CAT
+    return _j(dict(stats=CAT.stats(), entries=[{k: e[k] for k in ("id", "category", "canonical", "paraphrases", "function", "visualization", "evidence", "limitations")}
+                                               for e in CAT.ENTRIES]))
 
 
 # ----------------------------------------------------------------------------- strategy frontier
@@ -289,6 +374,8 @@ def _warm():
     import threading
     from simplify import strategy as ST
     threading.Thread(target=ST.options_cached, daemon=True).start()
+    from simplify.intel import kb
+    kb.warm()
 
 
 # ----------------------------------------------------------------------------- bottleneck radar
@@ -602,7 +689,7 @@ def benchmark():
     out = {}
     for f in ("qwen_50_questions.json", "qwen_baseline_results.json", "qwen_optimized_results.json", "qwen_comparison.json"):
         p = os.path.join(BENCH, f)
-        out[f.replace(".json", "")] = json.load(open(p)) if os.path.exists(p) else None
+        out[f.replace(".json", "")] = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else None
     return _j(out)
 
 

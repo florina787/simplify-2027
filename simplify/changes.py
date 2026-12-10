@@ -422,12 +422,21 @@ def list_ingestions(n=30):
 
 
 # ============================================================================ versions
+_v0_lock = __import__("threading").Lock()
+
+
 def _ensure_v0():
+    """Fresh-database defect: two first requests both inserted V0 and the second failed with a UNIQUE constraint (HTTP 500).
+    A lock serialises creation and 'insert or ignore' makes it idempotent."""
     c = _db()
-    if not c.execute("select 1 from versions where id='V0'").fetchone():
+    if c.execute("select 1 from versions where id='V0'").fetchone():
+        return
+    with _v0_lock:
+        if c.execute("select 1 from versions where id='V0'").fetchone():
+            return
         sid, res = S.run({}, name="V0 Original baseline plan")
-        c.execute("insert into versions values(?,?,?,?,?,?,?,?,?,?,?,?,?)", ("V0", None, _now(), "{}", sid, "original baseline", None, "[]", "system", "system",
-                                                                          "Original baseline - never modified", "ACTIVE", json.dumps(metrics(res.summary), default=str)))
+        c.execute("insert or ignore into versions values(?,?,?,?,?,?,?,?,?,?,?,?,?)", ("V0", None, _now(), "{}", sid, "original baseline", None, "[]", "system", "system",
+                                                                                    "Original baseline - never modified", "ACTIVE", json.dumps(metrics(res.summary), default=str)))
         c.commit()
 
 

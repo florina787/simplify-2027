@@ -1,0 +1,5848 @@
+{
+ "stats": {
+  "canonical": 108,
+  "paraphrases": 342,
+  "categories": {
+   "Mandates": 11,
+   "Workforce": 11,
+   "Layers & structure": 11,
+   "CFO & finance": 15,
+   "Stakeholders": 14,
+   "Risk & governance": 8,
+   "Workforce movement": 6,
+   "Five strategies": 20,
+   "Assignment & method": 12
+  },
+  "functions": 61
+ },
+ "entries": [
+  {
+   "id": "A01",
+   "category": "Mandates",
+   "canonical": "Are all five mandates met?",
+   "paraphrases": [
+    "does the plan meet the mandate",
+    "mandate compliance status",
+    "which mandates pass",
+    "is the board mandate achieved"
+   ],
+   "entities": {},
+   "metrics": "M1-M5 status",
+   "data": "engine compliance",
+   "function": "mandates_status",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "kpi+table",
+   "evidence": [
+    "ORG-01",
+    "ORG-02",
+    "ORG-03",
+    "FIN-10",
+    "DQ-02"
+   ],
+   "limitations": "M2 exceptions need OC approval",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Are all five mandates met?",
+     "expect": "A01"
+    },
+    {
+     "q": "does the plan meet the mandate",
+     "expect": "A01"
+    },
+    {
+     "q": "mandate compliance status",
+     "expect": "A01"
+    },
+    {
+     "q": "which mandates pass",
+     "expect": "A01"
+    },
+    {
+     "q": "is the board mandate achieved",
+     "expect": "A01"
+    }
+   ]
+  },
+  {
+   "id": "A02",
+   "category": "Mandates",
+   "canonical": "Explain M1",
+   "paraphrases": [
+    "what does mandate 1 mean",
+    "no employee below layer 7 status",
+    "is M1 met",
+    "layer 7 mandate"
+   ],
+   "entities": {
+    "mandate": "M1"
+   },
+   "metrics": "mandate value baseline vs future",
+   "data": "engine summary",
+   "function": "mandate_explain",
+   "params": {
+    "mandate": "M1"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "grouped/timeline",
+   "evidence": [
+    "ORG-01",
+    "ORG-02",
+    "ORG-03",
+    "FIN-10",
+    "DQ-02"
+   ],
+   "limitations": "measurement definition is the model's",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Explain M1",
+     "expect": "A02"
+    },
+    {
+     "q": "what does mandate 1 mean",
+     "expect": "A02"
+    },
+    {
+     "q": "no employee below layer 7 status",
+     "expect": "A02"
+    },
+    {
+     "q": "is M1 met",
+     "expect": "A02"
+    },
+    {
+     "q": "layer 7 mandate",
+     "expect": "A02"
+    }
+   ]
+  },
+  {
+   "id": "A03",
+   "category": "Mandates",
+   "canonical": "Explain M2",
+   "paraphrases": [
+    "minimum six direct reports mandate",
+    "how many managers have fewer than 6 reports in the future",
+    "is M2 met",
+    "why is M2 conditional"
+   ],
+   "entities": {
+    "mandate": "M2"
+   },
+   "metrics": "mandate value baseline vs future",
+   "data": "engine summary",
+   "function": "mandate_explain",
+   "params": {
+    "mandate": "M2"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "grouped/timeline",
+   "evidence": [
+    "ORG-01",
+    "ORG-02",
+    "ORG-03",
+    "FIN-10",
+    "DQ-02"
+   ],
+   "limitations": "measurement definition is the model's",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Explain M2",
+     "expect": "A03"
+    },
+    {
+     "q": "minimum six direct reports mandate",
+     "expect": "A03"
+    },
+    {
+     "q": "how many managers have fewer than 6 reports in the future",
+     "expect": "A03"
+    },
+    {
+     "q": "is M2 met",
+     "expect": "A03"
+    },
+    {
+     "q": "why is M2 conditional",
+     "expect": "A03"
+    }
+   ]
+  },
+  {
+   "id": "A04",
+   "category": "Mandates",
+   "canonical": "Explain M3",
+   "paraphrases": [
+    "average span of at least 8",
+    "is M3 met",
+    "does average span reach 8"
+   ],
+   "entities": {
+    "mandate": "M3"
+   },
+   "metrics": "mandate value baseline vs future",
+   "data": "engine summary",
+   "function": "mandate_explain",
+   "params": {
+    "mandate": "M3"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "grouped/timeline",
+   "evidence": [
+    "ORG-01",
+    "ORG-02",
+    "ORG-03",
+    "FIN-10",
+    "DQ-02"
+   ],
+   "limitations": "measurement definition is the model's",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Explain M3",
+     "expect": "A04"
+    },
+    {
+     "q": "average span of at least 8",
+     "expect": "A04"
+    },
+    {
+     "q": "is M3 met",
+     "expect": "A04"
+    },
+    {
+     "q": "does average span reach 8",
+     "expect": "A04"
+    }
+   ]
+  },
+  {
+   "id": "A05",
+   "category": "Mandates",
+   "canonical": "Explain M4",
+   "paraphrases": [
+    "is M4 met",
+    "25 percent manager cost mandate",
+    "does manager cost fall by a quarter"
+   ],
+   "entities": {
+    "mandate": "M4"
+   },
+   "metrics": "mandate value baseline vs future",
+   "data": "engine summary",
+   "function": "mandate_explain",
+   "params": {
+    "mandate": "M4"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "grouped/timeline",
+   "evidence": [
+    "ORG-01",
+    "ORG-02",
+    "ORG-03",
+    "FIN-10",
+    "DQ-02"
+   ],
+   "limitations": "measurement definition is the model's",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Explain M4",
+     "expect": "A05"
+    },
+    {
+     "q": "is M4 met",
+     "expect": "A05"
+    },
+    {
+     "q": "25 percent manager cost mandate",
+     "expect": "A05"
+    },
+    {
+     "q": "does manager cost fall by a quarter",
+     "expect": "A05"
+    }
+   ]
+  },
+  {
+   "id": "A06",
+   "category": "Mandates",
+   "canonical": "Explain M5",
+   "paraphrases": [
+    "is M5 met",
+    "deadline mandate 31 december 2027",
+    "will everything be done by end of 2027"
+   ],
+   "entities": {
+    "mandate": "M5"
+   },
+   "metrics": "mandate value baseline vs future",
+   "data": "engine summary",
+   "function": "mandate_explain",
+   "params": {
+    "mandate": "M5"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "grouped/timeline",
+   "evidence": [
+    "ORG-01",
+    "ORG-02",
+    "ORG-03",
+    "FIN-10",
+    "DQ-02"
+   ],
+   "limitations": "measurement definition is the model's",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Explain M5",
+     "expect": "A06"
+    },
+    {
+     "q": "is M5 met",
+     "expect": "A06"
+    },
+    {
+     "q": "deadline mandate 31 december 2027",
+     "expect": "A06"
+    },
+    {
+     "q": "will everything be done by end of 2027",
+     "expect": "A06"
+    }
+   ]
+  },
+  {
+   "id": "A07",
+   "category": "Mandates",
+   "canonical": "Can every strategy satisfy all five mandates?",
+   "paraphrases": [
+    "mandate status by strategy",
+    "which options pass every mandate",
+    "mandate heatmap across options",
+    "do all options meet the mandates"
+   ],
+   "entities": {},
+   "metrics": "status by option x mandate",
+   "data": "strategy reconciliation",
+   "function": "mandate_matrix",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "heatmap",
+   "evidence": [
+    "DQ-02"
+   ],
+   "limitations": "conditional statuses depend on approvals",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Can every strategy satisfy all five mandates?",
+     "expect": "A07"
+    },
+    {
+     "q": "mandate status by strategy",
+     "expect": "A07"
+    },
+    {
+     "q": "which options pass every mandate",
+     "expect": "A07"
+    },
+    {
+     "q": "mandate heatmap across options",
+     "expect": "A07"
+    },
+    {
+     "q": "do all options meet the mandates",
+     "expect": "A07"
+    }
+   ]
+  },
+  {
+   "id": "A08",
+   "category": "Mandates",
+   "canonical": "Which mandate is hardest to meet?",
+   "paraphrases": [
+    "most difficult mandate",
+    "which target is at greatest risk",
+    "toughest board target"
+   ],
+   "entities": {},
+   "metrics": "options not passing each mandate",
+   "data": "strategy reconciliation",
+   "function": "mandate_hardest",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "bar",
+   "evidence": [
+    "DQ-02"
+   ],
+   "limitations": "task durations assumed",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Which mandate is hardest to meet?",
+     "expect": "A08"
+    },
+    {
+     "q": "most difficult mandate",
+     "expect": "A08"
+    },
+    {
+     "q": "which target is at greatest risk",
+     "expect": "A08"
+    },
+    {
+     "q": "toughest board target",
+     "expect": "A08"
+    }
+   ]
+  },
+  {
+   "id": "A09",
+   "category": "Mandates",
+   "canonical": "Do the mandates conflict with each other?",
+   "paraphrases": [
+    "are the mandates compatible",
+    "tension between layers and spans",
+    "can spans and layers both be met"
+   ],
+   "entities": {},
+   "metrics": "layer capacity vs unit size",
+   "data": "ORG-04, unit table",
+   "function": "mandate_conflict",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "bar",
+   "evidence": [
+    "ORG-04",
+    "G-IRM"
+   ],
+   "limitations": "uniform-span capacity bound",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Do the mandates conflict with each other?",
+     "expect": "A09"
+    },
+    {
+     "q": "are the mandates compatible",
+     "expect": "A09"
+    },
+    {
+     "q": "tension between layers and spans",
+     "expect": "A09"
+    },
+    {
+     "q": "can spans and layers both be met",
+     "expect": "A09"
+    }
+   ]
+  },
+  {
+   "id": "A10",
+   "category": "Mandates",
+   "canonical": "Why does option E fail the deadline?",
+   "paraphrases": [
+    "why does phased transformation miss 2027",
+    "option E deadline failure",
+    "why is E not feasible"
+   ],
+   "entities": {
+    "option": "E"
+   },
+   "metrics": "one option's results",
+   "data": "strategy reconciliation",
+   "function": "strategy_detail",
+   "params": {
+    "option": "E"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "kpi",
+   "evidence": [
+    "FIN-08"
+   ],
+   "limitations": "",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Why does option E fail the deadline?",
+     "expect": "A10"
+    },
+    {
+     "q": "why does phased transformation miss 2027",
+     "expect": "A10"
+    },
+    {
+     "q": "option E deadline failure",
+     "expect": "A10"
+    },
+    {
+     "q": "why is E not feasible",
+     "expect": "A10"
+    }
+   ]
+  },
+  {
+   "id": "A11",
+   "category": "Mandates",
+   "canonical": "Give me the executive summary",
+   "paraphrases": [
+    "summarise the plan",
+    "headline results",
+    "one paragraph board summary",
+    "what is the bottom line"
+   ],
+   "entities": {},
+   "metrics": "headline KPIs",
+   "data": "engine summary",
+   "function": "exec_summary",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "kpi",
+   "evidence": [
+    "FIN-10",
+    "ORG-03",
+    "FIN-08"
+   ],
+   "limitations": "",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Give me the executive summary",
+     "expect": "A11"
+    },
+    {
+     "q": "summarise the plan",
+     "expect": "A11"
+    },
+    {
+     "q": "headline results",
+     "expect": "A11"
+    },
+    {
+     "q": "one paragraph board summary",
+     "expect": "A11"
+    },
+    {
+     "q": "what is the bottom line",
+     "expect": "A11"
+    }
+   ]
+  },
+  {
+   "id": "B01",
+   "category": "Workforce",
+   "canonical": "How many people are in scope?",
+   "paraphrases": [
+    "total headcount",
+    "how many employees are there",
+    "size of the workforce",
+    "employee count"
+   ],
+   "entities": {},
+   "metrics": "employees, managers, contingent",
+   "data": "synthetic baseline, engine",
+   "function": "headcount",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "kpi+hbar",
+   "evidence": [
+    "F01",
+    "R-HC",
+    "G-MGR"
+   ],
+   "limitations": "synthetic workforce",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "How many people are in scope?",
+     "expect": "B01"
+    },
+    {
+     "q": "total headcount",
+     "expect": "B01"
+    },
+    {
+     "q": "how many employees are there",
+     "expect": "B01"
+    },
+    {
+     "q": "size of the workforce",
+     "expect": "B01"
+    },
+    {
+     "q": "employee count",
+     "expect": "B01"
+    }
+   ]
+  },
+  {
+   "id": "B02",
+   "category": "Workforce",
+   "canonical": "Which units are largest?",
+   "paraphrases": [
+    "headcount by business unit",
+    "biggest divisions",
+    "unit sizes",
+    "managers per unit"
+   ],
+   "entities": {},
+   "metrics": "headcount and managers by unit",
+   "data": "engine unit table",
+   "function": "unit_sizes",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "grouped",
+   "evidence": [
+    "ORG-05",
+    "U03"
+   ],
+   "limitations": "unit sizes modelled",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Which units are largest?",
+     "expect": "B02"
+    },
+    {
+     "q": "headcount by business unit",
+     "expect": "B02"
+    },
+    {
+     "q": "biggest divisions",
+     "expect": "B02"
+    },
+    {
+     "q": "unit sizes",
+     "expect": "B02"
+    },
+    {
+     "q": "managers per unit",
+     "expect": "B02"
+    }
+   ]
+  },
+  {
+   "id": "B03",
+   "category": "Workforce",
+   "canonical": "What share of employees are managers?",
+   "paraphrases": [
+    "manager ratio",
+    "proportion of people managers",
+    "percentage of managers",
+    "how many managers are there"
+   ],
+   "entities": {},
+   "metrics": "manager share",
+   "data": "engine baseline, register",
+   "function": "manager_ratio",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "kpi",
+   "evidence": [
+    "G-MGR"
+   ],
+   "limitations": "synthetic workforce",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What share of employees are managers?",
+     "expect": "B03"
+    },
+    {
+     "q": "manager ratio",
+     "expect": "B03"
+    },
+    {
+     "q": "proportion of people managers",
+     "expect": "B03"
+    },
+    {
+     "q": "percentage of managers",
+     "expect": "B03"
+    },
+    {
+     "q": "how many managers are there",
+     "expect": "B03"
+    }
+   ]
+  },
+  {
+   "id": "B04",
+   "category": "Workforce",
+   "canonical": "What does the title pyramid look like?",
+   "paraphrases": [
+    "corporate title distribution",
+    "how many VPs are there",
+    "officers by title",
+    "how many officers"
+   ],
+   "entities": {},
+   "metrics": "employees by corporate title",
+   "data": "synthetic baseline",
+   "function": "title_pyramid",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "hbar",
+   "evidence": [
+    "G-OFF",
+    "G-OFFMGR",
+    "U04"
+   ],
+   "limitations": "titles synthetic",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What does the title pyramid look like?",
+     "expect": "B04"
+    },
+    {
+     "q": "corporate title distribution",
+     "expect": "B04"
+    },
+    {
+     "q": "how many VPs are there",
+     "expect": "B04"
+    },
+    {
+     "q": "officers by title",
+     "expect": "B04"
+    },
+    {
+     "q": "how many officers",
+     "expect": "B04"
+    }
+   ]
+  },
+  {
+   "id": "B05",
+   "category": "Workforce",
+   "canonical": "How many contractors are there?",
+   "paraphrases": [
+    "contingent workforce",
+    "contractors directed by managers",
+    "hidden reports from contractors",
+    "temporary workers"
+   ],
+   "entities": {},
+   "metrics": "contingent workers",
+   "data": "engine contingent",
+   "function": "contractors",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "kpi",
+   "evidence": [
+    "G-CONT"
+   ],
+   "limitations": "case share applied",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "How many contractors are there?",
+     "expect": "B05"
+    },
+    {
+     "q": "contingent workforce",
+     "expect": "B05"
+    },
+    {
+     "q": "contractors directed by managers",
+     "expect": "B05"
+    },
+    {
+     "q": "hidden reports from contractors",
+     "expect": "B05"
+    },
+    {
+     "q": "temporary workers",
+     "expect": "B05"
+    }
+   ]
+  },
+  {
+   "id": "B06",
+   "category": "Workforce",
+   "canonical": "What is the span of control today?",
+   "paraphrases": [
+    "average span",
+    "span distribution",
+    "how many direct reports do managers have",
+    "span buckets"
+   ],
+   "entities": {},
+   "metrics": "average span, buckets, below 6",
+   "data": "engine baseline",
+   "function": "span_stats",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "grouped+bar",
+   "evidence": [
+    "G-SPAN",
+    "ORG-02",
+    "ORG-03"
+   ],
+   "limitations": "synthetic workforce",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What is the span of control today?",
+     "expect": "B06"
+    },
+    {
+     "q": "average span",
+     "expect": "B06"
+    },
+    {
+     "q": "span distribution",
+     "expect": "B06"
+    },
+    {
+     "q": "how many direct reports do managers have",
+     "expect": "B06"
+    },
+    {
+     "q": "span buckets",
+     "expect": "B06"
+    }
+   ]
+  },
+  {
+   "id": "B07",
+   "category": "Workforce",
+   "canonical": "How many managers have fewer than 6 reports?",
+   "paraphrases": [
+    "managers below six reports today",
+    "narrow spans count",
+    "small teams count"
+   ],
+   "entities": {},
+   "metrics": "average span, buckets, below 6",
+   "data": "engine baseline",
+   "function": "span_stats",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "grouped+bar",
+   "evidence": [
+    "G-SPAN",
+    "ORG-02",
+    "ORG-03"
+   ],
+   "limitations": "synthetic workforce",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "How many managers have fewer than 6 reports?",
+     "expect": "B07"
+    },
+    {
+     "q": "managers below six reports today",
+     "expect": "B07"
+    },
+    {
+     "q": "narrow spans count",
+     "expect": "B07"
+    },
+    {
+     "q": "small teams count",
+     "expect": "B07"
+    }
+   ]
+  },
+  {
+   "id": "B08",
+   "category": "Workforce",
+   "canonical": "What is the span by unit?",
+   "paraphrases": [
+    "average span per unit",
+    "which unit has the narrowest spans",
+    "span of control by division"
+   ],
+   "entities": {},
+   "metrics": "average span by unit",
+   "data": "baseline + unit table",
+   "function": "span_by_unit",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "grouped",
+   "evidence": [
+    "ORG-02",
+    "ORG-05"
+   ],
+   "limitations": "synthetic workforce",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What is the span by unit?",
+     "expect": "B08"
+    },
+    {
+     "q": "average span per unit",
+     "expect": "B08"
+    },
+    {
+     "q": "which unit has the narrowest spans",
+     "expect": "B08"
+    },
+    {
+     "q": "span of control by division",
+     "expect": "B08"
+    }
+   ]
+  },
+  {
+   "id": "B09",
+   "category": "Workforce",
+   "canonical": "What is the tenure profile of managers?",
+   "paraphrases": [
+    "manager tenure distribution",
+    "how long have managers been here",
+    "share of managers over 40"
+   ],
+   "entities": {},
+   "metrics": "tenure, share 40+",
+   "data": "synthetic baseline",
+   "function": "tenure_age",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "histogram",
+   "evidence": [
+    "F23"
+   ],
+   "limitations": "synthetic; never a selection input",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What is the tenure profile of managers?",
+     "expect": "B09"
+    },
+    {
+     "q": "manager tenure distribution",
+     "expect": "B09"
+    },
+    {
+     "q": "how long have managers been here",
+     "expect": "B09"
+    },
+    {
+     "q": "share of managers over 40",
+     "expect": "B09"
+    }
+   ]
+  },
+  {
+   "id": "B10",
+   "category": "Workforce",
+   "canonical": "Where is the workforce located?",
+   "paraphrases": [
+    "headcount by country",
+    "how many employees in India",
+    "geographic mix",
+    "offshore hubs"
+   ],
+   "entities": {},
+   "metrics": "headcount by country",
+   "data": "synthetic baseline",
+   "function": "country_mix",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "bar",
+   "evidence": [
+    "U02"
+   ],
+   "limitations": "country split unresolved publicly",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Where is the workforce located?",
+     "expect": "B10"
+    },
+    {
+     "q": "headcount by country",
+     "expect": "B10"
+    },
+    {
+     "q": "how many employees in India",
+     "expect": "B10"
+    },
+    {
+     "q": "geographic mix",
+     "expect": "B10"
+    },
+    {
+     "q": "offshore hubs",
+     "expect": "B10"
+    }
+   ]
+  },
+  {
+   "id": "B11",
+   "category": "Workforce",
+   "canonical": "Is the data real?",
+   "paraphrases": [
+    "is this real employee data",
+    "are these real people",
+    "where does the data come from",
+    "synthetic or real"
+   ],
+   "entities": {},
+   "metrics": "data provenance",
+   "data": "evidence base",
+   "function": "data_honesty",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "none",
+   "evidence": [
+    "F01"
+   ],
+   "limitations": "synthetic workforce",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Is the data real?",
+     "expect": "B11"
+    },
+    {
+     "q": "is this real employee data",
+     "expect": "B11"
+    },
+    {
+     "q": "are these real people",
+     "expect": "B11"
+    },
+    {
+     "q": "where does the data come from",
+     "expect": "B11"
+    },
+    {
+     "q": "synthetic or real",
+     "expect": "B11"
+    }
+   ]
+  },
+  {
+   "id": "C01",
+   "category": "Layers & structure",
+   "canonical": "How deep is the organisation?",
+   "paraphrases": [
+    "how many layers are there",
+    "median layer",
+    "layer distribution",
+    "share of people below layer 7"
+   ],
+   "entities": {},
+   "metrics": "median/max layer, share below 7",
+   "data": "engine baseline",
+   "function": "layer_stats",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "grouped",
+   "evidence": [
+    "G-LAYER",
+    "ORG-01"
+   ],
+   "limitations": "synthetic workforce",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "How deep is the organisation?",
+     "expect": "C01"
+    },
+    {
+     "q": "how many layers are there",
+     "expect": "C01"
+    },
+    {
+     "q": "median layer",
+     "expect": "C01"
+    },
+    {
+     "q": "layer distribution",
+     "expect": "C01"
+    },
+    {
+     "q": "share of people below layer 7",
+     "expect": "C01"
+    }
+   ]
+  },
+  {
+   "id": "C02",
+   "category": "Layers & structure",
+   "canonical": "Which units are deepest?",
+   "paraphrases": [
+    "deepest business unit",
+    "layers by unit",
+    "which unit has most people below layer 7",
+    "unit by layer heatmap"
+   ],
+   "entities": {},
+   "metrics": "share below layer 7 by unit",
+   "data": "synthetic baseline",
+   "function": "deepest_units",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "heatmap",
+   "evidence": [
+    "ORG-01"
+   ],
+   "limitations": "synthetic workforce",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Which units are deepest?",
+     "expect": "C02"
+    },
+    {
+     "q": "deepest business unit",
+     "expect": "C02"
+    },
+    {
+     "q": "layers by unit",
+     "expect": "C02"
+    },
+    {
+     "q": "which unit has most people below layer 7",
+     "expect": "C02"
+    },
+    {
+     "q": "unit by layer heatmap",
+     "expect": "C02"
+    }
+   ]
+  },
+  {
+   "id": "C03",
+   "category": "Layers & structure",
+   "canonical": "Which unit loses most managers?",
+   "paraphrases": [
+    "manager roles removed by unit",
+    "where are the cuts",
+    "biggest manager reduction",
+    "flattening by unit"
+   ],
+   "entities": {},
+   "metrics": "managers before/after by unit",
+   "data": "engine unit table",
+   "function": "unit_flatten",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "hbar/bar",
+   "evidence": [
+    "ORG-05"
+   ],
+   "limitations": "roles, not people",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Which unit loses most managers?",
+     "expect": "C03"
+    },
+    {
+     "q": "manager roles removed by unit",
+     "expect": "C03"
+    },
+    {
+     "q": "where are the cuts",
+     "expect": "C03"
+    },
+    {
+     "q": "biggest manager reduction",
+     "expect": "C03"
+    },
+    {
+     "q": "flattening by unit",
+     "expect": "C03"
+    }
+   ]
+  },
+  {
+   "id": "C04",
+   "category": "Layers & structure",
+   "canonical": "What happens to IRM?",
+   "paraphrases": [
+    "IRM managers before and after",
+    "independent risk management impact",
+    "risk function changes"
+   ],
+   "entities": {
+    "unit": "IRM"
+   },
+   "metrics": "managers before/after by unit",
+   "data": "engine unit table",
+   "function": "unit_flatten",
+   "params": {
+    "unit": "IRM"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "hbar/bar",
+   "evidence": [
+    "ORG-05"
+   ],
+   "limitations": "roles, not people",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What happens to IRM?",
+     "expect": "C04"
+    },
+    {
+     "q": "IRM managers before and after",
+     "expect": "C04"
+    },
+    {
+     "q": "independent risk management impact",
+     "expect": "C04"
+    },
+    {
+     "q": "risk function changes",
+     "expect": "C04"
+    }
+   ]
+  },
+  {
+   "id": "C05",
+   "category": "Layers & structure",
+   "canonical": "What happens to CIB?",
+   "paraphrases": [
+    "corporate and investment banking impact",
+    "CIB managers before and after"
+   ],
+   "entities": {
+    "unit": "CIB"
+   },
+   "metrics": "managers before/after by unit",
+   "data": "engine unit table",
+   "function": "unit_flatten",
+   "params": {
+    "unit": "CIB"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "hbar/bar",
+   "evidence": [
+    "ORG-05"
+   ],
+   "limitations": "roles, not people",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What happens to CIB?",
+     "expect": "C05"
+    },
+    {
+     "q": "corporate and investment banking impact",
+     "expect": "C05"
+    },
+    {
+     "q": "CIB managers before and after",
+     "expect": "C05"
+    }
+   ]
+  },
+  {
+   "id": "C06",
+   "category": "Layers & structure",
+   "canonical": "What happens to the branches?",
+   "paraphrases": [
+    "branch network impact",
+    "CBL_BRANCH managers",
+    "consumer branch changes"
+   ],
+   "entities": {
+    "unit": "CBL_BRANCH"
+   },
+   "metrics": "managers before/after by unit",
+   "data": "engine unit table",
+   "function": "unit_flatten",
+   "params": {
+    "unit": "CBL_BRANCH"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "hbar/bar",
+   "evidence": [
+    "ORG-05"
+   ],
+   "limitations": "roles, not people",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What happens to the branches?",
+     "expect": "C06"
+    },
+    {
+     "q": "branch network impact",
+     "expect": "C06"
+    },
+    {
+     "q": "CBL_BRANCH managers",
+     "expect": "C06"
+    },
+    {
+     "q": "consumer branch changes",
+     "expect": "C06"
+    }
+   ]
+  },
+  {
+   "id": "C07",
+   "category": "Layers & structure",
+   "canonical": "What happens to Technology?",
+   "paraphrases": [
+    "tech managers before and after",
+    "technology unit impact"
+   ],
+   "entities": {
+    "unit": "TECH"
+   },
+   "metrics": "managers before/after by unit",
+   "data": "engine unit table",
+   "function": "unit_flatten",
+   "params": {
+    "unit": "TECH"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "hbar/bar",
+   "evidence": [
+    "ORG-05"
+   ],
+   "limitations": "roles, not people",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What happens to Technology?",
+     "expect": "C07"
+    },
+    {
+     "q": "tech managers before and after",
+     "expect": "C07"
+    },
+    {
+     "q": "technology unit impact",
+     "expect": "C07"
+    }
+   ]
+  },
+  {
+   "id": "C08",
+   "category": "Layers & structure",
+   "canonical": "What happens to Operations?",
+   "paraphrases": [
+    "ops managers before and after",
+    "operations unit impact"
+   ],
+   "entities": {
+    "unit": "OPS"
+   },
+   "metrics": "managers before/after by unit",
+   "data": "engine unit table",
+   "function": "unit_flatten",
+   "params": {
+    "unit": "OPS"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "hbar/bar",
+   "evidence": [
+    "ORG-05"
+   ],
+   "limitations": "roles, not people",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What happens to Operations?",
+     "expect": "C08"
+    },
+    {
+     "q": "ops managers before and after",
+     "expect": "C08"
+    },
+    {
+     "q": "operations unit impact",
+     "expect": "C08"
+    }
+   ]
+  },
+  {
+   "id": "C09",
+   "category": "Layers & structure",
+   "canonical": "How many people can 7 layers hold at span 8?",
+   "paraphrases": [
+    "layer capacity",
+    "maximum org size for a span and depth",
+    "capacity of a seven layer tree"
+   ],
+   "entities": {
+    "span": 8,
+    "layers": 7
+   },
+   "metrics": "max people for span and layers",
+   "data": "ORG-04",
+   "function": "layer_capacity_q",
+   "params": {
+    "span": 8,
+    "layers": 7
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "none",
+   "evidence": [
+    "ORG-04"
+   ],
+   "limitations": "uniform-span bound",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "How many people can 7 layers hold at span 8?",
+     "expect": "C09"
+    },
+    {
+     "q": "layer capacity",
+     "expect": "C09"
+    },
+    {
+     "q": "maximum org size for a span and depth",
+     "expect": "C09"
+    },
+    {
+     "q": "capacity of a seven layer tree",
+     "expect": "C09"
+    }
+   ]
+  },
+  {
+   "id": "C10",
+   "category": "Layers & structure",
+   "canonical": "How do layers change in the future state?",
+   "paraphrases": [
+    "future layer distribution",
+    "layers before and after",
+    "new structure depth"
+   ],
+   "entities": {},
+   "metrics": "median/max layer, share below 7",
+   "data": "engine baseline",
+   "function": "layer_stats",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "grouped",
+   "evidence": [
+    "G-LAYER",
+    "ORG-01"
+   ],
+   "limitations": "synthetic workforce",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "How do layers change in the future state?",
+     "expect": "C10"
+    },
+    {
+     "q": "future layer distribution",
+     "expect": "C10"
+    },
+    {
+     "q": "layers before and after",
+     "expect": "C10"
+    },
+    {
+     "q": "new structure depth",
+     "expect": "C10"
+    }
+   ]
+  },
+  {
+   "id": "C11",
+   "category": "Layers & structure",
+   "canonical": "How does the span distribution change?",
+   "paraphrases": [
+    "span histogram before and after",
+    "future spans",
+    "direct reports after redesign"
+   ],
+   "entities": {},
+   "metrics": "average span, buckets, below 6",
+   "data": "engine baseline",
+   "function": "span_stats",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "grouped+bar",
+   "evidence": [
+    "G-SPAN",
+    "ORG-02",
+    "ORG-03"
+   ],
+   "limitations": "synthetic workforce",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "How does the span distribution change?",
+     "expect": "C11"
+    },
+    {
+     "q": "span histogram before and after",
+     "expect": "C11"
+    },
+    {
+     "q": "future spans",
+     "expect": "C11"
+    },
+    {
+     "q": "direct reports after redesign",
+     "expect": "C11"
+    }
+   ]
+  },
+  {
+   "id": "D01",
+   "category": "CFO & finance",
+   "canonical": "Is the CFO right about 14,000 roles?",
+   "paraphrases": [
+    "what does the CFO's 14,000 mean",
+    "cfo 14000 roles",
+    "does 25% mean 14,000 managers",
+    "check the CFO number",
+    "where does 14,000 come from"
+   ],
+   "entities": {},
+   "metrics": "25% of alternative denominators",
+   "data": "register, engine, synthetic titles",
+   "function": "cfo_14000",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "bar",
+   "evidence": [
+    "D-OFFICERS",
+    "G-OFF",
+    "G-OFFMGR",
+    "FIN-10"
+   ],
+   "limitations": "CFO's denominator not stated",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Is the CFO right about 14,000 roles?",
+     "expect": "D01"
+    },
+    {
+     "q": "what does the CFO's 14,000 mean",
+     "expect": "D01"
+    },
+    {
+     "q": "cfo 14000 roles",
+     "expect": "D01"
+    },
+    {
+     "q": "does 25% mean 14,000 managers",
+     "expect": "D01"
+    },
+    {
+     "q": "check the CFO number",
+     "expect": "D01"
+    },
+    {
+     "q": "where does 14,000 come from",
+     "expect": "D01"
+    }
+   ]
+  },
+  {
+   "id": "D02",
+   "category": "CFO & finance",
+   "canonical": "How much does manager cost fall?",
+   "paraphrases": [
+    "manager cost reduction",
+    "people manager cost before and after",
+    "do we hit the 25% cost target"
+   ],
+   "entities": {},
+   "metrics": "manager cost baseline/future",
+   "data": "engine finance",
+   "function": "manager_cost",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "kpi",
+   "evidence": [
+    "FIN-10",
+    "G-COMPX"
+   ],
+   "limitations": "pay multiple assumed",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "How much does manager cost fall?",
+     "expect": "D02"
+    },
+    {
+     "q": "manager cost reduction",
+     "expect": "D02"
+    },
+    {
+     "q": "people manager cost before and after",
+     "expect": "D02"
+    },
+    {
+     "q": "do we hit the 25% cost target",
+     "expect": "D02"
+    }
+   ]
+  },
+  {
+   "id": "D03",
+   "category": "CFO & finance",
+   "canonical": "Show the savings bridge",
+   "paraphrases": [
+    "explain the savings bridge",
+    "savings waterfall",
+    "where do the savings come from",
+    "breakdown of savings"
+   ],
+   "entities": {},
+   "metrics": "bridge items by category",
+   "data": "engine bridge",
+   "function": "savings_bridge",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "waterfall",
+   "evidence": [
+    "FIN-01",
+    "FIN-03",
+    "FIN-04",
+    "FIN-05"
+   ],
+   "limitations": "run-rate is not in-year",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Show the savings bridge",
+     "expect": "D03"
+    },
+    {
+     "q": "explain the savings bridge",
+     "expect": "D03"
+    },
+    {
+     "q": "savings waterfall",
+     "expect": "D03"
+    },
+    {
+     "q": "where do the savings come from",
+     "expect": "D03"
+    },
+    {
+     "q": "breakdown of savings",
+     "expect": "D03"
+    }
+   ]
+  },
+  {
+   "id": "D04",
+   "category": "CFO & finance",
+   "canonical": "What are the one-time costs?",
+   "paraphrases": [
+    "transition costs",
+    "how much is severance",
+    "cost to implement",
+    "retention budget"
+   ],
+   "entities": {},
+   "metrics": "one-time, severance, retention",
+   "data": "engine finance",
+   "function": "transition_costs",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "bar",
+   "evidence": [
+    "FIN-05",
+    "FIN-06",
+    "FIN-07",
+    "U07"
+   ],
+   "limitations": "severance terms unresolved",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What are the one-time costs?",
+     "expect": "D04"
+    },
+    {
+     "q": "transition costs",
+     "expect": "D04"
+    },
+    {
+     "q": "how much is severance",
+     "expect": "D04"
+    },
+    {
+     "q": "cost to implement",
+     "expect": "D04"
+    },
+    {
+     "q": "retention budget",
+     "expect": "D04"
+    }
+   ]
+  },
+  {
+   "id": "D05",
+   "category": "CFO & finance",
+   "canonical": "When does the programme pay back?",
+   "paraphrases": [
+    "payback month",
+    "cash flow timeline",
+    "when do savings start",
+    "cumulative cash position"
+   ],
+   "entities": {},
+   "metrics": "monthly and cumulative net",
+   "data": "engine cash flow",
+   "function": "cash_timeline",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "line",
+   "evidence": [
+    "FIN-09"
+   ],
+   "limitations": "exit timing assumed",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "When does the programme pay back?",
+     "expect": "D05"
+    },
+    {
+     "q": "payback month",
+     "expect": "D05"
+    },
+    {
+     "q": "cash flow timeline",
+     "expect": "D05"
+    },
+    {
+     "q": "when do savings start",
+     "expect": "D05"
+    },
+    {
+     "q": "cumulative cash position",
+     "expect": "D05"
+    }
+   ]
+  },
+  {
+   "id": "D06",
+   "category": "CFO & finance",
+   "canonical": "What is the NPV range?",
+   "paraphrases": [
+    "monte carlo npv",
+    "P10 P50 P90",
+    "uncertainty in the savings",
+    "how confident is the NPV"
+   ],
+   "entities": {},
+   "metrics": "NPV P10/P50/P90",
+   "data": "Monte Carlo",
+   "function": "npv_range",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "histogram",
+   "evidence": [
+    "FIN-08",
+    "FIN-11"
+   ],
+   "limitations": "ranges are assumptions",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What is the NPV range?",
+     "expect": "D06"
+    },
+    {
+     "q": "monte carlo npv",
+     "expect": "D06"
+    },
+    {
+     "q": "P10 P50 P90",
+     "expect": "D06"
+    },
+    {
+     "q": "uncertainty in the savings",
+     "expect": "D06"
+    },
+    {
+     "q": "how confident is the NPV",
+     "expect": "D06"
+    }
+   ]
+  },
+  {
+   "id": "D07",
+   "category": "CFO & finance",
+   "canonical": "Which assumptions drive the result most?",
+   "paraphrases": [
+    "sensitivity analysis",
+    "tornado chart",
+    "biggest drivers of NPV",
+    "what moves the value most"
+   ],
+   "entities": {},
+   "metrics": "NPV swing by driver",
+   "data": "engine tornado",
+   "function": "drivers",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "tornado",
+   "evidence": [
+    "FIN-08"
+   ],
+   "limitations": "one-at-a-time sensitivity",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Which assumptions drive the result most?",
+     "expect": "D07"
+    },
+    {
+     "q": "sensitivity analysis",
+     "expect": "D07"
+    },
+    {
+     "q": "tornado chart",
+     "expect": "D07"
+    },
+    {
+     "q": "biggest drivers of NPV",
+     "expect": "D07"
+    },
+    {
+     "q": "what moves the value most",
+     "expect": "D07"
+    }
+   ]
+  },
+  {
+   "id": "D08",
+   "category": "CFO & finance",
+   "canonical": "Is AI capacity cash?",
+   "paraphrases": [
+    "AI savings",
+    "released capacity vs cash",
+    "how much does AI save",
+    "AI economics"
+   ],
+   "entities": {},
+   "metrics": "capacity value vs cash",
+   "data": "engine AI",
+   "function": "ai_capacity",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "bar",
+   "evidence": [
+    "AI-02",
+    "FIN-03",
+    "AI-04"
+   ],
+   "limitations": "adoption assumed",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Is AI capacity cash?",
+     "expect": "D08"
+    },
+    {
+     "q": "AI savings",
+     "expect": "D08"
+    },
+    {
+     "q": "released capacity vs cash",
+     "expect": "D08"
+    },
+    {
+     "q": "how much does AI save",
+     "expect": "D08"
+    },
+    {
+     "q": "AI economics",
+     "expect": "D08"
+    }
+   ]
+  },
+  {
+   "id": "D09",
+   "category": "CFO & finance",
+   "canonical": "What is the 2027 saving?",
+   "paraphrases": [
+    "in-year 2027 benefit",
+    "2027 net savings",
+    "run-rate savings by December 2027",
+    "how much do we save next year"
+   ],
+   "entities": {},
+   "metrics": "2027 net, run-rate, payback",
+   "data": "engine finance",
+   "function": "savings_2027",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "line",
+   "evidence": [
+    "FIN-01",
+    "FIN-09"
+   ],
+   "limitations": "in-year depends on timing",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What is the 2027 saving?",
+     "expect": "D09"
+    },
+    {
+     "q": "in-year 2027 benefit",
+     "expect": "D09"
+    },
+    {
+     "q": "2027 net savings",
+     "expect": "D09"
+    },
+    {
+     "q": "run-rate savings by December 2027",
+     "expect": "D09"
+    },
+    {
+     "q": "how much do we save next year",
+     "expect": "D09"
+    }
+   ]
+  },
+  {
+   "id": "D10",
+   "category": "CFO & finance",
+   "canonical": "What happens if implementation slips 8 weeks?",
+   "paraphrases": [
+    "what if we are two months late",
+    "delay of 8 weeks",
+    "impact of a delay",
+    "what if implementation is late"
+   ],
+   "entities": {
+    "weeks": 8
+   },
+   "metrics": "before/after with delay",
+   "data": "scenario engine (not saved)",
+   "function": "whatif_delay",
+   "params": {
+    "weeks": 8
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "table",
+   "evidence": [
+    "DQ-02",
+    "FIN-09"
+   ],
+   "limitations": "what-if only",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What happens if implementation slips 8 weeks?",
+     "expect": "D10"
+    },
+    {
+     "q": "what if we are two months late",
+     "expect": "D10"
+    },
+    {
+     "q": "delay of 8 weeks",
+     "expect": "D10"
+    },
+    {
+     "q": "impact of a delay",
+     "expect": "D10"
+    },
+    {
+     "q": "what if implementation is late",
+     "expect": "D10"
+    }
+   ]
+  },
+  {
+   "id": "D11",
+   "category": "CFO & finance",
+   "canonical": "What if redeployment is 30%?",
+   "paraphrases": [
+    "redeploy only 30 percent",
+    "lower redeployment rate",
+    "what if fewer people are redeployed"
+   ],
+   "entities": {
+    "param": "redeploy_rate",
+    "value": 0.3
+   },
+   "metrics": "before/after with parameter",
+   "data": "scenario engine (not saved)",
+   "function": "whatif_param",
+   "params": {
+    "param": "redeploy_rate",
+    "value": 0.3
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "table",
+   "evidence": [
+    "FIN-08"
+   ],
+   "limitations": "what-if only",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What if redeployment is 30%?",
+     "expect": "D11"
+    },
+    {
+     "q": "redeploy only 30 percent",
+     "expect": "D11"
+    },
+    {
+     "q": "lower redeployment rate",
+     "expect": "D11"
+    },
+    {
+     "q": "what if fewer people are redeployed",
+     "expect": "D11"
+    }
+   ]
+  },
+  {
+   "id": "D12",
+   "category": "CFO & finance",
+   "canonical": "What if AI adoption is half the plan?",
+   "paraphrases": [
+    "AI adoption 50%",
+    "lower AI adoption",
+    "what if AI underdelivers"
+   ],
+   "entities": {
+    "param": "ai_adoption",
+    "value": "half"
+   },
+   "metrics": "before/after with parameter",
+   "data": "scenario engine (not saved)",
+   "function": "whatif_param",
+   "params": {
+    "param": "ai_adoption",
+    "value": "half"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "table",
+   "evidence": [
+    "FIN-08"
+   ],
+   "limitations": "what-if only",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What if AI adoption is half the plan?",
+     "expect": "D12"
+    },
+    {
+     "q": "AI adoption 50%",
+     "expect": "D12"
+    },
+    {
+     "q": "lower AI adoption",
+     "expect": "D12"
+    },
+    {
+     "q": "what if AI underdelivers",
+     "expect": "D12"
+    }
+   ]
+  },
+  {
+   "id": "D13",
+   "category": "CFO & finance",
+   "canonical": "What if severance is 50% more generous?",
+   "paraphrases": [
+    "higher severance",
+    "severance multiplier 1.5",
+    "more expensive exits"
+   ],
+   "entities": {
+    "param": "severance_multiplier",
+    "value": 1.5
+   },
+   "metrics": "before/after with parameter",
+   "data": "scenario engine (not saved)",
+   "function": "whatif_param",
+   "params": {
+    "param": "severance_multiplier",
+    "value": 1.5
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "table",
+   "evidence": [
+    "FIN-08"
+   ],
+   "limitations": "what-if only",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What if severance is 50% more generous?",
+     "expect": "D13"
+    },
+    {
+     "q": "higher severance",
+     "expect": "D13"
+    },
+    {
+     "q": "severance multiplier 1.5",
+     "expect": "D13"
+    },
+    {
+     "q": "more expensive exits",
+     "expect": "D13"
+    }
+   ]
+  },
+  {
+   "id": "D14",
+   "category": "CFO & finance",
+   "canonical": "How is the NPV calculated?",
+   "paraphrases": [
+    "NPV formula",
+    "explain FIN-08",
+    "discount rate and horizon"
+   ],
+   "entities": {
+    "id": "FIN-08"
+   },
+   "metrics": "formula",
+   "data": "calc registry",
+   "function": "calc_explain",
+   "params": {
+    "id": "FIN-08"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "none",
+   "evidence": [],
+   "limitations": "",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "How is the NPV calculated?",
+     "expect": "D14"
+    },
+    {
+     "q": "NPV formula",
+     "expect": "D14"
+    },
+    {
+     "q": "explain FIN-08",
+     "expect": "D14"
+    },
+    {
+     "q": "discount rate and horizon",
+     "expect": "D14"
+    }
+   ]
+  },
+  {
+   "id": "D15",
+   "category": "CFO & finance",
+   "canonical": "How is manager cost reduction calculated?",
+   "paraphrases": [
+    "explain FIN-10",
+    "manager cost formula"
+   ],
+   "entities": {
+    "id": "FIN-10"
+   },
+   "metrics": "formula",
+   "data": "calc registry",
+   "function": "calc_explain",
+   "params": {
+    "id": "FIN-10"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "none",
+   "evidence": [],
+   "limitations": "",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "How is manager cost reduction calculated?",
+     "expect": "D15"
+    },
+    {
+     "q": "explain FIN-10",
+     "expect": "D15"
+    },
+    {
+     "q": "manager cost formula",
+     "expect": "D15"
+    }
+   ]
+  },
+  {
+   "id": "E01",
+   "category": "Stakeholders",
+   "canonical": "What does the CFO want?",
+   "paraphrases": [
+    "CFO position",
+    "CFO view",
+    "finance chief priorities"
+   ],
+   "entities": {
+    "stakeholder": "CFO"
+   },
+   "metrics": "stated position + rule-based stance",
+   "data": "case positions, engine",
+   "function": "stakeholder",
+   "params": {
+    "stakeholder": "CFO"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "heatmap",
+   "evidence": [],
+   "limitations": "judgement, not consensus",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What does the CFO want?",
+     "expect": "E01"
+    },
+    {
+     "q": "CFO position",
+     "expect": "E01"
+    },
+    {
+     "q": "CFO view",
+     "expect": "E01"
+    },
+    {
+     "q": "finance chief priorities",
+     "expect": "E01"
+    }
+   ]
+  },
+  {
+   "id": "E02",
+   "category": "Stakeholders",
+   "canonical": "What does the CHRO want?",
+   "paraphrases": [
+    "CHRO position",
+    "HR chief view",
+    "people chief priorities"
+   ],
+   "entities": {
+    "stakeholder": "CHRO"
+   },
+   "metrics": "stated position + rule-based stance",
+   "data": "case positions, engine",
+   "function": "stakeholder",
+   "params": {
+    "stakeholder": "CHRO"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "heatmap",
+   "evidence": [],
+   "limitations": "judgement, not consensus",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What does the CHRO want?",
+     "expect": "E02"
+    },
+    {
+     "q": "CHRO position",
+     "expect": "E02"
+    },
+    {
+     "q": "HR chief view",
+     "expect": "E02"
+    },
+    {
+     "q": "people chief priorities",
+     "expect": "E02"
+    }
+   ]
+  },
+  {
+   "id": "E03",
+   "category": "Stakeholders",
+   "canonical": "What does the CRO want?",
+   "paraphrases": [
+    "CRO position",
+    "risk chief view",
+    "chief risk officer priorities"
+   ],
+   "entities": {
+    "stakeholder": "CRO"
+   },
+   "metrics": "stated position + rule-based stance",
+   "data": "case positions, engine",
+   "function": "stakeholder",
+   "params": {
+    "stakeholder": "CRO"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "heatmap",
+   "evidence": [],
+   "limitations": "judgement, not consensus",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What does the CRO want?",
+     "expect": "E03"
+    },
+    {
+     "q": "CRO position",
+     "expect": "E03"
+    },
+    {
+     "q": "risk chief view",
+     "expect": "E03"
+    },
+    {
+     "q": "chief risk officer priorities",
+     "expect": "E03"
+    }
+   ]
+  },
+  {
+   "id": "E04",
+   "category": "Stakeholders",
+   "canonical": "What does the COO want?",
+   "paraphrases": [
+    "COO position",
+    "operations chief view"
+   ],
+   "entities": {
+    "stakeholder": "COO"
+   },
+   "metrics": "stated position + rule-based stance",
+   "data": "case positions, engine",
+   "function": "stakeholder",
+   "params": {
+    "stakeholder": "COO"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "heatmap",
+   "evidence": [],
+   "limitations": "judgement, not consensus",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What does the COO want?",
+     "expect": "E04"
+    },
+    {
+     "q": "COO position",
+     "expect": "E04"
+    },
+    {
+     "q": "operations chief view",
+     "expect": "E04"
+    }
+   ]
+  },
+  {
+   "id": "E05",
+   "category": "Stakeholders",
+   "canonical": "What does the head of CIB want?",
+   "paraphrases": [
+    "CIB position",
+    "investment bank leader view"
+   ],
+   "entities": {
+    "stakeholder": "CIB"
+   },
+   "metrics": "stated position + rule-based stance",
+   "data": "case positions, engine",
+   "function": "stakeholder",
+   "params": {
+    "stakeholder": "CIB"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "heatmap",
+   "evidence": [],
+   "limitations": "judgement, not consensus",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What does the head of CIB want?",
+     "expect": "E05"
+    },
+    {
+     "q": "CIB position",
+     "expect": "E05"
+    },
+    {
+     "q": "investment bank leader view",
+     "expect": "E05"
+    }
+   ]
+  },
+  {
+   "id": "E06",
+   "category": "Stakeholders",
+   "canonical": "What does the Consumer head want?",
+   "paraphrases": [
+    "consumer banking position",
+    "branch leader view"
+   ],
+   "entities": {
+    "stakeholder": "Consumer"
+   },
+   "metrics": "stated position + rule-based stance",
+   "data": "case positions, engine",
+   "function": "stakeholder",
+   "params": {
+    "stakeholder": "Consumer"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "heatmap",
+   "evidence": [],
+   "limitations": "judgement, not consensus",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What does the Consumer head want?",
+     "expect": "E06"
+    },
+    {
+     "q": "consumer banking position",
+     "expect": "E06"
+    },
+    {
+     "q": "branch leader view",
+     "expect": "E06"
+    }
+   ]
+  },
+  {
+   "id": "E07",
+   "category": "Stakeholders",
+   "canonical": "Show all stakeholder positions",
+   "paraphrases": [
+    "stakeholder matrix",
+    "who supports which option",
+    "stakeholder map",
+    "where do leaders stand"
+   ],
+   "entities": {},
+   "metrics": "stance by option",
+   "data": "rules over engine outputs",
+   "function": "stakeholder_matrix",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "heatmap",
+   "evidence": [],
+   "limitations": "judgement",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Show all stakeholder positions",
+     "expect": "E07"
+    },
+    {
+     "q": "stakeholder matrix",
+     "expect": "E07"
+    },
+    {
+     "q": "who supports which option",
+     "expect": "E07"
+    },
+    {
+     "q": "stakeholder map",
+     "expect": "E07"
+    },
+    {
+     "q": "where do leaders stand",
+     "expect": "E07"
+    }
+   ]
+  },
+  {
+   "id": "E08",
+   "category": "Stakeholders",
+   "canonical": "What would the CFO push back on?",
+   "paraphrases": [
+    "CFO challenges",
+    "how will the CFO challenge this"
+   ],
+   "entities": {
+    "stakeholder": "CFO"
+   },
+   "metrics": "challenge library",
+   "data": "candidate judgement",
+   "function": "pushback",
+   "params": {
+    "stakeholder": "CFO"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "kpi",
+   "evidence": [],
+   "limitations": "anticipated challenges",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What would the CFO push back on?",
+     "expect": "E08"
+    },
+    {
+     "q": "CFO challenges",
+     "expect": "E08"
+    },
+    {
+     "q": "how will the CFO challenge this",
+     "expect": "E08"
+    }
+   ]
+  },
+  {
+   "id": "E09",
+   "category": "Stakeholders",
+   "canonical": "What would the CHRO push back on?",
+   "paraphrases": [
+    "CHRO challenges",
+    "how will HR challenge this"
+   ],
+   "entities": {
+    "stakeholder": "CHRO"
+   },
+   "metrics": "challenge library",
+   "data": "candidate judgement",
+   "function": "pushback",
+   "params": {
+    "stakeholder": "CHRO"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "kpi",
+   "evidence": [],
+   "limitations": "anticipated challenges",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What would the CHRO push back on?",
+     "expect": "E09"
+    },
+    {
+     "q": "CHRO challenges",
+     "expect": "E09"
+    },
+    {
+     "q": "how will HR challenge this",
+     "expect": "E09"
+    }
+   ]
+  },
+  {
+   "id": "E10",
+   "category": "Stakeholders",
+   "canonical": "What would the CRO push back on?",
+   "paraphrases": [
+    "CRO challenges",
+    "how will risk challenge this"
+   ],
+   "entities": {
+    "stakeholder": "CRO"
+   },
+   "metrics": "challenge library",
+   "data": "candidate judgement",
+   "function": "pushback",
+   "params": {
+    "stakeholder": "CRO"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "kpi",
+   "evidence": [],
+   "limitations": "anticipated challenges",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What would the CRO push back on?",
+     "expect": "E10"
+    },
+    {
+     "q": "CRO challenges",
+     "expect": "E10"
+    },
+    {
+     "q": "how will risk challenge this",
+     "expect": "E10"
+    }
+   ]
+  },
+  {
+   "id": "E11",
+   "category": "Stakeholders",
+   "canonical": "Is the CRO's IRM request feasible?",
+   "paraphrases": [
+    "can IRM keep spans of 6",
+    "IRM span cap and layer 7",
+    "cro irm exemption",
+    "risk function span limit"
+   ],
+   "entities": {},
+   "metrics": "IRM capacity vs span cap",
+   "data": "ORG-04, unit table",
+   "function": "cro_irm",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "bar",
+   "evidence": [
+    "ORG-04",
+    "G-IRM"
+   ],
+   "limitations": "uniform-span bound",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Is the CRO's IRM request feasible?",
+     "expect": "E11"
+    },
+    {
+     "q": "can IRM keep spans of 6",
+     "expect": "E11"
+    },
+    {
+     "q": "IRM span cap and layer 7",
+     "expect": "E11"
+    },
+    {
+     "q": "cro irm exemption",
+     "expect": "E11"
+    },
+    {
+     "q": "risk function span limit",
+     "expect": "E11"
+    }
+   ]
+  },
+  {
+   "id": "E12",
+   "category": "Stakeholders",
+   "canonical": "What do the exceptions cost?",
+   "paraphrases": [
+    "exception register",
+    "which exceptions are requested",
+    "OC exceptions",
+    "what exemptions are there"
+   ],
+   "entities": {},
+   "metrics": "exception register",
+   "data": "decisions.EXCEPTIONS",
+   "function": "exceptions",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "table",
+   "evidence": [],
+   "limitations": "the model cannot approve",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What do the exceptions cost?",
+     "expect": "E12"
+    },
+    {
+     "q": "exception register",
+     "expect": "E12"
+    },
+    {
+     "q": "which exceptions are requested",
+     "expect": "E12"
+    },
+    {
+     "q": "OC exceptions",
+     "expect": "E12"
+    },
+    {
+     "q": "what exemptions are there",
+     "expect": "E12"
+    }
+   ]
+  },
+  {
+   "id": "E13",
+   "category": "Stakeholders",
+   "canonical": "What would the CEO ask?",
+   "paraphrases": [
+    "CEO challenges",
+    "CEO priorities"
+   ],
+   "entities": {
+    "stakeholder": "CEO"
+   },
+   "metrics": "challenge library",
+   "data": "candidate judgement",
+   "function": "pushback",
+   "params": {
+    "stakeholder": "CEO"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "kpi",
+   "evidence": [],
+   "limitations": "anticipated challenges",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What would the CEO ask?",
+     "expect": "E13"
+    },
+    {
+     "q": "CEO challenges",
+     "expect": "E13"
+    },
+    {
+     "q": "CEO priorities",
+     "expect": "E13"
+    }
+   ]
+  },
+  {
+   "id": "E14",
+   "category": "Stakeholders",
+   "canonical": "What would the COO push back on?",
+   "paraphrases": [
+    "COO challenges",
+    "operations concerns"
+   ],
+   "entities": {
+    "stakeholder": "COO"
+   },
+   "metrics": "challenge library",
+   "data": "candidate judgement",
+   "function": "pushback",
+   "params": {
+    "stakeholder": "COO"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "kpi",
+   "evidence": [],
+   "limitations": "anticipated challenges",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What would the COO push back on?",
+     "expect": "E14"
+    },
+    {
+     "q": "COO challenges",
+     "expect": "E14"
+    },
+    {
+     "q": "operations concerns",
+     "expect": "E14"
+    }
+   ]
+  },
+  {
+   "id": "F01",
+   "category": "Risk & governance",
+   "canonical": "What are the main risks?",
+   "paraphrases": [
+    "risk register",
+    "biggest risks",
+    "what could go wrong",
+    "key risks of the plan"
+   ],
+   "entities": {},
+   "metrics": "risk register",
+   "data": "engine risk rules",
+   "function": "risks",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "table",
+   "evidence": [],
+   "limitations": "rule-based levels",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What are the main risks?",
+     "expect": "F01"
+    },
+    {
+     "q": "risk register",
+     "expect": "F01"
+    },
+    {
+     "q": "biggest risks",
+     "expect": "F01"
+    },
+    {
+     "q": "what could go wrong",
+     "expect": "F01"
+    },
+    {
+     "q": "key risks of the plan",
+     "expect": "F01"
+    }
+   ]
+  },
+  {
+   "id": "F02",
+   "category": "Risk & governance",
+   "canonical": "What does the fairness screen show?",
+   "paraphrases": [
+    "adverse impact",
+    "four fifths rule",
+    "is the plan fair",
+    "disparate impact by gender or race"
+   ],
+   "entities": {},
+   "metrics": "impact ratios, Fisher p",
+   "data": "engine fairness",
+   "function": "fairness",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "hbar",
+   "evidence": [
+    "FAIR-01",
+    "FAIR-02",
+    "F24"
+   ],
+   "limitations": "group-level screen only",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What does the fairness screen show?",
+     "expect": "F02"
+    },
+    {
+     "q": "adverse impact",
+     "expect": "F02"
+    },
+    {
+     "q": "four fifths rule",
+     "expect": "F02"
+    },
+    {
+     "q": "is the plan fair",
+     "expect": "F02"
+    },
+    {
+     "q": "disparate impact by gender or race",
+     "expect": "F02"
+    }
+   ]
+  },
+  {
+   "id": "F03",
+   "category": "Risk & governance",
+   "canonical": "What legal notices are required?",
+   "paraphrases": [
+    "WARN act",
+    "legal exposure",
+    "OWBPA disclosures",
+    "notice requirements"
+   ],
+   "entities": {},
+   "metrics": "notice exposure",
+   "data": "engine legal",
+   "function": "legal",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "kpi",
+   "evidence": [
+    "F21",
+    "F23",
+    "F25",
+    "F26",
+    "U06"
+   ],
+   "limitations": "not legal advice",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What legal notices are required?",
+     "expect": "F03"
+    },
+    {
+     "q": "WARN act",
+     "expect": "F03"
+    },
+    {
+     "q": "legal exposure",
+     "expect": "F03"
+    },
+    {
+     "q": "OWBPA disclosures",
+     "expect": "F03"
+    },
+    {
+     "q": "notice requirements",
+     "expect": "F03"
+    }
+   ]
+  },
+  {
+   "id": "F04",
+   "category": "Risk & governance",
+   "canonical": "Is the plan feasible by 31 Dec 2027?",
+   "paraphrases": [
+    "can we finish by the deadline",
+    "critical path",
+    "show the implementation timeline",
+    "is the timeline realistic"
+   ],
+   "entities": {},
+   "metrics": "critical path, buffer",
+   "data": "engine feasibility",
+   "function": "feasibility",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "timeline",
+   "evidence": [
+    "DQ-02"
+   ],
+   "limitations": "durations assumed",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Is the plan feasible by 31 Dec 2027?",
+     "expect": "F04"
+    },
+    {
+     "q": "can we finish by the deadline",
+     "expect": "F04"
+    },
+    {
+     "q": "critical path",
+     "expect": "F04"
+    },
+    {
+     "q": "show the implementation timeline",
+     "expect": "F04"
+    },
+    {
+     "q": "is the timeline realistic",
+     "expect": "F04"
+    }
+   ]
+  },
+  {
+   "id": "F05",
+   "category": "Risk & governance",
+   "canonical": "How will the programme be monitored?",
+   "paraphrases": [
+    "governance KPIs",
+    "escalation triggers",
+    "who owns the decision",
+    "monitoring plan"
+   ],
+   "entities": {},
+   "metrics": "KPIs, triggers",
+   "data": "decisions.governance",
+   "function": "governance",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "table",
+   "evidence": [],
+   "limitations": "humans decide",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "How will the programme be monitored?",
+     "expect": "F05"
+    },
+    {
+     "q": "governance KPIs",
+     "expect": "F05"
+    },
+    {
+     "q": "escalation triggers",
+     "expect": "F05"
+    },
+    {
+     "q": "who owns the decision",
+     "expect": "F05"
+    },
+    {
+     "q": "monitoring plan",
+     "expect": "F05"
+    }
+   ]
+  },
+  {
+   "id": "F06",
+   "category": "Risk & governance",
+   "canonical": "What is the top-rated attrition risk?",
+   "paraphrases": [
+    "regretted attrition",
+    "will we lose top talent",
+    "retention of high performers",
+    "top-rated manager departures"
+   ],
+   "entities": {},
+   "metrics": "extra regretted departures",
+   "data": "engine attrition",
+   "function": "attrition",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "line",
+   "evidence": [
+    "PPL-01",
+    "G-ATT-X"
+   ],
+   "limitations": "multiplier assumed",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What is the top-rated attrition risk?",
+     "expect": "F06"
+    },
+    {
+     "q": "regretted attrition",
+     "expect": "F06"
+    },
+    {
+     "q": "will we lose top talent",
+     "expect": "F06"
+    },
+    {
+     "q": "retention of high performers",
+     "expect": "F06"
+    },
+    {
+     "q": "top-rated manager departures",
+     "expect": "F06"
+    }
+   ]
+  },
+  {
+   "id": "F07",
+   "category": "Risk & governance",
+   "canonical": "What if top-rated attrition doubles?",
+   "paraphrases": [
+    "top rated attrition multiplier 2",
+    "higher regretted attrition"
+   ],
+   "entities": {
+    "param": "top_mult",
+    "value": 2.0
+   },
+   "metrics": "before/after with parameter",
+   "data": "scenario engine (not saved)",
+   "function": "whatif_param",
+   "params": {
+    "param": "top_mult",
+    "value": 2.0
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "table",
+   "evidence": [
+    "FIN-08"
+   ],
+   "limitations": "what-if only",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What if top-rated attrition doubles?",
+     "expect": "F07"
+    },
+    {
+     "q": "top rated attrition multiplier 2",
+     "expect": "F07"
+    },
+    {
+     "q": "higher regretted attrition",
+     "expect": "F07"
+    }
+   ]
+  },
+  {
+   "id": "F08",
+   "category": "Risk & governance",
+   "canonical": "How many people over 40 exit?",
+   "paraphrases": [
+    "OWBPA count",
+    "exits aged 40 plus"
+   ],
+   "entities": {},
+   "metrics": "notice exposure",
+   "data": "engine legal",
+   "function": "legal",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "kpi",
+   "evidence": [
+    "F21",
+    "F23",
+    "F25",
+    "F26",
+    "U06"
+   ],
+   "limitations": "not legal advice",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "How many people over 40 exit?",
+     "expect": "F08"
+    },
+    {
+     "q": "OWBPA count",
+     "expect": "F08"
+    },
+    {
+     "q": "exits aged 40 plus",
+     "expect": "F08"
+    }
+   ]
+  },
+  {
+   "id": "G01",
+   "category": "Workforce movement",
+   "canonical": "How many people are affected and how?",
+   "paraphrases": [
+    "show workforce movement",
+    "people impact",
+    "sankey of flows",
+    "what happens to displaced managers"
+   ],
+   "entities": {},
+   "metrics": "displaced/redeployed/exits",
+   "data": "engine flows",
+   "function": "movement",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "sankey",
+   "evidence": [
+    "PPL-02"
+   ],
+   "limitations": "counts, no individuals",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "How many people are affected and how?",
+     "expect": "G01"
+    },
+    {
+     "q": "show workforce movement",
+     "expect": "G01"
+    },
+    {
+     "q": "people impact",
+     "expect": "G01"
+    },
+    {
+     "q": "sankey of flows",
+     "expect": "G01"
+    },
+    {
+     "q": "what happens to displaced managers",
+     "expect": "G01"
+    }
+   ]
+  },
+  {
+   "id": "G02",
+   "category": "Workforce movement",
+   "canonical": "How many people are redeployed?",
+   "paraphrases": [
+    "redeployment numbers",
+    "how many managers find new roles",
+    "redeployment rate"
+   ],
+   "entities": {},
+   "metrics": "redeployed vs max feasible",
+   "data": "PPL-02",
+   "function": "redeployment",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "bar",
+   "evidence": [
+    "PPL-02",
+    "G-REDEP"
+   ],
+   "limitations": "matching rules",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "How many people are redeployed?",
+     "expect": "G02"
+    },
+    {
+     "q": "redeployment numbers",
+     "expect": "G02"
+    },
+    {
+     "q": "how many managers find new roles",
+     "expect": "G02"
+    },
+    {
+     "q": "redeployment rate",
+     "expect": "G02"
+    }
+   ]
+  },
+  {
+   "id": "G03",
+   "category": "Workforce movement",
+   "canonical": "How many employees change manager?",
+   "paraphrases": [
+    "reassigned employees",
+    "how many get a new boss",
+    "manager changes"
+   ],
+   "entities": {},
+   "metrics": "employees with a new manager",
+   "data": "engine people",
+   "function": "reassigned",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "sankey",
+   "evidence": [
+    "PPL-02"
+   ],
+   "limitations": "",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "How many employees change manager?",
+     "expect": "G03"
+    },
+    {
+     "q": "reassigned employees",
+     "expect": "G03"
+    },
+    {
+     "q": "how many get a new boss",
+     "expect": "G03"
+    },
+    {
+     "q": "manager changes",
+     "expect": "G03"
+    }
+   ]
+  },
+  {
+   "id": "G04",
+   "category": "Workforce movement",
+   "canonical": "How many people leave?",
+   "paraphrases": [
+    "number of exits",
+    "voluntary vs involuntary exits",
+    "how many layoffs",
+    "exits by unit"
+   ],
+   "entities": {},
+   "metrics": "exits by unit",
+   "data": "engine unit table",
+   "function": "exits",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "stacked",
+   "evidence": [
+    "PPL-02"
+   ],
+   "limitations": "",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "How many people leave?",
+     "expect": "G04"
+    },
+    {
+     "q": "number of exits",
+     "expect": "G04"
+    },
+    {
+     "q": "voluntary vs involuntary exits",
+     "expect": "G04"
+    },
+    {
+     "q": "how many layoffs",
+     "expect": "G04"
+    },
+    {
+     "q": "exits by unit",
+     "expect": "G04"
+    }
+   ]
+  },
+  {
+   "id": "G05",
+   "category": "Workforce movement",
+   "canonical": "How many manager roles are removed?",
+   "paraphrases": [
+    "displaced managers",
+    "manager roles eliminated",
+    "how many managers are removed"
+   ],
+   "entities": {},
+   "metrics": "displaced/redeployed/exits",
+   "data": "engine flows",
+   "function": "movement",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "sankey",
+   "evidence": [
+    "PPL-02"
+   ],
+   "limitations": "counts, no individuals",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "How many manager roles are removed?",
+     "expect": "G05"
+    },
+    {
+     "q": "displaced managers",
+     "expect": "G05"
+    },
+    {
+     "q": "manager roles eliminated",
+     "expect": "G05"
+    },
+    {
+     "q": "how many managers are removed",
+     "expect": "G05"
+    }
+   ]
+  },
+  {
+   "id": "G06",
+   "category": "Workforce movement",
+   "canonical": "How many exits are outside the US?",
+   "paraphrases": [
+    "international exits",
+    "India and Philippines exits"
+   ],
+   "entities": {},
+   "metrics": "notice exposure",
+   "data": "engine legal",
+   "function": "legal",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "kpi",
+   "evidence": [
+    "F21",
+    "F23",
+    "F25",
+    "F26",
+    "U06"
+   ],
+   "limitations": "not legal advice",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "How many exits are outside the US?",
+     "expect": "G06"
+    },
+    {
+     "q": "international exits",
+     "expect": "G06"
+    },
+    {
+     "q": "India and Philippines exits",
+     "expect": "G06"
+    }
+   ]
+  },
+  {
+   "id": "H01",
+   "category": "Five strategies",
+   "canonical": "Compare the five strategies",
+   "paraphrases": [
+    "compare the options",
+    "five futures",
+    "option comparison",
+    "strategy comparison"
+   ],
+   "entities": {},
+   "metrics": "NPV, exits, risk, mandates by option",
+   "data": "strategy reconciliation",
+   "function": "strategy_compare",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "grouped+bar+heatmap",
+   "evidence": [
+    "FIN-08",
+    "DQ-01"
+   ],
+   "limitations": "shared baseline",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Compare the five strategies",
+     "expect": "H01"
+    },
+    {
+     "q": "compare the options",
+     "expect": "H01"
+    },
+    {
+     "q": "five futures",
+     "expect": "H01"
+    },
+    {
+     "q": "option comparison",
+     "expect": "H01"
+    },
+    {
+     "q": "strategy comparison",
+     "expect": "H01"
+    }
+   ]
+  },
+  {
+   "id": "H02",
+   "category": "Five strategies",
+   "canonical": "Tell me about option A",
+   "paraphrases": [
+    "radical flattening",
+    "what is option A",
+    "option A results"
+   ],
+   "entities": {
+    "option": "A"
+   },
+   "metrics": "one option's results",
+   "data": "strategy reconciliation",
+   "function": "strategy_detail",
+   "params": {
+    "option": "A"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "kpi",
+   "evidence": [
+    "FIN-08"
+   ],
+   "limitations": "",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Tell me about option A",
+     "expect": "H02"
+    },
+    {
+     "q": "radical flattening",
+     "expect": "H02"
+    },
+    {
+     "q": "what is option A",
+     "expect": "H02"
+    },
+    {
+     "q": "option A results",
+     "expect": "H02"
+    }
+   ]
+  },
+  {
+   "id": "H03",
+   "category": "Five strategies",
+   "canonical": "Tell me about option B",
+   "paraphrases": [
+    "people-first option",
+    "what is option B",
+    "option B results"
+   ],
+   "entities": {
+    "option": "B"
+   },
+   "metrics": "one option's results",
+   "data": "strategy reconciliation",
+   "function": "strategy_detail",
+   "params": {
+    "option": "B"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "kpi",
+   "evidence": [
+    "FIN-08"
+   ],
+   "limitations": "",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Tell me about option B",
+     "expect": "H03"
+    },
+    {
+     "q": "people-first option",
+     "expect": "H03"
+    },
+    {
+     "q": "what is option B",
+     "expect": "H03"
+    },
+    {
+     "q": "option B results",
+     "expect": "H03"
+    }
+   ]
+  },
+  {
+   "id": "H04",
+   "category": "Five strategies",
+   "canonical": "Tell me about option C",
+   "paraphrases": [
+    "differentiated redesign",
+    "what is option C",
+    "option C results"
+   ],
+   "entities": {
+    "option": "C"
+   },
+   "metrics": "one option's results",
+   "data": "strategy reconciliation",
+   "function": "strategy_detail",
+   "params": {
+    "option": "C"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "kpi",
+   "evidence": [
+    "FIN-08"
+   ],
+   "limitations": "",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Tell me about option C",
+     "expect": "H04"
+    },
+    {
+     "q": "differentiated redesign",
+     "expect": "H04"
+    },
+    {
+     "q": "what is option C",
+     "expect": "H04"
+    },
+    {
+     "q": "option C results",
+     "expect": "H04"
+    }
+   ]
+  },
+  {
+   "id": "H05",
+   "category": "Five strategies",
+   "canonical": "Tell me about option D",
+   "paraphrases": [
+    "AI-led operating model",
+    "what is option D",
+    "option D results"
+   ],
+   "entities": {
+    "option": "D"
+   },
+   "metrics": "one option's results",
+   "data": "strategy reconciliation",
+   "function": "strategy_detail",
+   "params": {
+    "option": "D"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "kpi",
+   "evidence": [
+    "FIN-08"
+   ],
+   "limitations": "",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Tell me about option D",
+     "expect": "H05"
+    },
+    {
+     "q": "AI-led operating model",
+     "expect": "H05"
+    },
+    {
+     "q": "what is option D",
+     "expect": "H05"
+    },
+    {
+     "q": "option D results",
+     "expect": "H05"
+    }
+   ]
+  },
+  {
+   "id": "H06",
+   "category": "Five strategies",
+   "canonical": "Tell me about option E",
+   "paraphrases": [
+    "phased transformation",
+    "what is option E",
+    "option E results"
+   ],
+   "entities": {
+    "option": "E"
+   },
+   "metrics": "one option's results",
+   "data": "strategy reconciliation",
+   "function": "strategy_detail",
+   "params": {
+    "option": "E"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "kpi",
+   "evidence": [
+    "FIN-08"
+   ],
+   "limitations": "",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Tell me about option E",
+     "expect": "H06"
+    },
+    {
+     "q": "phased transformation",
+     "expect": "H06"
+    },
+    {
+     "q": "what is option E",
+     "expect": "H06"
+    },
+    {
+     "q": "option E results",
+     "expect": "H06"
+    }
+   ]
+  },
+  {
+   "id": "H07",
+   "category": "Five strategies",
+   "canonical": "Which strategy has the highest NPV?",
+   "paraphrases": [
+    "most valuable option",
+    "best option financially",
+    "highest value strategy"
+   ],
+   "entities": {
+    "criterion": "npv"
+   },
+   "metrics": "best option on one criterion",
+   "data": "strategy reconciliation",
+   "function": "strategy_best",
+   "params": {
+    "criterion": "npv"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "bar",
+   "evidence": [],
+   "limitations": "single criterion only",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Which strategy has the highest NPV?",
+     "expect": "H07"
+    },
+    {
+     "q": "most valuable option",
+     "expect": "H07"
+    },
+    {
+     "q": "best option financially",
+     "expect": "H07"
+    },
+    {
+     "q": "highest value strategy",
+     "expect": "H07"
+    }
+   ]
+  },
+  {
+   "id": "H08",
+   "category": "Five strategies",
+   "canonical": "Which strategy has the fewest exits?",
+   "paraphrases": [
+    "least involuntary exits",
+    "most people-friendly option",
+    "fewest layoffs"
+   ],
+   "entities": {
+    "criterion": "exits"
+   },
+   "metrics": "best option on one criterion",
+   "data": "strategy reconciliation",
+   "function": "strategy_best",
+   "params": {
+    "criterion": "exits"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "bar",
+   "evidence": [],
+   "limitations": "single criterion only",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Which strategy has the fewest exits?",
+     "expect": "H08"
+    },
+    {
+     "q": "least involuntary exits",
+     "expect": "H08"
+    },
+    {
+     "q": "most people-friendly option",
+     "expect": "H08"
+    },
+    {
+     "q": "fewest layoffs",
+     "expect": "H08"
+    }
+   ]
+  },
+  {
+   "id": "H09",
+   "category": "Five strategies",
+   "canonical": "Which strategy has the lowest risk?",
+   "paraphrases": [
+    "safest option",
+    "lowest risk index"
+   ],
+   "entities": {
+    "criterion": "risk"
+   },
+   "metrics": "best option on one criterion",
+   "data": "strategy reconciliation",
+   "function": "strategy_best",
+   "params": {
+    "criterion": "risk"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "bar",
+   "evidence": [],
+   "limitations": "single criterion only",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Which strategy has the lowest risk?",
+     "expect": "H09"
+    },
+    {
+     "q": "safest option",
+     "expect": "H09"
+    },
+    {
+     "q": "lowest risk index",
+     "expect": "H09"
+    }
+   ]
+  },
+  {
+   "id": "H10",
+   "category": "Five strategies",
+   "canonical": "Which strategy has the biggest 2027 benefit?",
+   "paraphrases": [
+    "highest in-year saving option",
+    "best 2027 net"
+   ],
+   "entities": {
+    "criterion": "net_2027"
+   },
+   "metrics": "best option on one criterion",
+   "data": "strategy reconciliation",
+   "function": "strategy_best",
+   "params": {
+    "criterion": "net_2027"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "bar",
+   "evidence": [],
+   "limitations": "single criterion only",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Which strategy has the biggest 2027 benefit?",
+     "expect": "H10"
+    },
+    {
+     "q": "highest in-year saving option",
+     "expect": "H10"
+    },
+    {
+     "q": "best 2027 net",
+     "expect": "H10"
+    }
+   ]
+  },
+  {
+   "id": "H11",
+   "category": "Five strategies",
+   "canonical": "Which strategy has the most deadline buffer?",
+   "paraphrases": [
+    "most time slack",
+    "safest timeline option"
+   ],
+   "entities": {
+    "criterion": "buffer"
+   },
+   "metrics": "best option on one criterion",
+   "data": "strategy reconciliation",
+   "function": "strategy_best",
+   "params": {
+    "criterion": "buffer"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "bar",
+   "evidence": [],
+   "limitations": "single criterion only",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Which strategy has the most deadline buffer?",
+     "expect": "H11"
+    },
+    {
+     "q": "most time slack",
+     "expect": "H11"
+    },
+    {
+     "q": "safest timeline option",
+     "expect": "H11"
+    }
+   ]
+  },
+  {
+   "id": "H12",
+   "category": "Five strategies",
+   "canonical": "Which strategy has the lowest one-time cost?",
+   "paraphrases": [
+    "cheapest to implement",
+    "lowest transition cost option"
+   ],
+   "entities": {
+    "criterion": "one_time"
+   },
+   "metrics": "best option on one criterion",
+   "data": "strategy reconciliation",
+   "function": "strategy_best",
+   "params": {
+    "criterion": "one_time"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "bar",
+   "evidence": [],
+   "limitations": "single criterion only",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Which strategy has the lowest one-time cost?",
+     "expect": "H12"
+    },
+    {
+     "q": "cheapest to implement",
+     "expect": "H12"
+    },
+    {
+     "q": "lowest transition cost option",
+     "expect": "H12"
+    }
+   ]
+  },
+  {
+   "id": "H13",
+   "category": "Five strategies",
+   "canonical": "Compare option A with option C",
+   "paraphrases": [
+    "A versus C",
+    "radical vs differentiated",
+    "difference between A and C"
+   ],
+   "entities": {
+    "options": [
+     "A",
+     "C"
+    ]
+   },
+   "metrics": "two options side by side",
+   "data": "strategy reconciliation",
+   "function": "strategy_pair",
+   "params": {
+    "options": [
+     "A",
+     "C"
+    ]
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "table",
+   "evidence": [],
+   "limitations": "",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Compare option A with option C",
+     "expect": "H13"
+    },
+    {
+     "q": "A versus C",
+     "expect": "H13"
+    },
+    {
+     "q": "radical vs differentiated",
+     "expect": "H13"
+    },
+    {
+     "q": "difference between A and C",
+     "expect": "H13"
+    }
+   ]
+  },
+  {
+   "id": "H14",
+   "category": "Five strategies",
+   "canonical": "Compare option C with option D",
+   "paraphrases": [
+    "C versus D",
+    "differentiated vs AI-led"
+   ],
+   "entities": {
+    "options": [
+     "C",
+     "D"
+    ]
+   },
+   "metrics": "two options side by side",
+   "data": "strategy reconciliation",
+   "function": "strategy_pair",
+   "params": {
+    "options": [
+     "C",
+     "D"
+    ]
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "table",
+   "evidence": [],
+   "limitations": "",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Compare option C with option D",
+     "expect": "H14"
+    },
+    {
+     "q": "C versus D",
+     "expect": "H14"
+    },
+    {
+     "q": "differentiated vs AI-led",
+     "expect": "H14"
+    }
+   ]
+  },
+  {
+   "id": "H15",
+   "category": "Five strategies",
+   "canonical": "Compare option B with option C",
+   "paraphrases": [
+    "B versus C",
+    "people-first vs differentiated"
+   ],
+   "entities": {
+    "options": [
+     "B",
+     "C"
+    ]
+   },
+   "metrics": "two options side by side",
+   "data": "strategy reconciliation",
+   "function": "strategy_pair",
+   "params": {
+    "options": [
+     "B",
+     "C"
+    ]
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "table",
+   "evidence": [],
+   "limitations": "",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Compare option B with option C",
+     "expect": "H15"
+    },
+    {
+     "q": "B versus C",
+     "expect": "H15"
+    },
+    {
+     "q": "people-first vs differentiated",
+     "expect": "H15"
+    }
+   ]
+  },
+  {
+   "id": "H16",
+   "category": "Five strategies",
+   "canonical": "Show the strategy profiles",
+   "paraphrases": [
+    "radar chart of options",
+    "multi-criteria profile",
+    "strategy radar"
+   ],
+   "entities": {},
+   "metrics": "normalised profiles",
+   "data": "strategy reconciliation",
+   "function": "strategy_radar",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "radar",
+   "evidence": [],
+   "limitations": "unweighted axes",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Show the strategy profiles",
+     "expect": "H16"
+    },
+    {
+     "q": "radar chart of options",
+     "expect": "H16"
+    },
+    {
+     "q": "multi-criteria profile",
+     "expect": "H16"
+    },
+    {
+     "q": "strategy radar",
+     "expect": "H16"
+    }
+   ]
+  },
+  {
+   "id": "H17",
+   "category": "Five strategies",
+   "canonical": "Show the NPV vs risk trade-off",
+   "paraphrases": [
+    "value vs people trade-off",
+    "pareto frontier",
+    "efficient frontier of options",
+    "npv against exits"
+   ],
+   "entities": {},
+   "metrics": "NPV vs exits",
+   "data": "strategy reconciliation",
+   "function": "strategy_frontier",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "scatter",
+   "evidence": [],
+   "limitations": "",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Show the NPV vs risk trade-off",
+     "expect": "H17"
+    },
+    {
+     "q": "value vs people trade-off",
+     "expect": "H17"
+    },
+    {
+     "q": "pareto frontier",
+     "expect": "H17"
+    },
+    {
+     "q": "efficient frontier of options",
+     "expect": "H17"
+    },
+    {
+     "q": "npv against exits",
+     "expect": "H17"
+    }
+   ]
+  },
+  {
+   "id": "H18",
+   "category": "Five strategies",
+   "canonical": "How do the rankings change with different weights?",
+   "paraphrases": [
+    "weight sensitivity",
+    "does the winner change with weights",
+    "CFO weights vs CHRO weights",
+    "ranking by weight set"
+   ],
+   "entities": {},
+   "metrics": "ranking by weight set",
+   "data": "strategy reconciliation",
+   "function": "strategy_weights",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "heatmap",
+   "evidence": [
+    "DQ-01"
+   ],
+   "limitations": "weights are judgement",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "How do the rankings change with different weights?",
+     "expect": "H18"
+    },
+    {
+     "q": "weight sensitivity",
+     "expect": "H18"
+    },
+    {
+     "q": "does the winner change with weights",
+     "expect": "H18"
+    },
+    {
+     "q": "CFO weights vs CHRO weights",
+     "expect": "H18"
+    },
+    {
+     "q": "ranking by weight set",
+     "expect": "H18"
+    }
+   ]
+  },
+  {
+   "id": "H19",
+   "category": "Five strategies",
+   "canonical": "What do you recommend and why?",
+   "paraphrases": [
+    "which option should we choose",
+    "recommendation",
+    "which strategy should the CEO approve",
+    "what is the proposal"
+   ],
+   "entities": {},
+   "metrics": "memo proposal, conditions",
+   "data": "decision record",
+   "function": "recommendation",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "scatter",
+   "evidence": [
+    "DQ-01"
+   ],
+   "limitations": "OC decides",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What do you recommend and why?",
+     "expect": "H19"
+    },
+    {
+     "q": "which option should we choose",
+     "expect": "H19"
+    },
+    {
+     "q": "recommendation",
+     "expect": "H19"
+    },
+    {
+     "q": "which strategy should the CEO approve",
+     "expect": "H19"
+    },
+    {
+     "q": "what is the proposal",
+     "expect": "H19"
+    }
+   ]
+  },
+  {
+   "id": "H20",
+   "category": "Five strategies",
+   "canonical": "Which strategy cuts IRM the least?",
+   "paraphrases": [
+    "protect risk function option",
+    "IRM cut by option"
+   ],
+   "entities": {},
+   "metrics": "NPV, exits, risk, mandates by option",
+   "data": "strategy reconciliation",
+   "function": "strategy_compare",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "grouped+bar+heatmap",
+   "evidence": [
+    "FIN-08",
+    "DQ-01"
+   ],
+   "limitations": "shared baseline",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Which strategy cuts IRM the least?",
+     "expect": "H20"
+    },
+    {
+     "q": "protect risk function option",
+     "expect": "H20"
+    },
+    {
+     "q": "IRM cut by option",
+     "expect": "H20"
+    }
+   ]
+  },
+  {
+   "id": "I01",
+   "category": "Assignment & method",
+   "canonical": "List the assumptions",
+   "paraphrases": [
+    "assumption register",
+    "what assumptions are used",
+    "show the assumptions",
+    "given vs assumed"
+   ],
+   "entities": {},
+   "metrics": "register by provenance",
+   "data": "assumption register",
+   "function": "assumptions_overview",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "bar+table",
+   "evidence": [],
+   "limitations": "",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "List the assumptions",
+     "expect": "I01"
+    },
+    {
+     "q": "assumption register",
+     "expect": "I01"
+    },
+    {
+     "q": "what assumptions are used",
+     "expect": "I01"
+    },
+    {
+     "q": "show the assumptions",
+     "expect": "I01"
+    },
+    {
+     "q": "given vs assumed",
+     "expect": "I01"
+    }
+   ]
+  },
+  {
+   "id": "I02",
+   "category": "Assignment & method",
+   "canonical": "Which assumptions are given by the case?",
+   "paraphrases": [
+    "given facts",
+    "case facts",
+    "what was given"
+   ],
+   "entities": {
+    "tag": "GIVEN"
+   },
+   "metrics": "register by provenance",
+   "data": "assumption register",
+   "function": "assumptions_overview",
+   "params": {
+    "tag": "GIVEN"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "bar+table",
+   "evidence": [],
+   "limitations": "",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Which assumptions are given by the case?",
+     "expect": "I02"
+    },
+    {
+     "q": "given facts",
+     "expect": "I02"
+    },
+    {
+     "q": "case facts",
+     "expect": "I02"
+    },
+    {
+     "q": "what was given",
+     "expect": "I02"
+    }
+   ]
+  },
+  {
+   "id": "I03",
+   "category": "Assignment & method",
+   "canonical": "Which facts are unresolved?",
+   "paraphrases": [
+    "unresolved evidence",
+    "what could not be verified",
+    "missing facts",
+    "data gaps"
+   ],
+   "entities": {},
+   "metrics": "unresolved facts",
+   "data": "evidence base",
+   "function": "facts_unresolved",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "table",
+   "evidence": [
+    "U01",
+    "U07"
+   ],
+   "limitations": "",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Which facts are unresolved?",
+     "expect": "I03"
+    },
+    {
+     "q": "unresolved evidence",
+     "expect": "I03"
+    },
+    {
+     "q": "what could not be verified",
+     "expect": "I03"
+    },
+    {
+     "q": "missing facts",
+     "expect": "I03"
+    },
+    {
+     "q": "data gaps",
+     "expect": "I03"
+    }
+   ]
+  },
+  {
+   "id": "I04",
+   "category": "Assignment & method",
+   "canonical": "What public evidence is used?",
+   "paraphrases": [
+    "evidence base",
+    "public sources",
+    "what facts are verified",
+    "sec filings used"
+   ],
+   "entities": {},
+   "metrics": "facts by status",
+   "data": "evidence base",
+   "function": "facts_overview",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "none",
+   "evidence": [],
+   "limitations": "",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What public evidence is used?",
+     "expect": "I04"
+    },
+    {
+     "q": "evidence base",
+     "expect": "I04"
+    },
+    {
+     "q": "public sources",
+     "expect": "I04"
+    },
+    {
+     "q": "what facts are verified",
+     "expect": "I04"
+    },
+    {
+     "q": "sec filings used",
+     "expect": "I04"
+    }
+   ]
+  },
+  {
+   "id": "I05",
+   "category": "Assignment & method",
+   "canonical": "Explain the model",
+   "paraphrases": [
+    "how does the engine work",
+    "methodology",
+    "how was this calculated",
+    "model architecture"
+   ],
+   "entities": {},
+   "metrics": "pipeline, calc registry",
+   "data": "calc registry",
+   "function": "model_explain",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "table",
+   "evidence": [
+    "ORG-05",
+    "PPL-02",
+    "FIN-08"
+   ],
+   "limitations": "",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Explain the model",
+     "expect": "I05"
+    },
+    {
+     "q": "how does the engine work",
+     "expect": "I05"
+    },
+    {
+     "q": "methodology",
+     "expect": "I05"
+    },
+    {
+     "q": "how was this calculated",
+     "expect": "I05"
+    },
+    {
+     "q": "model architecture",
+     "expect": "I05"
+    }
+   ]
+  },
+  {
+   "id": "I06",
+   "category": "Assignment & method",
+   "canonical": "How does the Copilot work?",
+   "paraphrases": [
+    "how do you answer",
+    "are you an LLM",
+    "do you use Qwen",
+    "what model are you"
+   ],
+   "entities": {},
+   "metrics": "pipeline description",
+   "data": "this module",
+   "function": "copilot_explain",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "none",
+   "evidence": [],
+   "limitations": "",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "How does the Copilot work?",
+     "expect": "I06"
+    },
+    {
+     "q": "how do you answer",
+     "expect": "I06"
+    },
+    {
+     "q": "are you an LLM",
+     "expect": "I06"
+    },
+    {
+     "q": "do you use Qwen",
+     "expect": "I06"
+    },
+    {
+     "q": "what model are you",
+     "expect": "I06"
+    }
+   ]
+  },
+  {
+   "id": "I07",
+   "category": "Assignment & method",
+   "canonical": "What is G-COMPX?",
+   "paraphrases": [
+    "manager pay multiple",
+    "manager compensation assumption"
+   ],
+   "entities": {
+    "id": "G-COMPX"
+   },
+   "metrics": "one register item",
+   "data": "assumption register",
+   "function": "assumption_detail",
+   "params": {
+    "id": "G-COMPX"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "none",
+   "evidence": [],
+   "limitations": "",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What is G-COMPX?",
+     "expect": "I07"
+    },
+    {
+     "q": "manager pay multiple",
+     "expect": "I07"
+    },
+    {
+     "q": "manager compensation assumption",
+     "expect": "I07"
+    }
+   ]
+  },
+  {
+   "id": "I08",
+   "category": "Assignment & method",
+   "canonical": "What is the redeployment assumption?",
+   "paraphrases": [
+    "G-REDEP",
+    "historical redeployment rate"
+   ],
+   "entities": {
+    "id": "G-REDEP"
+   },
+   "metrics": "one register item",
+   "data": "assumption register",
+   "function": "assumption_detail",
+   "params": {
+    "id": "G-REDEP"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "none",
+   "evidence": [],
+   "limitations": "",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What is the redeployment assumption?",
+     "expect": "I08"
+    },
+    {
+     "q": "G-REDEP",
+     "expect": "I08"
+    },
+    {
+     "q": "historical redeployment rate",
+     "expect": "I08"
+    }
+   ]
+  },
+  {
+   "id": "I09",
+   "category": "Assignment & method",
+   "canonical": "Which assumptions are researched?",
+   "paraphrases": [
+    "researched values",
+    "public research inputs"
+   ],
+   "entities": {
+    "tag": "RESEARCHED"
+   },
+   "metrics": "register by provenance",
+   "data": "assumption register",
+   "function": "assumptions_overview",
+   "params": {
+    "tag": "RESEARCHED"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "bar+table",
+   "evidence": [],
+   "limitations": "",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "Which assumptions are researched?",
+     "expect": "I09"
+    },
+    {
+     "q": "researched values",
+     "expect": "I09"
+    },
+    {
+     "q": "public research inputs",
+     "expect": "I09"
+    }
+   ]
+  },
+  {
+   "id": "I10",
+   "category": "Assignment & method",
+   "canonical": "How is fairness tested?",
+   "paraphrases": [
+    "explain FAIR-01",
+    "impact ratio formula"
+   ],
+   "entities": {
+    "id": "FAIR-01"
+   },
+   "metrics": "formula",
+   "data": "calc registry",
+   "function": "calc_explain",
+   "params": {
+    "id": "FAIR-01"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "none",
+   "evidence": [],
+   "limitations": "",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "How is fairness tested?",
+     "expect": "I10"
+    },
+    {
+     "q": "explain FAIR-01",
+     "expect": "I10"
+    },
+    {
+     "q": "impact ratio formula",
+     "expect": "I10"
+    }
+   ]
+  },
+  {
+   "id": "I11",
+   "category": "Assignment & method",
+   "canonical": "How is the critical path calculated?",
+   "paraphrases": [
+    "explain DQ-02",
+    "critical path method"
+   ],
+   "entities": {
+    "id": "DQ-02"
+   },
+   "metrics": "formula",
+   "data": "calc registry",
+   "function": "calc_explain",
+   "params": {
+    "id": "DQ-02"
+   },
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "none",
+   "evidence": [],
+   "limitations": "",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "How is the critical path calculated?",
+     "expect": "I11"
+    },
+    {
+     "q": "explain DQ-02",
+     "expect": "I11"
+    },
+    {
+     "q": "critical path method",
+     "expect": "I11"
+    }
+   ]
+  },
+  {
+   "id": "I12",
+   "category": "Assignment & method",
+   "canonical": "What is the median employee's pay?",
+   "paraphrases": [
+    "F14",
+    "median compensation"
+   ],
+   "entities": {},
+   "metrics": "facts by status",
+   "data": "evidence base",
+   "function": "facts_overview",
+   "params": {},
+   "output_schema": [
+    "direct",
+    "findings",
+    "reasoning",
+    "numbers",
+    "visuals",
+    "evidence",
+    "assumptions",
+    "limitations",
+    "consequences",
+    "follow_ups"
+   ],
+   "visualization": "none",
+   "evidence": [],
+   "limitations": "",
+   "follow_ups": [],
+   "test_cases": [
+    {
+     "q": "What is the median employee's pay?",
+     "expect": "I12"
+    },
+    {
+     "q": "F14",
+     "expect": "I12"
+    },
+    {
+     "q": "median compensation",
+     "expect": "I12"
+    }
+   ]
+  }
+ ]
+}

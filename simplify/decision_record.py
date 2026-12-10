@@ -35,7 +35,7 @@ def overrides() -> dict:
 
 def summary() -> dict:
     rec = os.path.join(ROOT, "outputs", "strategy_reconciliation.json")
-    rc = json.load(open(rec)) if os.path.exists(rec) else None
+    rc = json.load(open(rec, encoding="utf-8")) if os.path.exists(rec) else None
     row = next((o for o in (rc or {}).get("options", []) if o["key"] == PROPOSAL["option"]), None)
     return dict(PROPOSAL, overrides=overrides(), engine=E.MODEL_VERSION, params=A.PARAM_VERSION,
                 scenario_id=row["scenario_id"] if row else None,

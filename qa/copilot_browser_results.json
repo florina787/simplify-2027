@@ -1,0 +1,115 @@
+{
+ "results": [
+  {
+   "name": "desktop: welcome screen",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: \"Hi\" answered",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: \"Explain this page\" answered",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "CFO answer has denominator comparison",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "CFO answer renders a Plotly chart",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "CFO answer shows evidence chips",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Table view toggle shows accessible table",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Strategy comparison renders 3 visuals",
+   "pass": true,
+   "detail": "3"
+  },
+  {
+   "name": "Follow-up \"what about option D?\" uses context",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Multi-part question answered in 2 parts",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Individual selection request refused",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Out-of-scope declined",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Savings bridge chart",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Context panel shows health",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Context panel shows route",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "History lists the conversation",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "dock on Finance: \"Hi\"",
+   "pass": true,
+   "detail": "Hello. I'm the Simplify 2027 Decision Copilot. Ask me about the board mandates, "
+  },
+  {
+   "name": "dock on Finance: \"Explain this page\"",
+   "pass": true,
+   "detail": "The bridge separates realised cash, cost avoidance, recurring and one-time costs"
+  },
+  {
+   "name": "mobile: welcome screen",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile: \"Hi\" answered",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile: \"Explain this page\" answered",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "no page errors / 5xx",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "errors": []
+}

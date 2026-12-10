@@ -15,9 +15,23 @@ _lock = threading.RLock()
 _cache: "OrderedDict[str, E.Result]" = OrderedDict()
 
 
+_wal: set = set()
+
+
 def _db():
-    os.makedirs(B.DATA, exist_ok=True)
-    c = sqlite3.connect(DB, check_same_thread=False)
+    """SQLite connection. Fresh-database defect (found by the Copilot browser test): the startup warm-up threads and
+    request handlers write concurrently; without a busy timeout the loser failed at once with 'database is locked'
+    and the request returned 500 (audit rows are written on every chat message). WAL lets readers and one writer
+    proceed together; the 30 s busy timeout makes a writer wait for the lock instead of failing."""
+    os.makedirs(os.path.dirname(os.path.abspath(DB)), exist_ok=True)
+    c = sqlite3.connect(DB, check_same_thread=False, timeout=30)
+    c.execute("pragma busy_timeout = 30000")
+    if DB not in _wal:
+        try:
+            c.execute("pragma journal_mode = wal")
+            _wal.add(DB)
+        except sqlite3.OperationalError:
+            pass  # another connection holds the lock; WAL is set by the next one
     c.execute("""create table if not exists scenarios(id text primary key, name text, owner text, created text,
                  baseline_id text, param_version text, model_version text, params_hash text, overrides text, summary text)""")
     c.execute("create table if not exists newinfo(id text primary key, created text, text text, overrides text, before_id text, after_id text, note text)")
@@ -242,10 +256,10 @@ def export_csvs(overrides: dict | None = None) -> dict:
     b["contingent"].to_csv(os.path.join(EXPORT, "contingent_workers.csv"), index=False)
     cur[["employee_id", "manager_id"]].rename(columns={"employee_id": "target", "manager_id": "source"}).to_csv(os.path.join(EXPORT, "org_graph_current_edges.csv"), index=False)
     fut[["employee_id", "manager_id"]].rename(columns={"employee_id": "target", "manager_id": "source"}).to_csv(os.path.join(EXPORT, "org_graph_future_edges.csv"), index=False)
-    with open(os.path.join(EXPORT, "scenario_config.json"), "w") as f:
+    with open(os.path.join(EXPORT, "scenario_config.json"), "w", encoding="utf-8") as f:
         json.dump(dict(scenario_id=sid, baseline_id=r.summary["baseline_id"], param_version=A.PARAM_VERSION, model_version=E.MODEL_VERSION,
                        seed=r.summary["params"]["seed"], overrides=overrides or {}, params=r.summary["params"]), f, indent=1, default=str)
-    with open(os.path.join(EXPORT, "scenario_results.json"), "w") as f:
+    with open(os.path.join(EXPORT, "scenario_results.json"), "w", encoding="utf-8") as f:
         json.dump({k: v for k, v in r.summary.items() if k not in ("twin",)}, f, indent=1, default=str)
     r.cashflows.to_csv(os.path.join(EXPORT, "cashflows_monthly.csv"))
     from . import compliance as _C

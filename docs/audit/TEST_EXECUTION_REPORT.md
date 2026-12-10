@@ -2,7 +2,7 @@
 
 Run on 10 Dec 2026, Python 3.13.18, pytest 9.1.1, Linux container. Command: `python -m pytest -q`.
 
-**Result: 81 passed, 0 failed, 0 skipped. Run time 154 s.** (58 before the QA campaign; 23 regression tests added for the defects it and the fresh-install sweep found.) There were 10 warnings, all `datetime.utcnow()` deprecation notices.
+**Result: 113 passed, 0 failed, 0 skipped. Run time 162 s.** (58 before the QA campaign; 23 regression tests added for the defects it and the fresh-install sweep found; 32 added with the Decision Copilot rebuild, `tests/test_copilot_intel.py`.) Warnings are `datetime.utcnow()` deprecation notices only.
 
 ## Suites
 

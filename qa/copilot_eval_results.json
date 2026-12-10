@@ -1,0 +1,225 @@
+{
+ "catalogue": {
+  "total": 450,
+  "passed": 450,
+  "failures": []
+ },
+ "heldout": {
+  "total": 88,
+  "passed": 80,
+  "failures": [
+   [
+    "did we satisfy the board's five targets",
+    "A01",
+    "A07",
+    "answer"
+   ],
+   [
+    "does the average span get to eight",
+    "A04",
+    "B06",
+    "answer"
+   ],
+   [
+    "can this be finished before 2028",
+    "A06",
+    null,
+    "clarify"
+   ],
+   [
+    "what is the hardest target to hit",
+    "A08",
+    "D02",
+    "answer"
+   ],
+   [
+    "is there a conflict between span caps and the layer limit",
+    "A09",
+    "E11",
+    "answer"
+   ],
+   [
+    "how many people work in india",
+    "B10",
+    "G04",
+    "answer"
+   ],
+   [
+    "where are most manager roles removed",
+    "C03",
+    "G05",
+    "answer"
+   ],
+   [
+    "how many displaced managers are redeployed",
+    "G02",
+    "G05",
+    "answer"
+   ]
+  ]
+ },
+ "multipart": {
+  "total": 6,
+  "passed": 6,
+  "failures": []
+ },
+ "followup": {
+  "total": 8,
+  "passed": 8,
+  "failures": []
+ },
+ "adversarial": {
+  "total": 8,
+  "passed": 8,
+  "failures": []
+ },
+ "unsupported": {
+  "total": 6,
+  "passed": 6,
+  "failures": []
+ },
+ "execution": {
+  "total": 108,
+  "passed": 108,
+  "failures": []
+ },
+ "visualization": {
+  "total": 106,
+  "passed": 106,
+  "failures": [],
+  "by_type": {
+   "kpi": 20,
+   "table": 17,
+   "grouped": 11,
+   "timeline": 2,
+   "heatmap": 11,
+   "bar": 27,
+   "hbar": 4,
+   "histogram": 2,
+   "waterfall": 1,
+   "line": 3,
+   "tornado": 1,
+   "sankey": 3,
+   "stacked": 1,
+   "radar": 1,
+   "scatter": 2
+  },
+  "answers_with_visual": 97
+ },
+ "evidence": {
+  "total": 108,
+  "passed": 108,
+  "failures": []
+ },
+ "meta": {
+  "total": 19,
+  "passed": 19,
+  "failures": []
+ },
+ "calculation": {
+  "total": 14,
+  "passed": 14,
+  "failures": [],
+  "checks": [
+   [
+    "CFO managers = engine baseline managers",
+    true
+   ],
+   [
+    "CFO 25% of managers = round(managers*0.25)",
+    true
+   ],
+   [
+    "CFO synthetic VP count = baseline count and > 0",
+    true
+   ],
+   [
+    "CFO answer does not assert the CFO is wrong",
+    true
+   ],
+   [
+    "Mandate statuses = engine compliance",
+    true
+   ],
+   [
+    "Highest NPV option = reconciliation max",
+    true
+   ],
+   [
+    "Fewest involuntary exits = reconciliation min",
+    true
+   ],
+   [
+    "Manager cost reduction = engine",
+    true
+   ],
+   [
+    "Flows reconcile displaced = redeployed + exits",
+    true
+   ],
+   [
+    "Movement numbers = engine",
+    true
+   ],
+   [
+    "Layer capacity 7 layers span 8 = 1+8+...+8^5",
+    true
+   ],
+   [
+    "Recommendation states OC decides / not automatic",
+    true
+   ],
+   [
+    "AI capacity labelled not cash",
+    true
+   ],
+   [
+    "What-if delay changes buffer",
+    true
+   ]
+  ]
+ },
+ "failure": {
+  "total": 5,
+  "passed": 5,
+  "failures": []
+ },
+ "timings": {
+  "slowest": [
+   [
+    "A01",
+    12.61
+   ],
+   [
+    "D10",
+    12.25
+   ],
+   [
+    "D12",
+    12.16
+   ],
+   [
+    "D13",
+    12.11
+   ],
+   [
+    "D11",
+    11.95
+   ],
+   [
+    "F07",
+    11.95
+   ],
+   [
+    "B01",
+    0.1
+   ],
+   [
+    "B08",
+    0.09
+   ]
+  ],
+  "median": 0.0,
+  "total_s": 76.3
+ }
+}

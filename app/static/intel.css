@@ -1,0 +1,49 @@
+/* Decision Copilot answers (dock and full page). Colours inherit from the container so answers read on light and dark surfaces. */
+.ia { font-size: 13.5px; line-height: 1.6; }
+.ia + .ia { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(127,127,127,.25); }
+.ia h5 { margin: 12px 0 4px; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; opacity: .7; }
+.ia ul { margin: 0; padding-left: 18px; } .ia li { margin: 3px 0; }
+.ia .idir { margin: 0 0 6px; font-size: 1.04em; font-weight: 500; }
+.ia .ipq { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .65; margin-bottom: 4px; }
+.ia .ikind { display: inline-block; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; opacity: .75; margin-bottom: 6px; }
+.ia .ikind.k-degraded { color: #e07a5f; opacity: 1; } .ia .ikind.k-refused { color: #b7a4ff; opacity: 1; }
+.ia details { margin-top: 10px; border: 1px solid rgba(127,127,127,.28); border-radius: 12px; padding: 0 12px; }
+.ia details summary { cursor: pointer; padding: 8px 0; font-size: 12.5px; opacity: .85; }
+.ia details[open] { padding-bottom: 10px; }
+.ia table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.ia th, .ia td { text-align: left; padding: 5px 8px; border-top: 1px solid rgba(127,127,127,.22); vertical-align: top; }
+.ia .tag { display: inline-block; font-size: 9.5px; letter-spacing: .08em; padding: 1px 6px; border-radius: 6px; color: var(--c); border: 1px solid var(--c); }
+.ia .iev { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .ia .iev h5 { width: 100%; }
+.ia .ichip { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(127,127,127,.35); }
+.ia .ichip i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); } .ia .ichip em { font-style: normal; font-size: 9.5px; opacity: .6; }
+.ia .ichip:hover { border-color: #d4af6a; }
+.ia .imeta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.ia .imeta span { font-size: 10.5px; opacity: .7; border: 1px solid rgba(127,127,127,.3); border-radius: 999px; padding: 2px 8px; }
+.ia .imeta .err { color: #e07a5f; opacity: 1; border-color: #e07a5f; }
+.ia .ifu { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.ia .ifu button, .ia .imore { all: unset; cursor: pointer; font-size: 12px; padding: 4px 11px; border-radius: 999px; border: 1px solid rgba(212,175,106,.55); color: inherit; }
+.ia .ifu button:hover, .ia .imore:hover { background: rgba(212,175,106,.14); }
+.ia .ifu button:focus-visible, .ia .imore:focus-visible, .iv .ivt:focus-visible { outline: 2px solid #d4af6a; outline-offset: 2px; }
+.iv { margin: 12px 0; border: 1px solid rgba(127,127,127,.28); border-radius: 14px; padding: 10px 12px 8px; background: rgba(127,127,127,.05); }
+.iv figcaption { display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
+.iv figcaption .u { font-size: 10.5px; opacity: .6; }
+.iv .ivt { all: unset; cursor: pointer; margin-left: auto; font-size: 10.5px; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(127,127,127,.4); }
+.iv .ivc { min-height: 60px; } .iv .iva { max-height: 320px; overflow: auto; margin-top: 6px; }
+.iv .ivm { font-size: 10.5px; opacity: .62; margin-top: 4px; }
+.iv .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 8px; }
+.iv .ik { border: 1px solid rgba(127,127,127,.25); border-radius: 12px; padding: 10px; }
+.iv .ik small { display: block; font-size: 10.5px; opacity: .7; } .iv .ik .v { font-size: 19px; font-weight: 600; margin: 2px 0 4px; }
+.iv .ik .ref { font-size: 10px; margin-left: 6px; opacity: .8; cursor: pointer; text-decoration: underline dotted; }
+.iv .itab { max-height: 340px; overflow: auto; margin-top: 6px; }
+.reveal { animation: iarev .45s cubic-bezier(.22,.61,.36,1) both; }
+@keyframes iarev { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+body.rm .reveal { animation: none; }
+/* full-page Copilot extras */
+.cp .ia { font-size: 14.5px; } .cp .iv { background: #0f0f13; border-color: var(--line); }
+.cp .st-ok { color: #9bc995; } .cp .st-degraded, .cp .st-warming, .cp .st-idle { color: #e0a85f; } .cp .st-error { color: #e07a5f; } .cp .st-unavailable { color: var(--ink3); }
+.cp-ctx select { background: #1a1a20; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 2px 4px; font-size: 11.5px; }
+.cp-ctx .cpcat { border: 0; margin: 2px 0; } .cp-ctx .cpcat summary { cursor: pointer; padding: 4px 0; color: var(--ink); }
+.cp-ctx .cpcat button { all: unset; cursor: pointer; display: block; font-size: 11.5px; color: var(--ink2); padding: 3px 0 3px 10px; border-left: 1px solid var(--line); }
+.cp-ctx .cpcat button:hover { color: var(--gold2); }
+.cp-hint label { display: block; margin-bottom: 3px; color: var(--ink2); }
+.cp-q, .cp-body { overflow-wrap: anywhere; }

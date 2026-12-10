@@ -324,7 +324,7 @@ def models() -> dict:
     for f in ("qwen_comparison.json",):
         p = os.path.join(ROOT, "data", "benchmarks", f)
         if os.path.exists(p):
-            bench = json.load(open(p))
+            bench = json.load(open(p, encoding="utf-8"))
     deps = {d["id"]: d for d in dependencies()}
     o, g = llm.Ollama(), llm.Gemini()
     cop = copilot()
@@ -371,7 +371,7 @@ def rag_view() -> dict:
         seen[h] = d["id"]
     # retrieval latency + recall measured now on the benchmark questions that expect a specific citation or value
     p = os.path.join(ROOT, "data", "benchmarks", "qwen_50_questions.json")
-    qs = json.load(open(p))["questions"] if os.path.exists(p) else []
+    qs = json.load(open(p, encoding="utf-8"))["questions"] if os.path.exists(p) else []
     lat, hit, n = [], 0, 0
     for q in qs:
         t = time.perf_counter(); hs = idx.search(q["question"], 6); lat.append((time.perf_counter() - t) * 1000)
