@@ -63,14 +63,13 @@ def redeploy(displaced: pd.DataFrame, opens: pd.DataFrame, rate: float) -> tuple
     vacancies preferred (-0.5). Countries must match (no relocation assumed)."""
     sup = displaced.groupby(["unit", "job_family", "country"]).size().rename("n").reset_index()
     dem = opens.copy()
-    pairs = []
-    for i, s in sup.iterrows():
-        cand = dem[dem.country == s.country]
-        for j, d in cand.iterrows():
-            cost = (d.unit != s.unit) * 1.0 + (d.job_family != s.job_family) * 2.0 - (d.kind == "Manager vacancy") * 0.5
-            if d.unit != s.unit and d.job_family != s.job_family:
-                continue  # neither unit nor family match: not eligible
-            pairs.append((i, j, cost))
+    # Candidate pairs (supply cohort i, opening j) in the same country, built with one join instead of a nested row loop.
+    # Same pairs, same (i, j) order and same costs as before, so the optimiser sees an identical problem.
+    m = sup.reset_index().rename(columns={"index": "i"}).merge(
+        dem.reset_index().rename(columns={"index": "j"}), on="country", suffixes=("_s", "_d"))
+    m = m[(m.unit_s == m.unit_d) | (m.job_family_s == m.job_family_d)].sort_values(["i", "j"])  # neither matches: not eligible
+    pc_arr = ((m.unit_d != m.unit_s) * 1.0 + (m.job_family_d != m.job_family_s) * 2.0 - (m.kind == "Manager vacancy") * 0.5).to_numpy()
+    pairs = list(zip(m.i.tolist(), m.j.tolist(), pc_arr.tolist()))
     cap = int(np.floor(rate * len(displaced)))
     info = dict(displaced=len(displaced), cap_by_rate=cap, openings=int(dem.openings.sum()))
     if not pairs or cap == 0:
@@ -78,14 +77,14 @@ def redeploy(displaced: pd.DataFrame, opens: pd.DataFrame, rate: float) -> tuple
         return pd.DataFrame(columns=["unit", "job_family", "country", "to_unit", "to_family", "kind", "n"]), info
     P = len(pairs)
     c = np.array([10 - pc for _, _, pc in pairs])  # maximise value -> minimise -value
+    pi = np.array([a for a, _, _ in pairs]); pj = np.array([bb for _, bb, _ in pairs])
     A, b = [], []
     for i in sup.index:
-        row = np.zeros(P); row[[k for k, (a, _, _) in enumerate(pairs) if a == i]] = 1
-        A.append(row); b.append(sup.loc[i, "n"])
+        A.append((pi == i).astype(float)); b.append(sup.loc[i, "n"])
     for j in dem.index:
-        idx = [k for k, (_, bb, _) in enumerate(pairs) if bb == j]
-        if idx:
-            row = np.zeros(P); row[idx] = 1; A.append(row); b.append(dem.loc[j, "openings"])
+        row = (pj == j)
+        if row.any():
+            A.append(row.astype(float)); b.append(dem.loc[j, "openings"])
     A_ub = np.array(A); b_ub = np.array(b, float)
     r0 = linprog(-c, A_ub=A_ub, b_ub=b_ub, bounds=(0, None), method="highs")
     info["max_feasible"] = int(round(-(-r0.fun) / 10)) if r0.success else 0
@@ -109,10 +108,20 @@ def assign_redeployed(displaced: pd.DataFrame, flows: pd.DataFrame) -> pd.DataFr
     d = displaced.copy()
     d["score"] = d.performance.map(RATING) + d.critical_skill * 0.5 - d.employee_id.str[1:].astype(int) * 1e-9
     d["to_unit"] = ""; d["to_family"] = ""; d["to_kind"] = ""; d["opening_cost"] = np.nan
-    for _, f in flows.iterrows():
-        pool = d[(d.unit == f.unit) & (d.job_family == f.job_family) & (d.country == f.country) & (d.to_unit == "")]
-        pick = pool.sort_values("score", ascending=False).index[:int(f.n)]
-        d.loc[pick, ["to_unit", "to_family", "to_kind", "opening_cost"]] = [f.to_unit, f.to_family, f.kind, f.opening_cost]
+    # Each (unit, family, country) pool is sorted by score once; a flow takes the next n people not yet assigned.
+    # Identical picks to filtering and re-sorting per flow (scores are unique via the id tie-break), ~20x faster.
+    order = {k: list(g.sort_values("score", ascending=False).index) for k, g in d.groupby(["unit", "job_family", "country"], sort=False)}
+    nxt = dict.fromkeys(order, 0)
+    cols = ["to_unit", "to_family", "to_kind", "opening_cost"]
+    picks, vals = [], []
+    for f in flows.itertuples(index=False):
+        k = (f.unit, f.job_family, f.country)
+        if k not in order:
+            continue
+        i = nxt[k]; take = order[k][i:i + int(f.n)]; nxt[k] = i + len(take)
+        picks += take; vals += [[f.to_unit, f.to_family, f.kind, f.opening_cost]] * len(take)
+    if picks:
+        d.loc[picks, cols] = pd.DataFrame(vals, index=picks, columns=cols).astype({"opening_cost": float})
     return d
 
 

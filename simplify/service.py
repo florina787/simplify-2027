@@ -2,7 +2,7 @@
 Mode, comparisons and exports. The API and the report generators both call this
 module, so every page and every document shows the same numbers."""
 from __future__ import annotations
-import datetime as dt, json, os, sqlite3, threading, uuid
+import datetime as dt, json, os, sqlite3, threading, time, uuid
 from collections import OrderedDict
 import numpy as np
 import pandas as pd
@@ -12,6 +12,38 @@ from . import engine as E, decisions as DC, assumptions as A, baseline as B, ai_
 DB = os.environ.get("SIMPLIFY_DB") or os.path.join(B.DATA, "app.db")
 EXPORT = os.environ.get("SIMPLIFY_EXPORT_DIR") or os.path.join(os.path.dirname(B.DATA), "outputs")
 _lock = threading.RLock()
+# Priority: start-up warm-up runs are "background"; they yield whenever a user request is waiting for the engine,
+# so a user's question never queues behind several pre-computations.
+_tls = threading.local()
+_waiting = 0
+_wlock = threading.Lock()
+
+
+class background:
+    """with S.background(): ...  marks engine runs on this thread as low priority (warm-up)."""
+    def __enter__(self):
+        _tls.bg = True
+    def __exit__(self, *a):
+        _tls.bg = False
+
+
+def _acquire():
+    global _waiting
+    if getattr(_tls, "bg", False):
+        while True:
+            while _waiting:
+                time.sleep(0.05)
+            _lock.acquire()
+            if not _waiting:
+                return
+            _lock.release()  # a user request arrived meanwhile: let it go first
+    with _wlock:
+        _waiting += 1
+    try:
+        _lock.acquire()
+    finally:
+        with _wlock:
+            _waiting -= 1
 _cache: "OrderedDict[str, E.Result]" = OrderedDict()
 
 
@@ -50,7 +82,8 @@ def run(overrides: dict | None = None, name: str | None = None, owner: str = "lo
     V.validate_overrides(overrides)  # QA defect D-04: reject unknown / mistyped / out-of-range parameters
     p = E.merge_params(overrides)
     h = E.params_hash(p)
-    with _lock:
+    _acquire()
+    try:
         if h in _cache:
             _cache.move_to_end(h)
             res = _cache[h]
@@ -59,6 +92,8 @@ def run(overrides: dict | None = None, name: str | None = None, owner: str = "lo
             _cache[h] = res
             while len(_cache) > 12:
                 _cache.popitem(last=False)
+    finally:
+        _lock.release()
     sid = f"SC-{h}"
     if save:
         with _lock:
@@ -71,6 +106,59 @@ def run(overrides: dict | None = None, name: str | None = None, owner: str = "lo
             c.commit()
         audit("run_scenario", json.dumps(dict(id=sid, overrides=overrides or {}), default=str))
     return sid, res
+
+
+def _compute(overrides: dict | None):
+    """Worker-process entry point for prewarm(): one deterministic engine run."""
+    return E.run(overrides)
+
+
+def prewarm(overrides_list: list, on_each=None) -> int:
+    """Pre-compute scenarios in a separate worker process, so start-up warm-up does not compete with users for CPU.
+    Results are identical to in-process runs (same deterministic engine, same seed) and go into the same cache.
+    Falls back to low-priority in-process runs if a worker process cannot be started. Returns the number computed."""
+    seen, todo = set(), []
+    for ov in overrides_list:
+        V_ok = True
+        try:
+            from . import validate as V
+            V.validate_overrides(ov)
+        except Exception:
+            V_ok = False
+        h = E.params_hash(E.merge_params(ov))
+        if V_ok and h not in seen:
+            seen.add(h); todo.append((h, ov))
+    done = 0
+
+    def _store(h, res):
+        _acquire()
+        try:
+            if h not in _cache:
+                _cache[h] = res
+                while len(_cache) > 12:
+                    _cache.popitem(last=False)
+        finally:
+            _lock.release()
+
+    try:
+        import multiprocessing as mp
+        from concurrent.futures import ProcessPoolExecutor
+        with ProcessPoolExecutor(max_workers=1, mp_context=mp.get_context("spawn")) as ex:
+            futs = [(h, ov, ex.submit(_compute, ov)) for h, ov in todo if h not in _cache]
+            for i, (h, ov, f) in enumerate(futs):
+                _store(h, f.result())
+                done += 1
+                if on_each:
+                    on_each(i, ov)
+        return done
+    except Exception:
+        pass
+    with background():
+        for i, (h, ov) in enumerate(todo[done:]):
+            run(ov, save=False); done += 1
+            if on_each:
+                on_each(i, ov)
+    return done
 
 
 def get_saved(sid: str) -> dict | None:

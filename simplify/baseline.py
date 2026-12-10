@@ -37,7 +37,15 @@ def load(headcount: int | None = None, seed: int = 2027) -> dict:
         cont = G.contingent_workers(df, seed)
         df.to_parquet(path, index=False)
         cont.to_parquet(cpath, index=False)
+    # Performance: pandas' Arrow-backed strings make isin/filter on 194k employee ids ~10x slower than plain
+    # Python strings. Same values, different storage, so every result is unchanged (checked field by field).
+    df = _plain_strings(df); cont = _plain_strings(cont)
     return dict(id=bid, df=df, contingent=cont, headcount=headcount, seed=seed)
+
+
+def _plain_strings(df: pd.DataFrame) -> pd.DataFrame:
+    cols = [c for c in df.columns if pd.api.types.is_string_dtype(df[c].dtype) and df[c].dtype != object]
+    return df.astype({c: object for c in cols}) if cols else df
 
 
 def unit_stats(df: pd.DataFrame) -> pd.DataFrame:

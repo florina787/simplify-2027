@@ -23,7 +23,7 @@ Notes:
 - `catalogue` routes the router's own examples (an upper bound, not generalisation). `heldout` phrasings were written separately and are the honest routing measure.
 - `unsupported` passes when the Copilot declines or asks to clarify rather than answering with numbers.
 - Visual types produced: {'kpi': 20, 'table': 17, 'grouped': 11, 'timeline': 2, 'heatmap': 11, 'bar': 27, 'hbar': 4, 'histogram': 2, 'waterfall': 1, 'line': 3, 'tornado': 1, 'sankey': 3, 'stacked': 1, 'radar': 1, 'scatter': 2}
-- Median time per executed question: 0.0 s; slowest: [('A01', 12.61), ('D10', 12.25), ('D12', 12.16), ('D13', 12.11), ('D11', 11.95)] (what-ifs run full engine scenarios). Total run 76.3 s.
+- Median time per executed question: 0.0 s; slowest: [('D12', 4.51), ('A01', 4.39), ('D10', 4.25), ('D11', 4.23), ('D13', 4.23)] (what-ifs run full engine scenarios). Total run 29.3 s.
 
 ## Failures: heldout
 

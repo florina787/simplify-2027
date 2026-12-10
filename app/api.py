@@ -395,11 +395,38 @@ def strategy(weights: str = "{}"):
 
 @app.on_event("startup")
 def _warm():
+    """Warm the scenarios users open first: the reference (Copilot, most pages), the five strategy options and the
+    default War Room. They are computed in a separate worker process (S.prewarm), so the server stays responsive.
+    Only the in-memory cache is filled; named scenarios are saved by the same code paths as before."""
     import threading
-    from simplify import strategy as ST
-    threading.Thread(target=ST.options_cached, daemon=True).start()
+    from simplify import strategy as ST, decisions as DCS
     from simplify.intel import kb
-    kb.warm()
+
+    def _go():
+        kb.STATE["engine"]["status"] = "warming"
+        try:
+            from simplify.intel import copilot as CP
+            CP.ask("Hi", {}, page="lab")      # builds the question index (no engine, nothing stored)
+        except Exception:
+            pass
+        ref = kb.reference_overrides()
+        wanted = [ref] + [o["overrides"] for o in ST.OPTIONS.values()]
+        try:
+            s1 = next(x for x in DCS.WAR_ROOM if x["id"] == "S1")
+            wanted += [{}] + [o["params"] for o in s1["options"] if isinstance(o.get("params"), dict)]
+        except Exception:
+            pass
+        try:
+            S.prewarm(wanted, on_each=lambda i, ov: kb.summary() if i == 0 else None)
+        except Exception:
+            logging.getLogger("simplify.api").warning("prewarm skipped")
+        try:
+            kb.summary()                      # marks the engine ready (cache hit)
+            with S.background():
+                ST.options_cached()           # cache hits; saves the named option scenarios as before
+        except Exception:
+            logging.getLogger("simplify.api").warning("option warm-up skipped")
+    threading.Thread(target=_go, daemon=True).start()
 
 
 # ----------------------------------------------------------------------------- bottleneck radar

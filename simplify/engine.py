@@ -77,6 +77,16 @@ def _twin(df: pd.DataFrame) -> dict:
     return dict(nodes=nodes.to_dict("records"), edges=edges.to_dict("records"))
 
 
+_TWIN_BASE: dict = {}
+
+
+def _twin_baseline(bid: str, df: pd.DataFrame) -> dict:
+    """The baseline twin depends only on the baseline, so it is computed once per baseline id (a copy is returned)."""
+    if bid not in _TWIN_BASE:
+        _TWIN_BASE[bid] = _twin(df)
+    return copy.deepcopy(_TWIN_BASE[bid])
+
+
 def run(overrides: dict | None = None, monte_carlo: bool = True, mc_n: int = 600) -> Result:
     t0 = time.time()
     p = merge_params(overrides)
@@ -130,14 +140,15 @@ def run(overrides: dict | None = None, monte_carlo: bool = True, mc_n: int = 600
     newmgr = {}
     keep_ids = set(df.employee_id[keep])
     struct_exempt = set(p.get("exempt_structure", []))
+    df_keep = df.employee_id.isin(keep_ids); fut_keep = fut.employee_id.isin(keep_ids)  # computed once, not per unit
     for u in A.UNIT_KEYS:
         ud = fut[fut.unit == u]
         if u == "AUDIT" or u in struct_exempt:
             continue
         head = df[(df.unit == u) & (df.layer == 2)].employee_id.iloc[0]
-        km = df[(df.unit == u) & df.employee_id.isin(keep_ids)].sort_values(["layer", "employee_id"])
+        km = df[(df.unit == u) & df_keep].sort_values(["layer", "employee_id"])
         kept = km.employee_id.tolist()
-        ics = ud[~ud.employee_id.isin(keep_ids) & (ud.employee_id != head)][["employee_id", "orig_manager", "job_family"]]
+        ics = ud[~fut_keep.loc[ud.index] & (ud.employee_id != head)][["employee_id", "orig_manager", "job_family"]]
         max_layer = int(p["max_layer"]) if u not in p.get("exempt_layers", []) else int(stats.loc[u, "max_layer0"])
         newmgr.update(D.build_unit(ud, head, kept, ics, max_layer, int(p["min_span"])))
     fut["manager_id"] = fut.employee_id.map(newmgr).fillna(fut.manager_id)
@@ -313,7 +324,7 @@ def run(overrides: dict | None = None, monte_carlo: bool = True, mc_n: int = 600
         layer_dist=dict(baseline=O.layer_distribution(df[scope0]).to_dict(), future=O.layer_distribution(fut[scope1]).to_dict()),
         span_hist=dict(baseline=df[scope0 & df.is_manager].direct_reports.clip(upper=40).value_counts().sort_index().to_dict(),
                        future=fut[scope1 & fut.is_manager].direct_reports.clip(upper=40).value_counts().sort_index().to_dict()),
-        twin=dict(baseline=_twin(df), future=_twin(fut)),
+        twin=dict(baseline=_twin_baseline(base["id"], df), future=_twin(fut)),
         cashflow_monthly=cf[["benefit_cash", "benefit_avoidance", "one_time_cost", "ai_run_cost", "net", "cumulative_net"]].round(0).reset_index().rename(columns={"index": "month"}).to_dict("records"),
     )
     summary["runtime_sec"] = round(time.time() - t0, 2)

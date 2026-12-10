@@ -14,13 +14,19 @@ Net operating benefit = cash + avoidance - one-time - AI run cost.
 from __future__ import annotations
 import numpy as np
 import pandas as pd
+from functools import lru_cache
 
 MONTHS = 60  # month 0 = Oct 2026
 START = pd.Timestamp("2026-10-01")
 
 
+@lru_cache(maxsize=8)
+def _labels(n: int) -> tuple:
+    return tuple((START + pd.DateOffset(months=i)).strftime("%Y-%m") for i in range(n))
+
+
 def month_labels(n=MONTHS):
-    return [(START + pd.DateOffset(months=i)).strftime("%Y-%m") for i in range(n)]
+    return list(_labels(n))  # cached: it was rebuilt ~600 times per scenario by the Monte Carlo
 
 
 def quarter_months(q: int) -> list[int]:
@@ -40,6 +46,15 @@ def severance_usd(total_comp, tenure, country, sev: dict):
 
 def cashflows(agg: dict, p: dict, delay_months: int = 0) -> pd.DataFrame:
     """agg holds arrays by exit/redeploy month (len MONTHS) produced by the engine."""
+    cf = _cf_arrays(agg, p, delay_months)
+    df = pd.DataFrame(cf, index=month_labels(MONTHS))
+    df["cumulative_net"] = df.net.cumsum()
+    return df
+
+
+def _cf_arrays(agg: dict, p: dict, delay_months: int = 0) -> dict:
+    """Monthly cash-flow arrays (the single implementation of the cash-flow formulas).
+    cashflows() wraps them in a table; the Monte Carlo reads them directly, which is ~20x faster."""
     n = MONTHS
     z = lambda: np.zeros(n)
     cf = {k: z() for k in ["cash_exits", "cash_redeploy_pay", "cash_ai_nonbackfill", "avoid_external_hire",
@@ -73,14 +88,12 @@ def cashflows(agg: dict, p: dict, delay_months: int = 0) -> pd.DataFrame:
     cf["reinvestment"] = rs * cash_now
     contrib = rs * cash_now * p.get("reinvest_revenue_multiple", 1.5) * p.get("contribution_margin", 0.37)
     cf["incremental_contribution"] = np.concatenate([np.zeros(6), contrib])[:n]
-    df = pd.DataFrame(cf, index=month_labels(n))
-    df["benefit_cash"] = df.cash_exits + df.cash_redeploy_pay + df.cash_ai_nonbackfill
-    df["benefit_avoidance"] = df.avoid_external_hire
-    df["one_time_cost"] = df.severance + df.transition + df.reskilling + df.programme
-    df["net"] = (df.benefit_cash + df.benefit_avoidance - df.one_time_cost - df.ai_run_cost
-                 - df.reinvestment + df.incremental_contribution)
-    df["cumulative_net"] = df.net.cumsum()
-    return df
+    cf["benefit_cash"] = cf["cash_exits"] + cf["cash_redeploy_pay"] + cf["cash_ai_nonbackfill"]
+    cf["benefit_avoidance"] = cf["avoid_external_hire"]
+    cf["one_time_cost"] = cf["severance"] + cf["transition"] + cf["reskilling"] + cf["programme"]
+    cf["net"] = (cf["benefit_cash"] + cf["benefit_avoidance"] - cf["one_time_cost"] - cf["ai_run_cost"]
+                 - cf["reinvestment"] + cf["incremental_contribution"])
+    return cf
 
 
 def summarise(cf: pd.DataFrame, p: dict) -> dict:
@@ -142,7 +155,11 @@ def monte_carlo(agg: dict, p: dict, n: int = 1000, seed: int = 7) -> dict:
         ai_cost_scale=("triangular", 0.7, 1.0, 1.8, "AI run cost vs plan"),
     )
     out = []
-    disp_cost = agg["exit_annual_cost_by_month"] + agg["redeploy_own_cost_by_month"]
+    # the same definitions summarise() uses: monthly discounting, calendar-2027 months, Dec 2027 run rate
+    labels = np.array(month_labels(MONTHS))
+    disc = 1 / (1 + ((1 + p["discount_rate"]) ** (1 / 12) - 1)) ** np.arange(MONTHS)
+    in2027 = np.char.startswith(labels, "2027")
+    dec27 = int(np.where(labels == "2027-12")[0][0])
     for _ in range(n):
         d = {}
         for k, spec in ranges.items():
@@ -164,9 +181,10 @@ def monte_carlo(agg: dict, p: dict, n: int = 1000, seed: int = 7) -> dict:
         a["redeploy_opening_cost_by_month"] = agg["redeploy_opening_cost_by_month"] * scale_red
         a["ai_nonbackfill_cost_year"] = agg["ai_nonbackfill_cost_year"] * d["ai_scale"]
         a["ai_cost_year"] = agg["ai_cost_year"] * d["ai_scale"] * d["ai_cost_scale"]
-        cf = cashflows(a, p, int(d["delay"]))
-        s = summarise(cf, p)
-        out.append(dict(npv=s["npv_5yr"], net_2027=s["in_year_2027_net"], run_rate=s["run_rate_cash_dec2027"], **{k: float(v) for k, v in d.items()}))
+        cf = _cf_arrays(a, p, int(d["delay"]))
+        net = cf["net"]
+        out.append(dict(npv=float((net * disc).sum()), net_2027=float(net[in2027].sum()), run_rate=float(cf["benefit_cash"][dec27] * 12),
+                        **{k: float(v) for k, v in d.items()}))
     t = pd.DataFrame(out)
     pct = lambda c: {f"P{q}": float(np.percentile(t[c], q)) for q in (10, 50, 90)}
     return dict(n=n, seed=seed, ranges={k: [str(x) for x in v] for k, v in ranges.items()},

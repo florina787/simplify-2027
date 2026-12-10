@@ -585,7 +585,7 @@ def whatif_multi(p):
                f"mandates passing {rows[5][1]} → {rows[5][2]}.",
                findings=[f"{r[0]}: {r[1]} → {r[2]}" for r in rows], visuals=[tbl],
                evidence=[ev(k) if kb.register_item(k) else ev("FIN-08") for k in ov][:3],
-               assumptions=[f"{k} = {v} (what-if only; register unchanged)" for k, v in ov.items()],
+               assumptions=list(p.get("readings") or []) + [f"{k} = {v} (what-if only; register unchanged)" for k, v in ov.items()],
                follow_ups=["Which assumptions drive the result most?", "Are all five mandates met?", "What is the NPV range?"], scenario=f"what-if: {label}")
 
 

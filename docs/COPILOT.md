@@ -64,3 +64,28 @@ The eight held-out misroutes are listed in the report. They are not hidden and w
 - Stakeholder stances are rule-based analyst judgement over engine outputs, not the stakeholders' words.
 - Conversation history is kept in the browser's local storage only.
 - The diagnostics role is a prototype header (`X-Role`), not real authentication.
+
+## Response time (measured 10 Dec 2026, this machine, 4 cores)
+
+Target: every answer and every chart page under 5 seconds.
+
+| Measurement | Before | After |
+|---|---:|---:|
+| One engine scenario (what-if) | 12.4–13.0 s | 4.0–4.8 s |
+| Copilot what-if answer (fresh values, over HTTP) | ~13 s | 3.8–4.5 s |
+| Other Copilot answers | 0.01–0.1 s | 0.01–0.1 s |
+| Slowest question in `qa/copilot_eval.py` | ~13 s | 4.51 s |
+| Slowest chart page (War Room) | 8.0 s | 0.26 s |
+| Slowest answer while the server is still warming up | 15.2 s | 4.64 s |
+
+What changed. Every result is identical to before: each engine output was compared field by field for two scenarios, and only `runtime_sec` differs.
+- Monte Carlo NPV range (600 draws) reads the cash-flow arrays directly instead of building a table per draw (7.8 s to 0.1 s). The formulas live in one function (`finance._cf_arrays`), used by both paths.
+- Org-graph validation uses scipy sparse graphs with the same definition as `networkx.is_arborescence` (3.4 s to 0.2 s); a test compares both on valid and deliberately broken trees.
+- Baseline text columns are held as plain Python strings; Arrow-backed strings made id look-ups about 10× slower.
+- Redeployment assignment and candidate matching use one grouped pass instead of nested row loops, so the optimiser sees the same pairs in the same order.
+- The baseline 3D-twin aggregate is computed once per baseline.
+- Start-up warm-up (the reference scenario, five strategy options, default War Room) runs in a separate worker process, so it does not compete with users for CPU. Warm-up only fills the in-memory cache and writes nothing to scenario history. Any remaining in-process warm-up gives way to user requests.
+
+Limits. A what-if with new values still needs one full engine run (~4–4.5 s here). A slower machine will take longer, and the numbers above are from this machine only. Re-asking the same what-if is instant because results are cached (last 12 scenarios).
+
+Also fixed: "What if severance is 20%?" used to fall back to a default multiplier of 1.5. It now sets 1.2, and the answer states how the percentage was read: a bare percentage means more generous; say "lower" or "cut" for a reduction.

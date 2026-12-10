@@ -93,6 +93,27 @@ def entities(q: str) -> dict:
     return e
 
 
+_DOWN = ("lower", "less", "cheaper", "smaller", "cut", "reduce", "reduced", "reduction", "fewer")
+
+
+def severance_reading(t: str):
+    """'severance is 20%', '20% higher severance', 'severance cut by 20%' -> (multiplier, how it was read).
+    A bare percentage is read as more generous than the assumed terms, and the answer says so."""
+    t = t.lower()
+    m = (re.search(r"severance[^.?%]{0,30}?(\d+(?:\.\d+)?)\s*%\s*(more|higher|generous|lower|less|cheaper|smaller)?", t)
+         or re.search(r"(\d+(?:\.\d+)?)\s*%\s*(more|higher|lower|less|cheaper|smaller)?\s*(?:generous\s+)?severance", t))
+    if not m:
+        return None
+    n = float(m.group(1)) / 100
+    word = m.group(2) or ""
+    down = word in _DOWN or bool(re.search(r"\b(cut|reduc\w*|lower\w*)\b[^.?]{0,25}severance|severance[^.?]{0,25}\b(cut|reduc\w*|lower\w*)\b", t))
+    up_explicit = word in ("more", "higher", "generous") or "generous" in t
+    mult = round(1 - n if down else 1 + n, 4)
+    how = (f"Read as severance {m.group(1)}% {'lower' if down else 'more generous'} than the assumed terms (multiplier {mult})"
+           + ("" if (down or up_explicit) else "; ask '... % lower' for a cut"))
+    return mult, how
+
+
 def parse_whatif(q: str) -> dict:
     from .. import assistant as AS, engine as E
     if not WHATIF.search(q):
@@ -102,9 +123,9 @@ def parse_whatif(q: str) -> dict:
     t = q.lower()
     if re.search(r"top.?rated[^.?]{0,30}(doubl|x2|2x|twice)", t):
         ov["top_mult"] = round(d["top_mult"] * 2, 3)
-    m = re.search(r"severance[^.?]{0,30}?(\d+)\s*%\s*(more|higher|generous)", t)
-    if m:
-        ov["severance_multiplier"] = 1 + int(m.group(1)) / 100
+    sev = severance_reading(t)
+    if sev:
+        ov["severance_multiplier"] = sev[0]
     m = re.search(r"(\d+)\s*%[^.?]{0,40}redeploy", t)
     if m and "redeploy_rate" not in ov:
         ov["redeploy_rate"] = int(m.group(1)) / 100
@@ -198,7 +219,9 @@ def route(q: str, context: dict | None = None) -> dict:
         if list(wi) == ["implementation_delay_weeks"]:
             return dict(kind="answer", entry="D10", function="whatif_delay", params=dict(weeks=wi["implementation_delay_weeks"]), score=1.0, entities=ents, alternatives=[], note="what-if parsed")
         eid = next((WI_ENTRY[k] for k in wi if k in WI_ENTRY), "D11")
-        return dict(kind="answer", entry=eid, function="whatif_multi", params=dict(delta=wi), score=1.0, entities=ents, alternatives=[], note="what-if parsed")
+        sev = severance_reading(q) if "severance_multiplier" in wi else None
+        return dict(kind="answer", entry=eid, function="whatif_multi", params=dict(delta=wi, readings=[sev[1]] if sev else []),
+                    score=1.0, entities=ents, alternatives=[], note="what-if parsed")
     cands = match(q)
     top_id, top = cands[0] if cands else (None, 0.0)
     last = context.get("last") or {}
