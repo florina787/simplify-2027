@@ -292,7 +292,12 @@ def check_misc_api(run, c, feats, rng):
         run.check("api", r.status_code == 403, f"GET /api/audit as executive should be 403 (RBAC), got {r.status_code}")
         r, _ = api(c, "GET", "/api/audit", headers={"X-Role": "people_analytics"}, timeout=600)
         run.check("api", r.status_code == 200, f"GET /api/audit as people_analytics -> {r.status_code}")
-        for path in rng.sample(["/api/meta", "/api/roadmap", "/api/lake", "/api/ml", "/api/connectors", "/api/datamap",
+        # runner fix R-05: /api/connectors also needs the lineage permission (same RBAC rule as /api/audit)
+        r, _ = api(c, "GET", "/api/connectors", timeout=600)
+        run.check("api", r.status_code == 403, f"GET /api/connectors as executive should be 403 (RBAC), got {r.status_code}")
+        r, _ = api(c, "GET", "/api/connectors", headers={"X-Role": "people_analytics"}, timeout=600)
+        run.check("api", r.status_code == 200, f"GET /api/connectors as people_analytics -> {r.status_code}")
+        for path in rng.sample(["/api/meta", "/api/roadmap", "/api/lake", "/api/ml", "/api/datamap",
                                 "/api/live/state", "/api/live/library", "/api/lab/registry", "/api/lab/priorities", "/api/scenarios", "/api/capabilities"], 6):
             r, _ = api(c, "GET", path, timeout=600)
             run.check("api", r.status_code == 200, f"GET {path} -> {r.status_code}")

@@ -13,7 +13,7 @@ import os
 from collections import Counter
 
 QA = os.path.dirname(os.path.abspath(__file__))
-ORDER = ["initial", "postfix"]
+ORDER = ["initial", "postfix", "final"]
 
 
 def main():
@@ -45,6 +45,29 @@ def main():
         feats = Counter(f for r in rs for f in r["features_tested"].split(";") if f)
         print("\nfeature exercise counts:", dict(sorted(feats.items())))
         print("isolation:", configs[label]["isolation"])
+        browser_summary(label, rs)
+
+
+def browser_summary(label, rs):
+    """Browser-level evidence, kept apart from API/back-end checks: read the per-run Playwright result files."""
+    files = sorted(glob.glob(os.path.join(QA, "runtime", label, "*_browser_result.json")))
+    if not files:
+        print("browser: no per-run browser result files present (qa/runtime is not committed); see results.csv notes")
+        return
+    runs, checks, fails, pages, views, errs = 0, 0, 0, Counter(), Counter(), 0
+    for f in files:
+        d = json.load(open(f)); runs += 1
+        spec = json.load(open(f.replace("_browser_result.json", "_browser_spec.json")))
+        checks += len(d.get("checks", [])); fails += sum(not c["ok"] for c in d.get("checks", []))
+        for pg in spec.get("pages", []):
+            pages[pg] += 1
+        v = spec.get("viewport", {}); views[f"{v.get('width')}x{v.get('height')}"] += 1
+        errs += len(d.get("errors", []))
+    out = dict(campaign=label, runs_with_browser_step=runs, browser_assertions=checks, browser_assertions_failed=fails,
+               page_visits=sum(pages.values()), distinct_pages=len(pages), pages=dict(sorted(pages.items())), viewports=dict(views),
+               js_page_or_console_errors=errs)
+    json.dump(out, open(os.path.join(QA, "campaigns", label, "browser_coverage.json"), "w"), indent=1)
+    print("browser:", json.dumps(out))
 
 
 if __name__ == "__main__":
