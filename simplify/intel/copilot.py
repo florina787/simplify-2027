@@ -71,9 +71,11 @@ def _degraded(route, ref, stage):
                  error_id=ref, failed_stage=stage, follow_ups=["Is the Copilot healthy?", "What can you answer?"] + STARTERS[:2])
 
 
-def _run(route, overrides):
+def _run(route, overrides, question=None):
     fn = C.FUNCTIONS[route["function"]]
     p = dict(route.get("params") or {})
+    if question and route["function"] in ("facts_overview", "glossary"):
+        p.setdefault("q", question)  # lets the evidence search rank facts by the words asked
     if overrides:
         p["overrides"] = overrides
     return fn(p)
@@ -160,7 +162,7 @@ def answer_part(q: str, context: dict, page: str | None, overrides: dict | None)
                      follow_ups=(sugg or []) + STARTERS[:3]), rt
     # analytical answer
     try:
-        r = _run(rt, overrides)
+        r = _run(rt, overrides, q)
     except Exception as e:
         ref = _eid(f"function:{rt.get('function')}", e)
         return _degraded(rt, ref, "calculation"), rt

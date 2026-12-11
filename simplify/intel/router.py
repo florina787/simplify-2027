@@ -69,6 +69,25 @@ def page_named(q: str) -> str | None:
     return None
 
 
+DEFINE = re.compile(r"^\s*(?:what\s+does\s+(?P<a>.+?)\s+(?:stand\s+for|mean)|(?P<b>.+?)\s+(?:stands\s+for|means|meaning)|define\s+(?P<c>.+?)|"
+                    r"(?:the\s+)?(?:meaning|definition)\s+of\s+(?P<d>.+?)|what\s+is\s+(?:a|an)\s+(?P<e>.+?)|what\s+is\s+(?!the\s|this\s|our\s|your\s)(?P<f>[A-Za-z0-9/ -]{2,30}?)|"
+                    r"what\s+are\s+(?!the\s)(?P<g>.+?)|explain\s+the\s+term\s+(?P<h>.+?))\s*[?.!]*\s*$", re.I)
+# "what is X" / "what are X" without "a"/"the" is a definition only for jargon whose ordinary route answers with a number or a formula
+DEFINE_BARE = {"npv", "p10 p90", "milp", "roi", "run-rate", "cost avoidance", "monte carlo", "eeo-1", "four-fifths rule", "synthetic data", "efficiency ratio"}
+
+
+def definition_term(q: str):
+    from .compute import glossary_key
+    m = DEFINE.match(q or "")
+    if not m:
+        return None
+    for g in "abcdeh":
+        if m.group(g):
+            return glossary_key(m.group(g))
+    t = glossary_key(m.group("f") or m.group("g") or "")
+    return t if t in DEFINE_BARE else None
+
+
 PAGE = re.compile(r"^\s*(explain|summari[sz]e|walk me through|what am i (looking at|seeing)|what does (this|it) (show|mean)|describe)( this| the)?( page| view| chart| screen| dashboard)?\s*[?.!]*\s*$", re.I)
 FOLLOW = re.compile(r"\b(that|this|it|those|them|same) (strategy|option|one|scenario|unit|mandate|chart)\b|^\s*(and|what about|how about|why|why\?|and for|same for|for)\b|^\s*(why|how come|explain (that|it))\s*\??\s*$", re.I)
 WHATIF = re.compile(r"\bwhat if\b|\bsuppose\b|\bwhat happens if\b|\bif we\b|\bassume\b|\bimagine\b", re.I)
@@ -237,6 +256,9 @@ def route(q: str, context: dict | None = None) -> dict:
         return dict(kind="help")
     if PAGE.match(q):
         return dict(kind="page")
+    term = definition_term(q)
+    if term:
+        return dict(kind="answer", entry="I16", function="glossary", params=dict(term=term), score=1.0, entities={}, alternatives=[], note=f"definition: {term}")
     named = page_named(q)
     if named:
         from .copilot import PAGE_ENTRY  # lazy: copilot imports this module

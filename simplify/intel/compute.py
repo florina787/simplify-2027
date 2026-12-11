@@ -88,7 +88,8 @@ def mandates_status(p):
     met = sum(1 for c in rows if c["status"] == "PASS")
     cond = [c["id"] for c in rows if c["status"] == "CONDITIONAL"]
     fail = [c["id"] for c in rows if c["status"] == "FAIL"]
-    direct = (f"In the {scen_label(p)}, {met} of 5 mandates pass outright"
+    direct = ("The board set five mandates: " + "; ".join(f"{c['id']} {c['target']}" for c in rows) + ". "
+              f"In the {scen_label(p)}, {met} of 5 mandates pass outright"
               + (f"; {', '.join(cond)} {'is' if len(cond) == 1 else 'are'} conditional" if cond else "")
               + (f"; {', '.join(fail)} fail{'s' if len(fail) == 1 else ''}" if fail else "") + ".")
     tbl = viz.spec("table", "Board mandates: current scenario", dict(columns=["Mandate", "Target", "Status", "Value"],
@@ -978,6 +979,80 @@ def model_explain(p):
                          "Copilot: deterministic functions answer; an optional local model may only rephrase, under a numeric guard."],
                visuals=[viz.spec("table", "Calculation registry", dict(columns=["ID", "Name", "Formula"], rows=[[c["id"], c["name"], c["formula"][:90]] for c in kb.calcs()]), source="calc_registry")],
                evidence=[ev("ORG-05"), ev("PPL-02"), ev("FIN-08")], follow_ups=["How is the NPV calculated?", "Is the data real?", "How does the Copilot work?"])
+
+
+# Plain-language glossary. Definitions are fixed text; "in this plan" figures are read from the engine at answer time.
+GLOSSARY = {
+    "npv": ("NPV", "Net present value: the value today of five years of future savings minus costs, after discounting later money because a dollar later is worth less than a dollar now.",
+            lambda s: f"In this plan the 5-year NPV is {money(s['finance']['npv_5yr'])} at a {s['params'].get('discount_rate', 0):.0%} discount rate (FIN-08).", "How is the NPV calculated?"),
+    "run-rate": ("Run-rate", "The annual saving the bank is making once a change is fully in place: the December 2027 monthly saving times 12.",
+                 lambda s: f"Cash run-rate in December 2027: {money(s['finance']['run_rate_cash_dec2027'])} a year.", "Show the savings bridge"),
+    "cost avoidance": ("Cost avoidance", "Spending that no longer has to happen, such as hiring that is not needed. It is real value but not a cut in today's costs, so it is never added to cash savings.",
+                       lambda s: f"Cost avoidance run-rate: {money(s['finance']['run_rate_avoidance_dec2027'])} a year, shown separately from cash.", "Show the savings bridge"),
+    "one-time cost": ("One-time cost", "What it costs once to make the change: severance, retention, redeployment and programme costs.",
+                      lambda s: f"One-time cost: {money(s['finance']['one_time_cost'])}, of which severance {money(s['finance']['severance'])}.", "What are the one-time costs?"),
+    "severance": ("Severance", "Pay given to an employee whose job is removed. The plan's formula is an assumption (A-FIN-03) because the bank's severance plan is not public.",
+                  lambda s: f"Severance in this plan: {money(s['finance']['severance'])}.", "What if severance is 25% higher?"),
+    "payback": ("Payback", "The month when cumulative savings first exceed the one-time cost.",
+                lambda s: f"Payback month: {s['finance']['payback_month']}.", "What is the 2027 saving?"),
+    "span": ("Span of control", "The number of people who report directly to one manager.",
+             lambda s: f"Average span after the redesign: {s['future']['avg_span']:.2f}.", "What is the average span?"),
+    "layer": ("Layer", "How many reporting steps a person is from the CEO. The CEO is layer 1; their direct reports are layer 2, and so on. Mandate M1 says no one below layer 7.",
+              lambda s: f"Deepest layer after the redesign: {s['future']['max_layer']}.", "Explain M1"),
+    "monte carlo": ("Monte Carlo", "Running the model many times with inputs drawn at random from their stated ranges, to see how wide the results could be. Here: 600 runs, seed 7.", None, "What is the NPV range?"),
+    "p10 p90": ("P10 and P90", "The range from a Monte Carlo run: 10% of runs came out below P10 and 10% above P90. It shows the spread implied by the assumption ranges, not a statistical confidence interval.", None, "What is the NPV range?"),
+    "tornado": ("Tornado chart", "A chart that moves one assumption at a time across its range and ranks which one changes the answer most.", None, "Explain the tornado chart"),
+    "milp": ("MILP (optimiser)", "Mixed-integer linear programming: a solver that finds the cheapest whole-number manager counts per unit that still meet every target.", None, "Explain the model"),
+    "redeployment": ("Redeployment", "Moving a manager whose role is removed into another open role instead of an exit.",
+                     lambda s: f"Redeployed in this plan: {s['people']['redeployed']:,} of {s['people']['displaced']:,} displaced.", "How many displaced managers are redeployed?"),
+    "warn": ("WARN", "The US Worker Adjustment and Retraining Notification Act: 60 days' notice before a large layoff at one site (F21). California and New York have their own versions.", None, "How many WARN notices?"),
+    "owbpa": ("OWBPA", "The Older Workers Benefit Protection Act: workers aged 40+ asked to sign a release in a group programme get 45 days to consider and 7 to revoke, plus age information about who was selected (F23).", None, "What is OWBPA?"),
+    "four-fifths rule": ("Four-fifths rule", "A screening test for adverse impact: if one group is selected at less than 80% of the rate of the most-selected group, it is flagged for review (F24).", None, "Is it fair?"),
+    "eeo-1": ("EEO-1", "A US government report by job category, sex and race for employers with 100+ staff. US staff only; no age, pay or contingent workers (F29).", None, "Which facts are unresolved?"),
+    "exception": ("Exception", "A named, OC-approved case where a unit may miss a target, for example Risk keeping smaller teams (EX-01) or CIB (EX-03).", None, "What are the exceptions?"),
+    "synthetic data": ("Synthetic data", "Made-up employee records built to match public totals and the case's figures. Not real people and not real bank data.", None, "Is the data real?"),
+    "contingent worker": ("Contingent worker", "A contractor or temporary worker outside the HR system. Some are directed by employee managers, which adds hidden span.", None, "What is the span including contingent workers?"),
+    "operating committee": ("Operating Committee (OC)", "The CEO and the 14 senior executives who run the bank (F05). They decide the plan; the model does not.", None, "Who are the stakeholders?"),
+    "mandate": ("Mandate", "One of the board's five targets, M1 to M5.", None, "What are the mandates?"),
+    "efficiency ratio": ("Efficiency ratio", "Noninterest expense divided by revenue. Lower is better. Q3 2026: 63% (F10).", None, "What is the efficiency ratio?"),
+    "irm": ("IRM", "Independent Risk Management, led by the Chief Risk Officer.", None, "Can IRM keep spans of 6 and stay within 7 layers?"),
+    "cib": ("CIB", "Corporate and Investment Banking.", None, "Which strategy cuts IRM the least?"),
+    "cbl": ("CBL", "Consumer Banking and Lending, the largest segment (branches and consumer lending).", None, "Which units are cut most?"),
+    "wim": ("WIM", "Wealth and Investment Management.", None, "Which units are cut most?"),
+    "roi": ("ROI", "Return on investment: the net benefit compared with what was spent to get it.", None, "What is the 2027 saving?"),
+}
+GLOSSARY_ALIASES = {"net present value": "npv", "run rate": "run-rate", "avoidance": "cost avoidance", "one time cost": "one-time cost", "transition cost": "one-time cost",
+                    "span of control": "span", "spans": "span", "layers": "layer", "monte-carlo": "monte carlo", "p10": "p10 p90", "p90": "p10 p90",
+                    "p10-p90": "p10 p90", "p10/p90": "p10 p90", "tornado chart": "tornado", "optimiser": "milp", "optimizer": "milp", "redeploy": "redeployment",
+                    "warn act": "warn", "4/5 rule": "four-fifths rule", "80% rule": "four-fifths rule", "adverse impact": "four-fifths rule", "eeo1": "eeo-1",
+                    "exceptions": "exception", "synthetic": "synthetic data", "contingent": "contingent worker", "contingent workers": "contingent worker",
+                    "contractors": "contingent worker", "oc": "operating committee", "mandates": "mandate", "return on investment": "roi"}
+
+
+def glossary_key(term: str):
+    t = " ".join((term or "").lower().replace("?", " ").split())
+    t = t[4:] if t.startswith("the ") else t
+    return t if t in GLOSSARY else GLOSSARY_ALIASES.get(t)
+
+
+def glossary(p):
+    """Plain-language meaning of a term, with this plan's figure where the engine has one."""
+    k = None
+    q = " " + " ".join((p.get("q") or "").lower().replace("?", " ").split()) + " "
+    if q.strip():  # the term actually asked about wins over the catalogue entry's default
+        names = sorted(list(GLOSSARY) + list(GLOSSARY_ALIASES), key=len, reverse=True)
+        hit = next((n for n in names if f" {n} " in q), None)
+        k = glossary_key(hit) if hit else None
+    k = k or glossary_key(p.get("term", "")) or "npv"
+    name, meaning, val, follow = GLOSSARY[k]
+    figs = []
+    if val:
+        try:
+            figs = [val(S(p))]
+        except Exception:
+            figs = []
+    return out(f"{name}: {meaning}", findings=figs, reasoning=["Definitions are plain-language explanations; figures come from the engine for the scenario in context."],
+               follow_ups=[follow, "Explain the model"], confidence="high")
 
 
 def calc_registry(p):

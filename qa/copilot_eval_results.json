@@ -1,19 +1,13 @@
 {
  "catalogue": {
-  "total": 467,
-  "passed": 467,
+  "total": 490,
+  "passed": 490,
   "failures": []
  },
  "heldout": {
   "total": 88,
-  "passed": 80,
+  "passed": 81,
   "failures": [
-   [
-    "did we satisfy the board's five targets",
-    "A01",
-    "A07",
-    "answer"
-   ],
    [
     "does the average span get to eight",
     "A04",
@@ -29,7 +23,7 @@
    [
     "what is the hardest target to hit",
     "A08",
-    "D02",
+    "A01",
     "answer"
    ],
    [
@@ -79,8 +73,8 @@
   "failures": []
  },
  "execution": {
-  "total": 111,
-  "passed": 111,
+  "total": 112,
+  "passed": 112,
   "failures": []
  },
  "visualization": {
@@ -107,8 +101,8 @@
   "answers_with_visual": 100
  },
  "evidence": {
-  "total": 111,
-  "passed": 111,
+  "total": 112,
+  "passed": 112,
   "failures": []
  },
  "meta": {
@@ -187,39 +181,39 @@
  "timings": {
   "slowest": [
    [
-    "F07",
-    4.36
-   ],
-   [
-    "D13",
-    4.15
-   ],
-   [
-    "D12",
-    4.05
-   ],
-   [
-    "D10",
-    3.66
-   ],
-   [
     "A01",
-    3.53
+    4.31
    ],
    [
     "D11",
-    3.21
+    3.8
+   ],
+   [
+    "D10",
+    3.6
+   ],
+   [
+    "D12",
+    3.26
+   ],
+   [
+    "D13",
+    3.19
+   ],
+   [
+    "F07",
+    3.15
    ],
    [
     "B01",
-    0.21
+    0.23
    ],
    [
     "C02",
-    0.09
+    0.1
    ]
   ],
   "median": 0.0,
-  "total_s": 25.9
+  "total_s": 24.6
  }
 }

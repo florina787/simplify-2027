@@ -78,6 +78,7 @@ META = {
     "facts_overview": ("facts by status", "evidence base", [], "", "none"),
     "model_explain": ("pipeline, calc registry", "calc registry", ["ORG-05", "PPL-02", "FIN-08"], "", "table"),
     "calc_explain": ("formula", "calc registry", [], "", "none"),
+    "glossary": ("plain-language definition", "glossary + engine", [], "definitions are explanatory text", "none"),
     "calc_registry": ("all registered calculations", "calc registry", [], "", "table"),
     "datamap_explain": ("data families and record counts", "data map", ["F01"], "synthetic or public data only", "table"),
     "calibration_overview": ("calibration targets vs simulated", "calibration table", ["F01", "F14"], "synthetic workforce", "table"),
@@ -89,7 +90,7 @@ META = {
 # (id, category, canonical, paraphrases, function, params)
 Q = [
     # ---------------------------------------------------------------- A. mandates
-    ("A01", "A", "Are all five mandates met?", ["does the plan meet the mandate", "mandate compliance status", "which mandates pass", "is the board mandate achieved"], "mandates_status", {}),
+    ("A01", "A", "Are all five mandates met?", ["does the plan meet the mandate", "mandate compliance status", "which mandates pass", "is the board mandate achieved", "what are the mandates", "list the mandates", "what are the five mandates", "what are the board targets", "what does the board want"], "mandates_status", {}),
     ("A02", "A", "Explain M1", ["what does mandate 1 mean", "no employee below layer 7 status", "is M1 met", "layer 7 mandate"], "mandate_explain", {"mandate": "M1"}),
     ("A03", "A", "Explain M2", ["minimum six direct reports mandate", "how many managers have fewer than 6 reports in the future", "is M2 met", "why is M2 conditional"], "mandate_explain", {"mandate": "M2"}),
     ("A04", "A", "Explain M3", ["average span of at least 8", "is M3 met", "does average span reach 8"], "mandate_explain", {"mandate": "M3"}),
@@ -127,12 +128,12 @@ Q = [
     # ---------------------------------------------------------------- D. finance / CFO
     ("D01", "D", "Is the CFO right about 14,000 roles?", ["what does the CFO's 14,000 mean", "cfo 14000 roles", "does 25% mean 14,000 managers", "check the CFO number", "where does 14,000 come from"], "cfo_14000", {}),
     ("D02", "D", "How much does manager cost fall?", ["manager cost reduction", "people manager cost before and after", "do we hit the 25% cost target"], "manager_cost", {}),
-    ("D03", "D", "Show the savings bridge", ["explain the savings bridge", "savings waterfall", "where do the savings come from", "breakdown of savings"], "savings_bridge", {}),
-    ("D04", "D", "What are the one-time costs?", ["transition costs", "how much is severance", "cost to implement", "retention budget"], "transition_costs", {}),
+    ("D03", "D", "Show the savings bridge", ["explain the savings bridge", "savings waterfall", "where do the savings come from", "breakdown of savings", "how much does it save", "cash savings vs cost avoidance"], "savings_bridge", {}),
+    ("D04", "D", "What are the one-time costs?", ["transition costs", "how much is severance", "cost to implement", "retention budget", "what is the one-time cost", "what is the severance cost"], "transition_costs", {}),
     ("D05", "D", "When does the programme pay back?", ["payback month", "cash flow timeline", "when do savings start", "cumulative cash position"], "cash_timeline", {}),
     ("D06", "D", "What is the NPV range?", ["monte carlo npv", "P10 P50 P90", "uncertainty in the savings", "how confident is the NPV"], "npv_range", {}),
     ("D07", "D", "Which assumptions drive the result most?", ["sensitivity analysis", "tornado chart", "biggest drivers of NPV", "what moves the value most"], "drivers", {}),
-    ("D08", "D", "Is AI capacity cash?", ["AI savings", "released capacity vs cash", "how much does AI save", "AI economics"], "ai_capacity", {}),
+    ("D08", "D", "Is AI capacity cash?", ["AI savings", "released capacity vs cash", "how much does AI save", "AI economics", "how does AI affect this", "what is the role of AI"], "ai_capacity", {}),
     ("D09", "D", "What is the 2027 saving?", ["in-year 2027 benefit", "2027 net savings", "run-rate savings by December 2027", "how much do we save next year"], "savings_2027", {}),
     ("D10", "D", "What happens if implementation slips 8 weeks?", ["what if we are two months late", "delay of 8 weeks", "impact of a delay", "what if implementation is late"], "whatif_delay", {"weeks": 8}),
     ("D11", "D", "What if redeployment is 30%?", ["redeploy only 30 percent", "lower redeployment rate", "what if fewer people are redeployed"], "whatif_param", {"param": "redeploy_rate", "value": 0.3}),
@@ -159,7 +160,7 @@ Q = [
     ("F01", "F", "What are the main risks?", ["risk register", "biggest risks", "what could go wrong", "key risks of the plan"], "risks", {}),
     ("F02", "F", "What does the fairness screen show?", ["adverse impact", "four fifths rule", "is the plan fair", "disparate impact by gender or race"], "fairness", {}),
     ("F03", "F", "What legal notices are required?", ["WARN act", "legal exposure", "OWBPA disclosures", "notice requirements"], "legal", {}),
-    ("F04", "F", "Is the plan feasible by 31 Dec 2027?", ["can we finish by the deadline", "critical path", "show the implementation timeline", "is the timeline realistic"], "feasibility", {}),
+    ("F04", "F", "Is the plan feasible by 31 Dec 2027?", ["can we finish by the deadline", "critical path", "show the implementation timeline", "is the timeline realistic", "will it finish on time", "what is the deadline", "when is the deadline"], "feasibility", {}),
     ("F05", "F", "How will the programme be monitored?", ["governance KPIs", "escalation triggers", "who owns the decision", "monitoring plan"], "governance", {}),
     ("F06", "F", "What is the top-rated attrition risk?", ["regretted attrition", "will we lose top talent", "retention of high performers", "top-rated manager departures"], "attrition", {}),
     ("F07", "F", "What if top-rated attrition doubles?", ["top rated attrition multiplier 2", "higher regretted attrition"], "whatif_param", {"param": "top_mult", "value": 2.0}),
@@ -190,7 +191,7 @@ Q = [
     ("H16", "H", "Show the strategy profiles", ["radar chart of options", "multi-criteria profile", "strategy radar"], "strategy_radar", {}),
     ("H17", "H", "Show the NPV vs risk trade-off", ["value vs people trade-off", "pareto frontier", "efficient frontier of options", "npv against exits"], "strategy_frontier", {}),
     ("H18", "H", "How do the rankings change with different weights?", ["weight sensitivity", "does the winner change with weights", "CFO weights vs CHRO weights", "ranking by weight set"], "strategy_weights", {}),
-    ("H19", "H", "What do you recommend and why?", ["which option should we choose", "recommendation", "which strategy should the CEO approve", "what is the proposal"], "recommendation", {}),
+    ("H19", "H", "What do you recommend and why?", ["which option should we choose", "recommendation", "which strategy should the CEO approve", "what is the proposal", "what are the four asks", "what decisions do you need from the OC"], "recommendation", {}),
     ("H20", "H", "Which strategy cuts IRM the least?", ["protect risk function option", "IRM cut by option"], "strategy_compare", {}),
     # ---------------------------------------------------------------- I. assignment & method
     ("I01", "I", "List the assumptions", ["assumption register", "what assumptions are used", "show the assumptions", "given vs assumed"], "assumptions_overview", {}),
@@ -204,10 +205,11 @@ Q = [
     ("I09", "I", "Which assumptions are researched?", ["researched values", "public research inputs"], "assumptions_overview", {"tag": "RESEARCHED"}),
     ("I10", "I", "How is fairness tested?", ["explain FAIR-01", "impact ratio formula"], "calc_explain", {"id": "FAIR-01"}),
     ("I11", "I", "How is the critical path calculated?", ["explain DQ-02", "critical path method"], "calc_explain", {"id": "DQ-02"}),
-    ("I12", "I", "What is the median employee's pay?", ["F14", "median compensation"], "facts_overview", {}),
+    ("I12", "I", "What is the median employee's pay?", ["F14", "median compensation", "what is the efficiency ratio", "public financial facts"], "facts_overview", {}),
     ("I13", "I", "What is the calculation registry?", ["calc registry", "list the calculations", "which formulas does the engine use", "what is a calc ID", "show all formulas"], "calc_registry", {}),
     ("I14", "I", "What is the calibration table?", ["how was the synthetic bank calibrated", "calibration targets", "does the synthetic data match the targets", "calibration check"], "calibration_overview", {}),
     ("I15", "I", "What is the data map?", ["data map", "which data sources feed the model", "how many records by source", "structured and unstructured data", "data lineage"], "datamap_explain", {}),
+    ("I16", "I", "What does NPV stand for?", ["NPV stands for", "define run-rate", "what does cost avoidance mean", "meaning of P10 and P90"], "glossary", {"term": "npv"}),
 ]
 
 

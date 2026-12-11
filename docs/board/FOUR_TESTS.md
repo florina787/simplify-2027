@@ -23,7 +23,7 @@ One habit for the whole meeting: **say the number, say where it comes from, then
 1. Start the app: `python -m uvicorn app.api:app --port 8027`. Wait 45 seconds while it pre-computes the main scenarios.
 2. Open the front page (http://localhost:8027). The status pill should say “Live · engine ready”.
 3. Open these tabs in order, so you never search during the meeting: Evidence & Research, Data Science Lab, Org Design Studio, Financial Impact, Strategy Frontier, Exceptions, People Impact, Transformation Roadmap, Decision Copilot.
-4. The day before, run `python -m pytest -q` and confirm “124 passed”, so you can say it truthfully.
+4. The day before, run `python -m pytest -q` and confirm “128 passed”, so you can say it truthfully.
 
 #### Your opening (about 60 seconds)
 
@@ -123,7 +123,7 @@ You do not have all the facts. Can you still build a working simulation, and be 
 2. **Wrote down every input as a labelled assumption:** 24 **Given** (from the case), 5 **Researched** (public source), 6 **Derived** (calculated from other facts) and 26 **Assumed** (my judgement, with the reason written next to it).
 3. **Let a mathematical optimiser decide how many managers each unit needs** to hit the targets at the lowest cost. Then the engine rebuilds every reporting line. It decides who is redeployed and who leaves using only role need, performance rating and critical skills, never age, gender or race. Finally it calculates the money month by month, the legal notices, a fairness check and a timeline.
 4. **Showed the uncertainty three ways:** a range (600 random runs give a 5-year value between $5.28bn and $6.18bn for option C), a tornado chart of which assumption moves the answer most, and what-if questions you can ask live.
-5. **Checked it:** 124 automated tests, an independent recount of team sizes outside the engine, and a fresh rebuild that produces identical files.
+5. **Checked it:** 128 automated tests, an independent recount of team sizes outside the engine, and a fresh rebuild that produces identical files.
 
 ### The facts: today versus the recommended plan (option C)
 
@@ -316,7 +316,7 @@ Is this really your work? Can you explain any number, change any part of it whil
 
 1. **One source of truth.** A deterministic engine: the same inputs always give the same answer. The random ranges use a fixed seed, so they repeat too.
 2. **Every number has a home** (table below), so “where does that come from?” always has a one-line answer.
-3. **It is tested.** 124 automated tests pass, team sizes are recounted independently outside the engine, and a fresh rebuild gives identical files.
+3. **It is tested.** 128 automated tests pass, team sizes are recounted independently outside the engine, and a fresh rebuild gives identical files.
 4. **The Copilot cannot invent numbers.** It answers from the engine and shows the numbers, evidence and assumptions behind each answer. An optional language model may only reword an answer, never calculate.
 5. **It is honest about itself.** The research and AI log, the known-limitations document and the capability map show what works, what is a prototype and what is only planned.
 
