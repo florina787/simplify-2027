@@ -22,7 +22,7 @@ python -m uvicorn app.api:app --port 8027
 Then open **http://localhost:8027**. That is the front page; the feature showcase is at **http://localhost:8027/#features**, the Lab at **/#lab** and the Decision Copilot at **http://localhost:8027/#copilot**.
 
 **Already cloned it before?** Get the latest version first: `git pull`, then restart the server (Ctrl+C, then the `uvicorn` line again).
-The latest version (front page, features page, answers under 5 s) is commit `e0d119b` or later (`git log --oneline -1`).
+The latest version (glossary, page names, basic-question fixes) is commit `4f00b2a` or later (`git log --oneline -1`).
 
 - After the server starts, it pre-computes the main scenarios in a background worker process (about 40 s). Pages and answers work during that time. Afterwards, each chart page draws in under 2 s and a Copilot what-if with new values takes about 4 s. Measured on a 4-core machine; slower machines take longer.
 - If port 8027 is busy, use `--port 8028` and open that port instead.
@@ -79,8 +79,14 @@ The Copilot is deterministic-first. Python functions in `simplify/intel/` calcul
    - `Is the CFO right about 14,000 roles?` → denominator comparison with a chart, evidence chips and a Table view
    - `Compare the five strategies` → three charts
    - follow-up `what about option D?` → uses the previous answer as context
-4. API check without the browser (PowerShell: use `Invoke-RestMethod`):
-   `curl -X POST http://localhost:8027/api/copilot -H "Content-Type: application/json" -d "{\"question\":\"Hi\"}"`
+   - `what are the mandates?` → names M1–M5, then their status (3 pass, M2 and M5 conditional)
+   - `NPV stands for` → "NPV: Net present value: …" plus the plan's NPV ($5.96bn)
+   - `data map` (on the Data Map page) → record counts by source, not stakeholder stances
+   - `what is the calculation registry?` → the 30 registered formulas
+4. API check without the browser:
+   - macOS/Linux: `curl -X POST http://localhost:8027/api/copilot -H "Content-Type: application/json" -d '{"question":"Hi"}'`
+   - Windows PowerShell (do not use `curl.exe` with inline JSON; PowerShell strips the quotes and the server returns 422):
+     `Invoke-RestMethod -Method Post -Uri http://localhost:8027/api/copilot -ContentType 'application/json' -Body (@{question='Hi'} | ConvertTo-Json)`
 5. Tests and evaluation:
    ```bash
    python -m pytest -q tests/test_copilot_intel.py   # 32 tests, ~30 s
@@ -110,7 +116,7 @@ The Copilot is deterministic-first. Python functions in `simplify/intel/` calcul
 | Five strategy options, independent validator, ranking | `simplify/strategy.py` |
 | The memo's proposal (single source of truth) | `simplify/decision_record.py` |
 | Assumptions with ranges | `simplify/assumptions.py` |
-| Decision Copilot: knowledge, 62 functions, catalogue (108 questions), router, orchestrator, charts | `simplify/intel/` (`kb.py`, `compute.py`, `catalogue.py`, `router.py`, `copilot.py`, `viz.py`) |
+| Decision Copilot: knowledge, 67 functions, catalogue (112 questions), glossary, router, orchestrator, charts | `simplify/intel/` (`kb.py`, `compute.py`, `catalogue.py`, `router.py`, `copilot.py`, `viz.py`) |
 | Copilot screen and chart renderer | `app/static/intel.js`, `intel.css` |
 | Copilot design, root cause of the chat 500, evaluation | `docs/COPILOT.md`, `qa/copilot_eval_report.md` |
 | Older assistant (still behind `/api/chat`), numeric guard, capability registry | `simplify/assistant.py`, `simplify/llm.py`, `simplify/capabilities.py` |
