@@ -2,6 +2,7 @@
 // Usage (from the repository root):
 //   node docs/board/build_four_tests.js                      -> the four tests briefing
 //   node docs/board/build_four_tests.js interview_playbook   -> the interview playbook
+//   node docs/board/build_four_tests.js agenda               -> the tool agenda and the 11 features
 const fs = require('fs');
 const path = require('path');
 const {
@@ -11,6 +12,7 @@ const {
 const DOCS = {
   four_tests: ['./four_tests_content', 'Simplify2027_Four_Tests_Board_Brief.docx', 'FOUR_TESTS.md'],
   interview_playbook: ['./interview_playbook_content', 'Simplify2027_Interview_Playbook.docx', 'INTERVIEW_PLAYBOOK.md'],
+  agenda: ['./agenda_content', 'Simplify2027_Tool_Agenda_and_Features.docx', 'TOOL_AGENDA.md'],
 };
 const [MOD, DOCX_NAME, MD_NAME] = DOCS[process.argv[2] || 'four_tests'];
 const C = require(MOD);
@@ -62,9 +64,10 @@ function toDocx() {
   children.push(new Paragraph({ spacing: { after: 240 }, border: { bottom: { style: BorderStyle.SINGLE, size: 8, color: GOLD, space: 6 } },
     children: [new TextRun({ text: C.meta, size: 18, color: GREY, italics: true })] }));
   let numInstance = 0;
-  for (const b of C.blocks) {
-    if (b.pagebreak) children.push(new Paragraph({ children: [new PageBreak()] }));
-    else if (b.h1) children.push(new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun(b.h1)] }));
+  for (const [i, b] of C.blocks.entries()) {
+    // A page break just before a heading becomes "page break before" on the heading, so a full page never leaves a blank one.
+    if (b.pagebreak) { const nx = C.blocks[i + 1]; if (!(nx && nx.h1)) children.push(new Paragraph({ children: [new PageBreak()] })); }
+    else if (b.h1) children.push(new Paragraph({ heading: HeadingLevel.HEADING_1, pageBreakBefore: !!(C.blocks[i - 1] && C.blocks[i - 1].pagebreak), children: [new TextRun(b.h1)] }));
     else if (b.h2) children.push(new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun(b.h2)] }));
     else if (b.h3) children.push(new Paragraph({ heading: HeadingLevel.HEADING_3, children: [new TextRun(b.h3)] }));
     else if (b.p) children.push(new Paragraph({ spacing: { after: 120 }, children: runs(b.p) }));

@@ -2217,3 +2217,70 @@ Show: Copilot, **“What is the span including contingent workers?”** (it answ
 - Do not claim the memo and AI log meet the length limit until they are cut.
 
 <!-- WORKING-SESSION:END -->
+
+---
+
+<!-- TOOL-AGENDA:START -->
+
+## Simplify 2027: what the decision tool is for
+
+> Word version: [docs/board/Simplify2027_Tool_Agenda_and_Features.docx](docs/board/Simplify2027_Tool_Agenda_and_Features.docx) · Full Markdown, with every feature and every chart: [docs/board/TOOL_AGENDA.md](docs/board/TOOL_AGENDA.md) · regenerate with `node docs/board/build_four_tests.js agenda` (content in `docs/board/agenda_content.js`).
+
+### The agenda in one page
+
+The board has told the bank to flatten. That is the mandate: no one below layer 7, every manager with at least 6 direct reports, an average span of at least 8, people-manager cost down at least 25%, all by 31 December 2027.
+
+A mandate like this is easy to write and hard to carry out. Behind every box removed from an org chart there are people whose job, manager or team changes. **Simplify 2027 is a decision tool.** It turns the mandate into numbers that leadership can see, question and decide on, before anything happens to anyone.
+
+It answers the questions leadership will ask, in this order:
+
+| The question | What the tool shows (option C) | Where |
+|---|---|---|
+| How many people are affected? | 6,901 manager roles removed. 3,450 of those managers are redeployed and 3,451 leave (3,261 involuntary, 190 voluntary). 52,817 people get a new manager. | Workforce & redeployment, People Impact |
+| How does the hierarchy change? | Today 132,623 people (69%) sit below layer 7 and the deepest point is layer 16. After: nobody below layer 7. | Org Design Studio |
+| What happens to the layers and spans down the line? | Average span rises from 6.35 to 8.08. 191 managers stay below 6 reports, all in IRM and CIB, waiting for an Operating Committee decision. | Org Design Studio, Risk & Controls |
+| Which strategy should we play? | Five options on one frontier. The tool does not pick one. It shows the price of each choice: option C gives up $1,506m of NPV against option A to avoid 2,865 involuntary exits, about $0.53m per exit avoided. | Strategy Frontier, Scenario Compare |
+| What supports that decision? | 36 cited facts, 61 labelled assumptions, 30 registered calculations, 19 of 19 calibration targets met. | Evidence & Research, Data pipeline |
+| What is the impact, and of what kind? | Money: $1.13bn cash run-rate, $0.61bn cost avoidance kept separate, $426m one-time cost, NPV $5.96bn (P10–P90 $5.28–6.18bn), payback 2027-09. People: exits, redeployment, new managers. Risk: fairness, notice law, the deadline. | Financial Impact, Workforce, Risk & Controls |
+| What are we going through, and is it on track? | Exits end 6 Dec 2027, 3.6 weeks before the deadline. That is a thin buffer, so M5 is CONDITIONAL. | Risk & Controls |
+| What is the feedback? | Leadership challenges and decisions are captured on the record. Fairness screens and notice duties are flagged before approval, not after. | Leadership Session, Risk & Controls |
+
+_Every workforce figure in the tool is synthetic: a simulated workforce calibrated to public figures. No real employee is named, scored or recommended for exit. The tool calculates; people decide._
+
+### Why the answers can be trusted: three foundations
+
+A decision tool is only as good as what it is fed and how it calculates. No fact base is perfect, and this one does not pretend to be. What it does is label everything, so nobody has to guess which numbers are solid and which are estimates. Three registers do that work, and a fourth check proves the simulated bank looks like the real one.
+
+| Foundation | What it holds | Why it matters in the room |
+|---|---|---|
+| **Fact base** | 36 public facts, each with source and page. 28 verified, 1 secondary, 7 unresolved (U01–U07) and marked as such. | When someone asks “where did that come from?”, the answer is a document and a page, not an opinion. |
+| **Assumption register** | 61 assumptions: 24 Given by the case, 26 Assumed, 6 Derived, 5 Researched. Each has a value, a range and an owner. | Anyone can change an assumption and see the result move. Nothing is hidden inside the model. |
+| **Calculation registry** | 30 calculations (finance 11, organisation 5, AI 4, data quality 3, machine learning 3, fairness 2, people 2), each with its formula, its code function and its test. | Every number on a chart carries the calculation id that produced it, so any figure can be traced and re-run. |
+| **Calibration** | 19 of 19 targets within tolerance: the synthetic bank matches the public headcount, segment mix and pay facts. | It shows the simulated bank is a fair stand-in for the real one before we use it to answer anything. |
+
+Two more rules keep the tool from drifting. **One engine is the numerical authority**: every page, the Copilot and the documents read the same deterministic engine, with fixed seeds (2027 for the organisation, 7 for the 600 Monte Carlo runs), so the same question always gets the same number. **The language model only rewords**: it never calculates, invents a value or overrides the engine. The test suite (128 tests) checks both rules.
+
+### How the 11 features tell one story
+
+Read in order, the features walk leadership from raw data to a decision on the record. Each one answers the question the previous one raises.
+
+| # | Feature | The question it answers | Its line in the story |
+|---|---|---|---|
+| 1 | Data Science Lab | What does the bank look like today, and what do the data say? | Start from the data, not the conclusion. |
+| 2 | Data pipeline | Where does every number come from? | Every number has a lineage. |
+| 3 | Org Design Studio | What does the flattened bank look like? | Redraw the bank, layer by layer. |
+| 4 | Scenario Compare | How do the options differ on money and people? | Two futures, side by side. |
+| 5 | Strategy Frontier | Which trade-off do we accept? | Five strategies. No automatic winner. |
+| 6 | Financial Impact | What is the money, and when is it real? | Savings only when they are real. |
+| 7 | Workforce & redeployment | Who is affected, and where do they go? | Count the people, not just the boxes. |
+| 8 | Risk & Controls | What could go wrong, legally and fairly? | Fairness and law, checked early. |
+| 9 | Decision Copilot | Can I ask anything and get the evidence? | Ask in plain words. Get the evidence. |
+| 10 | Leadership Session | How do we decide together and record it? | Decide together, on the record. |
+| 11 | System Observatory | Can we trust the tool itself? | Measured, never imagined. |
+
+Each feature below has the same four parts: **in plain words** (five lines a non-specialist can follow), **how to present it**, **its charts** (one sentence per chart on what it tells, why we need it and how it moves the decision), and the page link.
+
+
+For each of the 11 features (what it is, what it is for, the story it tells, how to present it, and one line on every chart), see [docs/board/TOOL_AGENDA.md](docs/board/TOOL_AGENDA.md).
+
+<!-- TOOL-AGENDA:END -->
