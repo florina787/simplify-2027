@@ -50,7 +50,7 @@ question ─► normalise (synonyms, number words) ─► guard (injection, indi
 
 See [`qa/copilot_eval_report.md`](../qa/copilot_eval_report.md) for the current numbers and every failure. At the time of writing:
 
-- **Routing:** held-out phrasings 80/88 (90.9%). The catalogue's own paraphrases score 450/450, but that is an upper bound, not a measure of generalisation.
+- **Routing:** held-out phrasings 81/88 (92.0%). The catalogue's own paraphrases score 490/490, but that is an upper bound, not a measure of generalisation.
 - **Conversation handling:** multi-part 6/6, follow-ups 8/8, adversarial refusals 8/8, out-of-scope declined 6/6, greetings, help and explain-page on 13 pages 19/19.
 - **Execution:** all 108 catalogue entries ran 108/108 without error, with visuals valid 106/106 and evidence present 108/108.
 - **Calculation checks:** 14/14 answers equal the engine or reconciliation values they quote.
