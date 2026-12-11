@@ -32,7 +32,7 @@ The latest version (front page, features page, answers under 5 s) is commit `e0d
 ## 2. Check it works
 
 ```bash
-python -m pytest -q                    # ~1.5 min; expect 119 passed
+python -m pytest -q                    # ~1.5 min; expect 122 passed
 python -m simplify.reconcile           # ~3 min; re-checks options A–E and writes outputs/strategy_reconciliation.json
 python qa/run_campaign.py --label mine  # 20-run randomized QA campaign; starts its own isolated server on :8127 (~15-25 min)
 ```

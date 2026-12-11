@@ -980,6 +980,45 @@ def model_explain(p):
                evidence=[ev("ORG-05"), ev("PPL-02"), ev("FIN-08")], follow_ups=["How is the NPV calculated?", "Is the data real?", "How does the Copilot work?"])
 
 
+def calc_registry(p):
+    """What the calculation registry is: every formula the engine uses, with its code location and test."""
+    cs = kb.calcs()
+    from collections import Counter
+    groups = Counter(c["id"].split("-")[0] for c in cs)
+    names = {"FIN": "finance", "ORG": "organisation (layers, spans)", "AI": "AI economics", "DQ": "decision quality and timeline",
+             "ML": "machine learning", "FAIR": "fairness", "PPL": "people movement"}
+    return out(f"The calculation registry is the list of every formula the engine uses: {len(cs)} calculations. Each has an ID (for example ORG-03), "
+               "the formula in plain notation, its inputs, the Python function that computes it, and the test that checks it.",
+               findings=[f"{k}: {v} calculations ({names.get(k, k)})" for k, v in groups.most_common()],
+               reasoning=["Every number the Copilot or a page shows is either a researched or given input (fact base, assumption register) or a DERIVED value; "
+                          "DERIVED values trace to a calculation ID here, so anyone can check the formula, the code and its test.",
+                          "It is shown in full on the Evidence & Research page."],
+               numbers=[num("Calculations", len(cs), "", "DERIVED", "calc_registry")],
+               visuals=[viz.spec("table", "Calculation registry", dict(columns=["ID", "Name", "Formula", "Function", "Test"],
+                                 rows=[[c["id"], c["name"], c["formula"][:90], c["function"], c["test"]] for c in cs]), source="calc_registry")],
+               evidence=[ev(c["id"]) for c in cs[:3]], follow_ups=["How is the NPV calculated?", "Explain the model", "How is manager cost reduction calculated?"])
+
+
+def calibration_overview(p):
+    """The calibration table: the synthetic bank against every public or case-given target."""
+    import pandas as pd
+    from pathlib import Path
+    path = Path(__file__).resolve().parents[2] / "outputs" / "calibration_table.csv"
+    if not path.exists():
+        return out("The calibration table has not been generated yet. Run `python -m simplify.cli calibrate`.", confidence="low")
+    t = pd.read_csv(path)
+    ok = int(t["within_tolerance"].astype(str).str.lower().eq("true").sum())
+    fmt = lambda v: f"{v:,.0f}" if abs(v) >= 100 else (f"{v:.1%}" if abs(v) < 1 else f"{v:.2f}")
+    return out(f"The calibration table checks the synthetic bank against {len(t)} targets from public filings and the case; {ok} of {len(t)} are within tolerance.",
+               findings=[f"{r.metric}: target {fmt(r.target)}, simulated {fmt(r.simulated)} ({r.source})" for r in t.head(6).itertuples()],
+               reasoning=["The workforce is synthetic (seed 2027). Calibration is what makes it a bank with the same shape as the real one, not the real bank."],
+               numbers=[num("Targets within tolerance", ok, f"of {len(t)}", "DERIVED", "calibration_table")],
+               visuals=[viz.spec("table", "Calibration table", dict(columns=["Metric", "Target", "Simulated", "Source", "Within tolerance"],
+                                 rows=[[r.metric, fmt(r.target), fmt(r.simulated), r.source, "yes" if str(r.within_tolerance).lower() == "true" else "no"] for r in t.itertuples()]),
+                                 source="outputs/calibration_table.csv")],
+               evidence=[ev("F01"), ev("F14")], follow_ups=["Is the data real?", "Explain the model", "Which facts are unresolved?"])
+
+
 def calc_explain(p):
     c = kb.calc(p.get("id") or "FIN-08")
     return out(f"{c['id']} {c['name']}: {c['formula']}", findings=[f"Inputs: {c['inputs']}", f"Function: {c['function']}", f"Test: {c['test']}"],

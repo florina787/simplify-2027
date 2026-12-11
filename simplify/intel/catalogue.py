@@ -78,6 +78,8 @@ META = {
     "facts_overview": ("facts by status", "evidence base", [], "", "none"),
     "model_explain": ("pipeline, calc registry", "calc registry", ["ORG-05", "PPL-02", "FIN-08"], "", "table"),
     "calc_explain": ("formula", "calc registry", [], "", "none"),
+    "calc_registry": ("all registered calculations", "calc registry", [], "", "table"),
+    "calibration_overview": ("calibration targets vs simulated", "calibration table", ["F01", "F14"], "synthetic workforce", "table"),
     "data_honesty": ("data provenance", "evidence base", ["F01"], "synthetic workforce", "none"),
     "copilot_explain": ("pipeline description", "this module", [], "", "none"),
     "exec_summary": ("headline KPIs", "engine summary", ["FIN-10", "ORG-03", "FIN-08"], "", "kpi"),
@@ -202,6 +204,8 @@ Q = [
     ("I10", "I", "How is fairness tested?", ["explain FAIR-01", "impact ratio formula"], "calc_explain", {"id": "FAIR-01"}),
     ("I11", "I", "How is the critical path calculated?", ["explain DQ-02", "critical path method"], "calc_explain", {"id": "DQ-02"}),
     ("I12", "I", "What is the median employee's pay?", ["F14", "median compensation"], "facts_overview", {}),
+    ("I13", "I", "What is the calculation registry?", ["calc registry", "list the calculations", "which formulas does the engine use", "what is a calc ID", "show all formulas"], "calc_registry", {}),
+    ("I14", "I", "What is the calibration table?", ["how was the synthetic bank calibrated", "calibration targets", "does the synthetic data match the targets", "calibration check"], "calibration_overview", {}),
 ]
 
 

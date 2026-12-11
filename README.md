@@ -1103,7 +1103,7 @@ This repository includes [`.github/copilot-instructions.md`](.github/copilot-ins
 ## 39. The automated tests and the 20-run QA campaign
 
 ```bash
-python -m pytest -q        # 119 tests, about 1.5 minutes
+python -m pytest -q        # 122 tests, about 1.5 minutes
 ```
 
 | Test file | Tests | What it proves, in plain words |
@@ -1284,7 +1284,7 @@ One habit for the whole meeting: **say the number, say where it comes from, then
 1. Start the app: `python -m uvicorn app.api:app --port 8027`. Wait 45 seconds while it pre-computes the main scenarios.
 2. Open the front page (http://localhost:8027). The status pill should say “Live · engine ready”.
 3. Open these tabs in order, so you never search during the meeting: Evidence & Research, Data Science Lab, Org Design Studio, Financial Impact, Strategy Frontier, Exceptions, People Impact, Transformation Roadmap, Decision Copilot.
-4. The day before, run `python -m pytest -q` and confirm “119 passed”, so you can say it truthfully.
+4. The day before, run `python -m pytest -q` and confirm “122 passed”, so you can say it truthfully.
 
 ##### Your opening (about 60 seconds)
 
@@ -1384,7 +1384,7 @@ You do not have all the facts. Can you still build a working simulation, and be 
 2. **Wrote down every input as a labelled assumption:** 24 **Given** (from the case), 5 **Researched** (public source), 6 **Derived** (calculated from other facts) and 26 **Assumed** (my judgement, with the reason written next to it).
 3. **Let a mathematical optimiser decide how many managers each unit needs** to hit the targets at the lowest cost. Then the engine rebuilds every reporting line. It decides who is redeployed and who leaves using only role need, performance rating and critical skills, never age, gender or race. Finally it calculates the money month by month, the legal notices, a fairness check and a timeline.
 4. **Showed the uncertainty three ways:** a range (600 random runs give a 5-year value between $5.28bn and $6.18bn for option C), a tornado chart of which assumption moves the answer most, and what-if questions you can ask live.
-5. **Checked it:** 119 automated tests, an independent recount of team sizes outside the engine, and a fresh rebuild that produces identical files.
+5. **Checked it:** 122 automated tests, an independent recount of team sizes outside the engine, and a fresh rebuild that produces identical files.
 
 #### The facts: today versus the recommended plan (option C)
 
@@ -1577,7 +1577,7 @@ Is this really your work? Can you explain any number, change any part of it whil
 
 1. **One source of truth.** A deterministic engine: the same inputs always give the same answer. The random ranges use a fixed seed, so they repeat too.
 2. **Every number has a home** (table below), so “where does that come from?” always has a one-line answer.
-3. **It is tested.** 119 automated tests pass, team sizes are recounted independently outside the engine, and a fresh rebuild gives identical files.
+3. **It is tested.** 122 automated tests pass, team sizes are recounted independently outside the engine, and a fresh rebuild gives identical files.
 4. **The Copilot cannot invent numbers.** It answers from the engine and shows the numbers, evidence and assumptions behind each answer. An optional language model may only reword an answer, never calculate.
 5. **It is honest about itself.** The research and AI log, the known-limitations document and the capability map show what works, what is a prototype and what is only planned.
 
@@ -1707,7 +1707,7 @@ Three habits for the whole two hours:
 
 ##### Set up on your own machine (the morning of the session)
 
-1. Open a terminal in the repository folder. Run `python -m pytest -q`. Wait about 1.5 minutes. You should see **119 passed**. Only say "all tests pass" if you saw it today.
+1. Open a terminal in the repository folder. Run `python -m pytest -q`. Wait about 1.5 minutes. You should see **122 passed**. Only say "all tests pass" if you saw it today.
 2. Start the app: `python -m uvicorn app.api:app --port 8027`. Wait about 45 seconds while it pre-computes the five options.
 3. Open http://localhost:8027. The status pill should read “Live · engine ready”.
 4. Open these tabs in this order, so you never search during the session: Strategy Frontier, Financial Impact, Evidence & Research, Data Science Lab, Org Design Studio, What-if, New Info, Exceptions, Challenge, People Impact, Transformation Roadmap, Leadership Session, Decision Copilot.
@@ -2172,7 +2172,7 @@ Show: Copilot, **“What is the span including contingent workers?”** (it answ
 |---|---|
 | People-analytics lead (you) | The recommendation, the memo, the OC conversation. |
 | Data engineer | Feeds from HR systems; data quality checks. |
-| Analyst or data scientist | Calibration, model changes, tests (119 today). |
+| Analyst or data scientist | Calibration, model changes, tests (122 today). |
 | Research analyst | Fact base and assumption register, every quarter. |
 | HR business partners | Unit-level validation and exceptions. |
 | Employment counsel (partner) | WARN, OWBPA, non-US rules, fairness flags. |
@@ -2181,7 +2181,7 @@ Show: Copilot, **“What is the span including contingent workers?”** (it answ
 ##### Controls I would put in
 
 - **Every input has an owner and a date.** Nothing changes without a new row in the register.
-- **Tests must pass before a new number goes to the OC.** Today: 119 passed.
+- **Tests must pass before a new number goes to the OC.** Today: 122 passed.
 - **Same seed, same answer.** If last quarter’s run gives a different number with last quarter’s inputs, something is broken.
 - **Human decision on every person.** The model never names who leaves.
 - **Lead indicators each month:** span and layer by unit, exits vs plan, redeployment rate, regretted leavers, notice dates.

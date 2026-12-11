@@ -28,7 +28,7 @@ module.exports = {
       'Start the app: `python -m uvicorn app.api:app --port 8027`. Wait 45 seconds while it pre-computes the main scenarios.',
       `Open the front page (${APP}). The status pill should say “Live · engine ready”.`,
       'Open these tabs in order, so you never search during the meeting: Evidence & Research, Data Science Lab, Org Design Studio, Financial Impact, Strategy Frontier, Exceptions, People Impact, Transformation Roadmap, Decision Copilot.',
-      'The day before, run `python -m pytest -q` and confirm “119 passed”, so you can say it truthfully.',
+      'The day before, run `python -m pytest -q` and confirm “122 passed”, so you can say it truthfully.',
     ] },
     { h3: 'Your opening (about 60 seconds)' },
     { say: 'The board asked for four things by the end of 2027: nobody below layer 7, every manager with at least six direct reports and an average of eight, and a quarter off the cost of people managers. I treated this as four jobs. First, find the facts from the bank’s own filings and the law. Second, build a model where every assumption is visible and can be changed. Third, decide what to recommend when the targets and the executives conflict. Fourth, make sure I can explain and change any part of it in front of you. Everything you will see runs live. The workforce is synthetic, built to match Wells Fargo’s reported headcount of 194,369, because no real employee data was used.' },
@@ -111,7 +111,7 @@ module.exports = {
       '**Wrote down every input as a labelled assumption:** 24 **Given** (from the case), 5 **Researched** (public source), 6 **Derived** (calculated from other facts) and 26 **Assumed** (my judgement, with the reason written next to it).',
       '**Let a mathematical optimiser decide how many managers each unit needs** to hit the targets at the lowest cost. Then the engine rebuilds every reporting line. It decides who is redeployed and who leaves using only role need, performance rating and critical skills, never age, gender or race. Finally it calculates the money month by month, the legal notices, a fairness check and a timeline.',
       '**Showed the uncertainty three ways:** a range (600 random runs give a 5-year value between $5.28bn and $6.18bn for option C), a tornado chart of which assumption moves the answer most, and what-if questions you can ask live.',
-      '**Checked it:** 119 automated tests, an independent recount of team sizes outside the engine, and a fresh rebuild that produces identical files.',
+      '**Checked it:** 122 automated tests, an independent recount of team sizes outside the engine, and a fresh rebuild that produces identical files.',
     ] },
     { h2: 'The facts: today versus the recommended plan (option C)' },
     { table: { widths: [4200, 2580, 2580], head: ['Measure (employees in scope: 191,842)', 'Today', 'After the plan'], rows: [
@@ -280,7 +280,7 @@ module.exports = {
     { numbered: [
       '**One source of truth.** A deterministic engine: the same inputs always give the same answer. The random ranges use a fixed seed, so they repeat too.',
       '**Every number has a home** (table below), so “where does that come from?” always has a one-line answer.',
-      '**It is tested.** 119 automated tests pass, team sizes are recounted independently outside the engine, and a fresh rebuild gives identical files.',
+      '**It is tested.** 122 automated tests pass, team sizes are recounted independently outside the engine, and a fresh rebuild gives identical files.',
       '**The Copilot cannot invent numbers.** It answers from the engine and shows the numbers, evidence and assumptions behind each answer. An optional language model may only reword an answer, never calculate.',
       '**It is honest about itself.** The research and AI log, the known-limitations document and the capability map show what works, what is a prototype and what is only planned.',
     ] },
