@@ -1681,6 +1681,8 @@ To change an assumption permanently, use **What-if** (http://localhost:8027/#wha
 
 <!-- WORKING-SESSION:START -->
 
+> Excel workbook for the session: [docs/board/Simplify2027_Session_Workbook.xlsx](docs/board/Simplify2027_Session_Workbook.xlsx) (14 sheets: research checklist, fact base, assumptions, calibration, headcount trend, segment expense, options, option C, new-information drills, pushback, session plan, deliverables, rehearsal log). Rebuild with `python docs/board/build_workbook.py`.
+
 > Word version: [docs/board/Simplify2027_Interview_Playbook.docx](docs/board/Simplify2027_Interview_Playbook.docx) · Markdown: [docs/board/INTERVIEW_PLAYBOOK.md](docs/board/INTERVIEW_PLAYBOOK.md)
 
 ## Simplify 2027: the working session playbook
