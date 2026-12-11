@@ -671,7 +671,8 @@ R.datamap = async () => {
     <div class="card"><h3>Why it matters</h3><table class="tbl small"><tr><th>Source</th><th>Type</th><th>Records</th><th>Why</th></tr>${d.families.map(f => `<tr><td>${esc(f.source)}</td><td>${f.family}</td><td>${fmt.int(f.records)}</td><td>${esc(f.why)}</td></tr>`).join('')}</table></div></div>`;
   const fams = ['Structured', 'Semi-structured', 'Unstructured'];
   plot('dm1', fams.map((fm, i) => { const r = d.families.filter(f => f.family === fm); return { type: 'bar', orientation: 'h', name: fm, y: r.map(f => f.source), x: r.map(f => f.records), marker: { color: COLORS[i] } }; }),
-    { xaxis: { type: 'log', title: 'records (log)' }, margin: { l: 220, r: 10, t: 10, b: 40 }, barmode: 'stack' });
+    { xaxis: { type: 'log', title: { text: 'records, log scale', standoff: 6 }, automargin: true, tickangle: 0 }, yaxis: { automargin: true, tickfont: { size: 11 } },
+      legend: { orientation: 'h', x: 0, y: -0.12, yanchor: 'top' }, margin: { l: 10, r: 28, t: 10, b: 10 }, barmode: 'stack' });
 };
 R.consequences = async () => {
   const c = await api('/api/consequences');

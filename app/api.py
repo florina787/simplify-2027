@@ -306,10 +306,11 @@ def chat(req: ChatReq):
     V.validate_overrides(req.overrides or None)  # the caller's mistake stays a 422, never a fallback answer
     q = req.question
     try:
-        kind = R.route(q).get("kind")
+        rt0 = R.route(q)
+        kind, named = rt0.get("kind"), rt0.get("page")
     except Exception:
-        kind = None
-    if kind in ("greeting", "thanks", "help", "health", "refused", "unsupported") or (kind == "page" and req.page not in PAGE_Q):
+        kind, named = None, None
+    if kind in ("greeting", "thanks", "help", "health", "refused", "unsupported") or (kind == "page" and (named or req.page not in PAGE_Q)):
         r = _legacy(CP.ask(q, page=req.page), q, req.page)
         S.audit("chat", json.dumps(dict(q_hash=hashlib.sha256(q.encode()).hexdigest()[:10], q_len=len(q), intent=r["intent"], provider="deterministic")))
         return _j(r)

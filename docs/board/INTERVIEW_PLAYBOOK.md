@@ -20,7 +20,7 @@ Three habits for the whole two hours:
 
 #### Set up on your own machine (the morning of the session)
 
-1. Open a terminal in the repository folder. Run `python -m pytest -q`. Wait about 1.5 minutes. You should see **122 passed**. Only say "all tests pass" if you saw it today.
+1. Open a terminal in the repository folder. Run `python -m pytest -q`. Wait about 1.5 minutes. You should see **124 passed**. Only say "all tests pass" if you saw it today.
 2. Start the app: `python -m uvicorn app.api:app --port 8027`. Wait about 45 seconds while it pre-computes the five options.
 3. Open http://localhost:8027. The status pill should read “Live · engine ready”.
 4. Open these tabs in this order, so you never search during the session: Strategy Frontier, Financial Impact, Evidence & Research, Data Science Lab, Org Design Studio, What-if, New Info, Exceptions, Challenge, People Impact, Transformation Roadmap, Leadership Session, Decision Copilot.
@@ -485,7 +485,7 @@ Show: Copilot, **“What is the span including contingent workers?”** (it answ
 |---|---|
 | People-analytics lead (you) | The recommendation, the memo, the OC conversation. |
 | Data engineer | Feeds from HR systems; data quality checks. |
-| Analyst or data scientist | Calibration, model changes, tests (122 today). |
+| Analyst or data scientist | Calibration, model changes, tests (124 today). |
 | Research analyst | Fact base and assumption register, every quarter. |
 | HR business partners | Unit-level validation and exceptions. |
 | Employment counsel (partner) | WARN, OWBPA, non-US rules, fairness flags. |
@@ -494,7 +494,7 @@ Show: Copilot, **“What is the span including contingent workers?”** (it answ
 #### Controls I would put in
 
 - **Every input has an owner and a date.** Nothing changes without a new row in the register.
-- **Tests must pass before a new number goes to the OC.** Today: 122 passed.
+- **Tests must pass before a new number goes to the OC.** Today: 124 passed.
 - **Same seed, same answer.** If last quarter’s run gives a different number with last quarter’s inputs, something is broken.
 - **Human decision on every person.** The model never names who leaves.
 - **Lead indicators each month:** span and layer by unit, exits vs plan, redeployment rate, regretted leavers, notice dates.

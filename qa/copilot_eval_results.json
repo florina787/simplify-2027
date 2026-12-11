@@ -1,7 +1,7 @@
 {
  "catalogue": {
-  "total": 461,
-  "passed": 461,
+  "total": 467,
+  "passed": 467,
   "failures": []
  },
  "heldout": {
@@ -79,17 +79,17 @@
   "failures": []
  },
  "execution": {
-  "total": 110,
-  "passed": 110,
+  "total": 111,
+  "passed": 111,
   "failures": []
  },
  "visualization": {
-  "total": 108,
-  "passed": 108,
+  "total": 109,
+  "passed": 109,
   "failures": [],
   "by_type": {
    "kpi": 20,
-   "table": 19,
+   "table": 20,
    "grouped": 11,
    "timeline": 2,
    "heatmap": 11,
@@ -104,11 +104,11 @@
    "radar": 1,
    "scatter": 2
   },
-  "answers_with_visual": 99
+  "answers_with_visual": 100
  },
  "evidence": {
-  "total": 110,
-  "passed": 110,
+  "total": 111,
+  "passed": 111,
   "failures": []
  },
  "meta": {
@@ -187,39 +187,39 @@
  "timings": {
   "slowest": [
    [
-    "A01",
-    3.83
-   ],
-   [
     "F07",
-    3.4
-   ],
-   [
-    "D12",
-    3.14
+    4.36
    ],
    [
     "D13",
-    3.12
+    4.15
    ],
    [
-    "D11",
-    3.1
+    "D12",
+    4.05
    ],
    [
     "D10",
-    3.04
+    3.66
+   ],
+   [
+    "A01",
+    3.53
+   ],
+   [
+    "D11",
+    3.21
    ],
    [
     "B01",
-    0.2
+    0.21
    ],
    [
     "C02",
-    0.08
+    0.09
    ]
   ],
   "median": 0.0,
-  "total_s": 22.5
+  "total_s": 25.9
  }
 }

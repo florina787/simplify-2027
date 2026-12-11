@@ -478,7 +478,7 @@ ws.cell(r1 + 1, 3, f'=SUM(C{r0}:C{r1})').font = BOLD
 ws.cell(r1 + 2, 2, 'Fits 2 hours?').font = BOLD
 ws.cell(r1 + 2, 3, f'=IF(C{r1 + 1}=120,"Yes","Adjust")').font = BODY
 row = r1 + 4
-prep = ['Before the session:', '1. python -m pytest -q → expect 122 passed (about 1.5 min). Only claim it if you saw it today.',
+prep = ['Before the session:', '1. python -m pytest -q → expect 124 passed (about 1.5 min). Only claim it if you saw it today.',
         '2. python -m uvicorn app.api:app --port 8027 → wait about 45 s for warm-up.', f'3. Open {APP}: status pill should read "Live · engine ready".',
         '4. Open tabs in session order; open the memo, fact base, register and calibration CSVs in a second window.',
         '5. Try the bank EEO-1 link once in your own browser; if it still fails, keep U01 unresolved.']

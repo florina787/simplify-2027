@@ -43,6 +43,32 @@ GREET = re.compile(r"^\s*(hi|hello|hey|hiya|good (morning|afternoon|evening)|gre
 THANKS = re.compile(r"^\s*(thanks?|thank you|cheers|great|ok(ay)?|cool|nice|perfect)\b[\s!.]*$", re.I)
 HELP = re.compile(r"^\s*(help|\?|what can you (do|answer)|what (questions|can i ask)|how (do|can) i use (this|you)|capabilities|menu|examples?)\b", re.I)
 HEALTH = re.compile(r"\b(health|status of (the )?(copilot|system|engine)|are you (working|up|online)|diagnostics?|is the engine (up|running|working))\b", re.I)
+# Pages named in a question ("data map", "what is the org design studio?") -> explain that page.
+NAV = {"data science lab": "lab", "lab": "lab", "decision copilot": "copilot", "executive copilot": "ask", "decision simulator": "consequences",
+       "org design studio": "studio", "scenario compare": "compare", "workforce & org": "teams", "workforce and org": "teams",
+       "financial impact": "finance", "leadership session": "session", "risk & controls": "radar", "risk and controls": "radar",
+       "transformation roadmap": "feas", "evidence & research": "evidence", "evidence and research": "evidence",
+       "system observatory": "observatory", "capability map": "capabilities", "strategy frontier": "strategy", "live change": "live",
+       "war room": "war", "digital twin": "twin", "new info": "newinfo", "people impact": "people", "data map": "datamap", "datamap": "datamap",
+       "data & ml": "data", "data and ml": "data", "qwen lab": "qwen", "platform roadmap": "roadmap",
+       # generic words: only with an explicit "page" / "tab" / "screen" after them
+       "what-if page": "whatif", "challenge page": "challenge", "present page": "present", "exceptions page": "exceptions"}
+NAV_Q = re.compile(r"^\s*(?:what\s+is|what's|whats|explain|describe|show(?:\s+me)?|tell\s+me\s+about|open|go\s+to|walk\s+me\s+through|what\s+does)?\s*"
+                   r"(?:the\s+|this\s+)?(?P<name>.+?)\s*(?P<suffix>page|tab|screen|view|workspace)?\s*(?:show|do|mean)?\s*[?.!]*\s*$", re.I)
+
+
+def page_named(q: str) -> str | None:
+    m = NAV_Q.match(q or "")
+    if not m:
+        return None
+    name = re.sub(r"\s+", " ", m.group("name").lower()).strip()
+    if name in NAV and " page" not in name:
+        return NAV[name]
+    if m.group("suffix") and f"{name} page" in NAV:
+        return NAV[f"{name} page"]
+    return None
+
+
 PAGE = re.compile(r"^\s*(explain|summari[sz]e|walk me through|what am i (looking at|seeing)|what does (this|it) (show|mean)|describe)( this| the)?( page| view| chart| screen| dashboard)?\s*[?.!]*\s*$", re.I)
 FOLLOW = re.compile(r"\b(that|this|it|those|them|same) (strategy|option|one|scenario|unit|mandate|chart)\b|^\s*(and|what about|how about|why|why\?|and for|same for|for)\b|^\s*(why|how come|explain (that|it))\s*\??\s*$", re.I)
 WHATIF = re.compile(r"\bwhat if\b|\bsuppose\b|\bwhat happens if\b|\bif we\b|\bassume\b|\bimagine\b", re.I)
@@ -211,6 +237,15 @@ def route(q: str, context: dict | None = None) -> dict:
         return dict(kind="help")
     if PAGE.match(q):
         return dict(kind="page")
+    named = page_named(q)
+    if named:
+        from .copilot import PAGE_ENTRY  # lazy: copilot imports this module
+        eid = PAGE_ENTRY.get(named)
+        if eid:  # the page has a catalogue answer: use it directly
+            e = CAT.BY_ID[eid]
+            return dict(kind="answer", entry=eid, function=e["function"], params=dict(e["params"]), score=1.0, entities={}, alternatives=[],
+                        page=named, note=f"page named: {named}")
+        return dict(kind="page", page=named)
     if HEALTH.search(q):
         return dict(kind="health")
     ents = entities(q)

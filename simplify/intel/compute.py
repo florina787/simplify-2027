@@ -999,6 +999,24 @@ def calc_registry(p):
                evidence=[ev(c["id"]) for c in cs[:3]], follow_ups=["How is the NPV calculated?", "Explain the model", "How is manager cost reduction calculated?"])
 
 
+def datamap_explain(p):
+    """The Data Map: every data family the platform uses, with real record counts."""
+    from .. import consequences as CQ
+    d = CQ.datamap()
+    fams = d["families"]
+    rows = [[f["source"], f["family"], f["records"], f["unit"], f["why"]] for f in fams]
+    return out("The Data Map counts every data family the platform touches: "
+               + ", ".join(f"{k.lower()} {v:,}" for k, v in d["totals"].items()) + " records. " + d["note"],
+               findings=[f"{f['source']}: {f['records']:,} {f['unit']} ({f['family'].lower()}; {f['why']})" for f in fams[:8]],
+               reasoning=["The synthetic HR roster is the workforce the engine flattens; contingent workers show hidden spans; public HR datasets are used only for calibration and ML.",
+                          "Downloaded filings are optional local copies (scripts/fetch_public.py); the cited facts themselves are in the fact base, whatever that count shows.",
+                          "Pipeline: " + " -> ".join(d["pipeline"]) + "."],
+               numbers=[num(k + " records", v, "records", "DERIVED", "datamap") for k, v in d["totals"].items()],
+               visuals=[viz.spec("table", "Data sources", dict(columns=["Source", "Type", "Records", "Unit", "Why"], rows=rows), source="consequences.datamap")],
+               evidence=[ev("F01")], limitations=["No live bank system is connected; all records are synthetic or public."],
+               follow_ups=["Is the data real?", "What is the calibration table?", "Which facts are unresolved?"])
+
+
 def calibration_overview(p):
     """The calibration table: the synthetic bank against every public or case-given target."""
     import pandas as pd

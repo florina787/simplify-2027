@@ -193,8 +193,12 @@ def datamap() -> dict:
             pass
     fx = glob.glob(P("data/fixtures/live_change/*"))
     add("Unstructured", "Policy / board documents", "txt, docx, pdf, xlsx, csv", len(fx), "documents", "new information")
+    fb = P("outputs/fact_base.csv")
+    if os.path.exists(fb):
+        add("Structured", "Fact base: cited public facts", "csv", len(pd.read_csv(fb).index), "facts", "every researched number, with page and date")
     pub = [f for f in glob.glob(P("data/bronze/public/**/*"), recursive=True) if os.path.isfile(f)]
-    add("Unstructured", "Public filings & research", "html, pdf, txt", len(pub), "files", "fact base")
+    add("Unstructured", "Downloaded filings (local copies)", "html, pdf, txt", len(pub), "files",
+        "optional copies of the cited filings; 0 until scripts/fetch_public.py is run")
     return dict(families=fam, totals={k: sum(x["records"] for x in fam if x["family"] == k) for k in ("Structured", "Semi-structured", "Unstructured")},
                 pipeline=["Land (bronze)", "Clean & type (silver)", "Resolve & model (gold)", "Quality checks", "Engine", "Dashboard + copilot"],
                 note="All records are synthetic or public. No live bank system is connected.")

@@ -79,6 +79,7 @@ META = {
     "model_explain": ("pipeline, calc registry", "calc registry", ["ORG-05", "PPL-02", "FIN-08"], "", "table"),
     "calc_explain": ("formula", "calc registry", [], "", "none"),
     "calc_registry": ("all registered calculations", "calc registry", [], "", "table"),
+    "datamap_explain": ("data families and record counts", "data map", ["F01"], "synthetic or public data only", "table"),
     "calibration_overview": ("calibration targets vs simulated", "calibration table", ["F01", "F14"], "synthetic workforce", "table"),
     "data_honesty": ("data provenance", "evidence base", ["F01"], "synthetic workforce", "none"),
     "copilot_explain": ("pipeline description", "this module", [], "", "none"),
@@ -206,6 +207,7 @@ Q = [
     ("I12", "I", "What is the median employee's pay?", ["F14", "median compensation"], "facts_overview", {}),
     ("I13", "I", "What is the calculation registry?", ["calc registry", "list the calculations", "which formulas does the engine use", "what is a calc ID", "show all formulas"], "calc_registry", {}),
     ("I14", "I", "What is the calibration table?", ["how was the synthetic bank calibrated", "calibration targets", "does the synthetic data match the targets", "calibration check"], "calibration_overview", {}),
+    ("I15", "I", "What is the data map?", ["data map", "which data sources feed the model", "how many records by source", "structured and unstructured data", "data lineage"], "datamap_explain", {}),
 ]
 
 

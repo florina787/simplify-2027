@@ -22,7 +22,7 @@ STARTERS = ["Are all five mandates met?", "Is the CFO right about 14,000 roles?"
 PAGE_ENTRY = {"ask": "A01", "war": "H19", "twin": "C10", "whatif": "A01", "newinfo": "D07", "challenge": "E08", "finance": "D03", "people": "G01",
               "exceptions": "E12", "feas": "F04", "evidence": "I03", "data": "I05", "qwen": "I06", "present": "A11", "roadmap": "I05",
               "radar": "F01", "strategy": "H01", "frontier": "H17", "studio": "C03", "compare": "H01", "copilot": None, "lab": "B01",
-              "observatory": None, "capabilities": None, "home": None, "features": None}
+              "observatory": None, "capabilities": None, "home": None, "features": None, "datamap": "I15"}
 PAGE_TEXT = {
     "copilot": "This is the Decision Copilot. Ask a question about the mandate, workforce, layers, finance, stakeholders, risk, people movement or the five strategies; "
                "each answer shows the calculation's result, the evidence, assumptions and one to three charts.",
@@ -30,6 +30,11 @@ PAGE_TEXT = {
     "capabilities": "The Capability Map lists each capability with its status (working, partial, planned) and its dependencies.",
     "home": "The landing page introduces the Simplify 2027 case and links to the Data Science Lab, Decision Studio and this Copilot.",
     "features": "The feature showcase walks through the platform's modules, each linked to the working page.",
+    "teams": "Workforce & Org shows the synthetic organisation by unit and team: who reports to whom, spans and layers, today and after the redesign.",
+    "consequences": "The Decision Simulator runs two engine scenarios, today's plan and one decision, and lists what each decision gains, costs and who bears it.",
+    "session": "The Leadership Session is a guided agenda for the Operating Committee: purpose, data trust, five futures, OC tensions, money, people, decision.",
+    "live": "Live Change takes a new document (policy, board note, data file), extracts what changed, and re-runs the scenario as a new dated version. "
+            "The original baseline (V0) is never overwritten.",
 }
 
 
@@ -139,6 +144,7 @@ def answer_part(q: str, context: dict, page: str | None, overrides: dict | None)
         return _base("health", f"Copilot status: {h['status']}. " + "; ".join(f"{c['name']}: {c['status']}" for c in h["components"]) + ".",
                      follow_ups=STARTERS[:3]), rt
     if k == "page":
+        page = rt.get("page") or page
         eid = PAGE_ENTRY.get(page or "")
         if not eid:
             txt = PAGE_TEXT.get(page or "", "This page is part of the Simplify 2027 platform. Ask me about anything it shows, or pick a suggested question.")
