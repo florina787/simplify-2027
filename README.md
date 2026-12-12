@@ -1,6 +1,6 @@
 # Simplify 2027: The Flattening, explained for everyone
 
-> **Repository:** [github.com/florina787/simplify-2027](https://github.com/florina787/simplify-2027) (private: ask the owner for access)
+> **Repository:** [github.com/florina787/simplify-2027](https://github.com/florina787/simplify-2027) (public)
 >
 > **Live demo:** [florina787.github.io/simplify-2027](https://florina787.github.io/simplify-2027/). An interactive version that runs in your browser on a fictional organisation: every number is calculated live, and nothing from the case is included. Its source is in [`public-demo/`](public-demo/).
 >
@@ -1017,7 +1017,7 @@ Every row records the URL, the page or section, the publication date and the ret
 
 You need **Python 3.13**. It was tested on 3.13.18 under Linux. Allow about 5 minutes the first time.
 
-**Step 1.** Get the code (you need access to the private repository):
+**Step 1.** Get the code:
 
 ```bash
 git clone https://github.com/florina787/simplify-2027.git
