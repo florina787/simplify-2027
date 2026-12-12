@@ -2,6 +2,8 @@
 
 > **Repository:** [github.com/florina787/simplify-2027](https://github.com/florina787/simplify-2027) (private: ask the owner for access)
 >
+> **Live demo:** [florina787.github.io/simplify-2027](https://florina787.github.io/simplify-2027/). An interactive version that runs in your browser on a fictional organisation: every number is calculated live, and nothing from the case is included. Its source is in [`public-demo/`](public-demo/).
+>
 > **What this is:** a decision tool, a set of calculations and a written recommendation for one question a bank's board asked:
 > *"How do we remove management layers and cut the cost of people managers by 25% by the end of 2027, without breaking the bank?"*
 >
