@@ -34,7 +34,7 @@ function build() {
       <h1>Reshape the organization. <em>Understand every consequence.</em></h1>
       <p class="lede">A decision platform for the board's flattening mandate: seven layers, spans of eight, a quarter off manager cost by 31 December 2027.
         Every figure is computed by a deterministic engine, with its evidence and assumptions in view.</p>
-      <div class="cx-ctas"><button class="cx-btn gold" data-go="lab">ENTER THE EXPERIENCE</button><button class="cx-btn ghost" data-go="features">EXPLORE THE INTELLIGENCE PLATFORM</button></div>
+      <div class="cx-ctas"><button class="cx-btn gold" data-go="story">BEGIN THE LEADERSHIP STORY</button><button class="cx-btn ghost" data-go="lab">EXPLORE THE PLATFORM</button><button class="cx-btn ghost" data-go="features">FEATURE TOUR</button></div>
       <div class="globe-cap" id="cxcap">Loading the organization twin…</div>
     </section>
     <section class="home-about" id="cxabout">
