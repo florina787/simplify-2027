@@ -1254,7 +1254,7 @@ R.observatory = async () => {
     { yaxis: { title: 'USD' }, margin: { t: 10, b: 110 } });
   $('#oinc').innerHTML = h.incidents.length ? `<table>${h.incidents.slice(0, 12).map(i => `<tr><td class="small">${esc(i.ts.slice(0, 19))}</td><td>${esc(i.route)}</td><td><span class="pill bad">${i.status}</span></td><td>${esc(i.kind)}</td><td>${fmt.int(i.ms)} ms</td></tr>`).join('')}</table>` : '<div class="small muted">No server errors or slow (> 30 s) requests in the window.</div>';
   $('#ores').innerHTML = `<ul class="checks small"><li><b>Storage</b><span>data ${rs.storage.data_mb} MB · outputs ${rs.storage.outputs_mb} MB · SQLite ${rs.storage.sqlite_mb} MB ${BASIS(rs.storage.basis)}</span></li>
-    <li><b>Compute (this process)</b><span>CPU ${rs.compute.cpu_user_s}s user · max RSS ${rs.compute.max_rss_mb} MB ${BASIS(rs.compute.basis)}</span></li>
+    <li><b>Compute (this process)</b><span>${rs.compute.cpu_user_s == null ? esc(rs.compute.note || 'not measured on this platform') : `CPU ${rs.compute.cpu_user_s}s user · max RSS ${rs.compute.max_rss_mb} MB`} ${BASIS(rs.compute.basis)}</span></li>
     <li><b>Questions ${ad.questions} · simulations ${ad.simulations} · strategy views ${ad.strategy_comparisons} · decisions recorded ${ad.decisions_recorded}</b><span>${esc(ad.workflow.definition)} ${BASIS(ad.basis.split(' ')[0])}</span></li>
     <li class="x"><b>Concurrent sessions, abandoned journeys, feedback</b><span>not collected by this prototype ${BASIS('UNAVAILABLE')}</span></li>
     <li><b>Uptime ${fmt.int(h.uptime_s)} s</b><span>process started ${esc(h.process_started)}</span></li></ul>`;

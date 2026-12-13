@@ -126,7 +126,7 @@ def main():
     wr = warroom_s1()
     meta = dict(generated=t0.isoformat(timespec="seconds"), engine=E.MODEL_VERSION, params=A.PARAM_VERSION, seed=A.default_params()["seed"],
                 baseline=B.load(A.default_params()["headcount"], A.default_params()["seed"])["id"])
-    json.dump(dict(meta=meta, options=rows, rankings=rk, regions=regions, warroom_s1=wr), open(os.path.join(ROOT, "outputs", "strategy_reconciliation.json"), "w"),
+    json.dump(dict(meta=meta, options=rows, rankings=rk, regions=regions, warroom_s1=wr), open(os.path.join(ROOT, "outputs", "strategy_reconciliation.json"), "w", encoding="utf-8"),
               indent=1, default=str)
     print(json.dumps(dict(meta=meta, rankings=rk, regions=regions, warroom_s1=wr), indent=1, default=str))
     print(df[["key", "scenario_id", "M1", "M2", "m2_recount", "M3", "M4", "M5", "npv_engine", "npv_diff", "involuntary", "flow_reconciles"]].to_string())

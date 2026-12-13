@@ -848,10 +848,10 @@ def ensure_fixtures(force=False):
             continue
         ext = p.suffix
         if ext == ".txt":
-            p.write_text(SYN + "\n" + "\n".join(content) + "\n")
+            p.write_text(SYN + "\n" + "\n".join(content) + "\n", encoding="utf-8")
         elif ext == ".csv":
             import csv
-            with p.open("w", newline="") as f:
+            with p.open("w", newline="", encoding="utf-8") as f:
                 w = csv.writer(f)
                 w.writerow([SYN])
                 w.writerows(content)
