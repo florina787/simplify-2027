@@ -1,6 +1,7 @@
 // Simplify 2027 decision platform - single-page UI. Every number shown comes from the API (Python engine).
 import { renderAnswer, askCopilot, copilotPage } from './intel.js';
 import { showHome, showFeatures, hideHome } from './cinema.js';
+import * as Story from './story.js';
 const $ = (s, el = document) => el.querySelector(s);
 const view = () => $('#view');
 const S = { meta: null, base: null, cur: null, curOv: {}, saved: [], rm: matchMedia('(prefers-reduced-motion: reduce)').matches };
@@ -25,7 +26,17 @@ function plot(id, data, layout = {}, meta) {
   const el = document.getElementById(id); if (!el) return;
   const L = Object.assign({}, DARK, layout, { xaxis: Object.assign({}, DARK.xaxis, layout.xaxis), yaxis: Object.assign({}, DARK.yaxis, layout.yaxis) });
   if (!S.rm) L.transition = { duration: 500, easing: 'cubic-in-out' };
-  Plotly.react(el, data, L, { displaylogo: false, responsive: true, toImageButtonOptions: { format: 'png', filename: id } });
+  const cfg = { displaylogo: false, responsive: true, toImageButtonOptions: { format: 'png', filename: id } };
+  // Progressive entrance: the first time a bar or line chart is drawn it grows from zero to the engine's values.
+  // Only the real data is animated; nothing is invented. Skipped under reduced motion.
+  const grow = !S.rm && !el.data && data.length && data.every(t => (t.type === 'bar' || t.type === 'scatter') && Array.isArray(t.orientation === 'h' ? t.x : t.y) && (t.orientation === 'h' ? t.x : t.y).every(v => typeof v === 'number'));
+  if (grow) {
+    const zero = data.map(t => t.orientation === 'h' ? { ...t, x: t.x.map(() => 0) } : { ...t, y: t.y.map(() => 0) });
+    const ax = data[0].orientation === 'h' ? 'xaxis' : 'yaxis', vals = data.flatMap(t => t.orientation === 'h' ? t.x : t.y);
+    const lo = Math.min(0, ...vals), hi = Math.max(0, ...vals), pad = (hi - lo) * 0.08 || 1;
+    const L0 = { ...L, [ax]: { ...L[ax], range: L[ax].range || [lo - (lo < 0 ? pad : 0), hi + pad] } };
+    Plotly.react(el, zero, L0, cfg).then(() => Plotly.animate(el, { data, layout: L }, { transition: { duration: 750, easing: 'cubic-out' }, frame: { duration: 750, redraw: false } })).catch(() => Plotly.react(el, data, L, cfg));
+  } else Plotly.react(el, data, L, cfg);
   if (meta) { let m = el.nextElementSibling; if (!m || !m.classList.contains('meta')) { m = document.createElement('div'); m.className = 'meta'; el.after(m); }
     m.innerHTML = `Source: ${meta.calc.map(c => ref(c)).join(', ')} · scenario ${S.cur ? S.cur.scenario_hash : '-'} · ${meta.note || 'engine output'} · synthetic workforce`; }
 }
@@ -36,33 +47,47 @@ const PAGES = [
   ['finance', 'Financial Impact', 'money', 1], ['session', 'Leadership Session', 'flag', 1], ['radar', 'Risk & Controls', 'shield', 1], ['feas', 'Transformation Roadmap', 'flag', 1], ['evidence', 'Evidence & Research', 'book', 1], ['observatory', 'System Observatory', 'shield', 1], ['capabilities', 'Capability Map', 'lab', 1],
   ['strategy', 'Strategy Frontier'], ['live', 'Live Change'], ['war', 'War Room'], ['twin', 'Digital Twin'], ['whatif', 'What-if'], ['newinfo', 'New Info'], ['challenge', 'Challenge'],
   ['people', 'People Impact'], ['exceptions', 'Exceptions'], ['datamap', 'Data Map'], ['data', 'Data & ML'], ['qwen', 'Qwen Lab'], ['present', 'Present'], ['roadmap', 'Platform Roadmap'],
+  ...Story.NEW_PAGES,
 ];
 function buildNav() {
-  const n = $('#nav');
-  n.insertAdjacentHTML('beforeend', '<div class="grp">Primary</div>');
-  PAGES.filter(p => p[3]).forEach(([k, label, ic]) => n.insertAdjacentHTML('beforeend', `<button data-p="${k}">${ico(ic)}${label}</button>`));
-  n.insertAdjacentHTML('beforeend', `<details ${localStorage.getItem('moreOpen') ? 'open' : ''}><summary>More workspaces ▾</summary>${PAGES.filter(p => !p[3]).map(([k, label]) => `<button data-p="${k}">${label}</button>`).join('')}</details>`);
-  n.querySelector('details').ontoggle = e => localStorage.setItem('moreOpen', e.target.open ? '1' : '');
+  // Two experiences over one platform: the guided Leadership Story and Explore the Platform (every page, grouped).
+  const n = $('#nav'), lab = k => (PAGES.find(p => p[0] === k) || [k, k])[1], ic = k => (PAGES.find(p => p[0] === k) || [])[2];
+  n.insertAdjacentHTML('beforeend', `<div class="modes" role="group" aria-label="Experience"><button data-p="story" class="mode-story">${ico('flag')}Leadership Story</button></div>`);
+  const open = JSON.parse(localStorage.getItem('navOpen') || '["Briefing","Evidence","Scenarios","Strategy","Impact"]');
+  Story.GROUPS.forEach(([g, keys]) => n.insertAdjacentHTML('beforeend', `<details class="ngrp" data-g="${g}" ${open.includes(g) ? 'open' : ''}><summary>${g}</summary>${keys.map(k => `<button data-p="${k}">${ico(ic(k) || 'dot')}${lab(k)}</button>`).join('')}</details>`));
+  const mapped = new Set(Story.GROUPS.flatMap(g => g[1])), rest = PAGES.filter(p => !mapped.has(p[0]));
+  if (rest.length) n.insertAdjacentHTML('beforeend', `<details class="ngrp"><summary>Other</summary>${rest.map(([k, l]) => `<button data-p="${k}">${l}</button>`).join('')}</details>`);
+  n.querySelectorAll('details.ngrp').forEach(d => d.ontoggle = () => localStorage.setItem('navOpen', JSON.stringify([...n.querySelectorAll('details.ngrp[open]')].map(x => x.dataset.g))));
   n.addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b) go(b.dataset.p); });
 }
-function go(p) {
+function go(p, inStory) {
   // The cinematic front page (#home) and the feature showcase (#features) are overlays; the app underneath is untouched.
   if (p === 'home' || p === 'features') {
+    Story.leave();
     if (location.hash !== '#' + p) location.hash = p;
     S.page = p; (p === 'home' ? showHome : showFeatures)(go); return;
   }
   hideHome();
-  if (!PAGES.find(x => x[0] === p)) p = 'lab';
-  location.hash = p; S.page = p; if (S.cleanup) { try { S.cleanup(); } catch (e) { } S.cleanup = null; } S.cleanupLab && S.cleanupLab(); if (p !== 'lab') $('#stage').style.removeProperty('--chatw');
+  // Leadership Story: #story/<route>/<step>/<screen>. It renders the same pages below a narration bar.
+  if (p === 'story' || p.startsWith('story/')) return Story.route(p);
+  if (!inStory) Story.leave();
+  // Deep links into a laboratory tab: #lab/eda, #lab/optimisation ...
+  let [base, sub] = p.split('/');
+  if (!PAGES.find(x => x[0] === base)) { base = 'lab'; sub = null; p = 'lab'; }
+  if (base === 'lab' && sub) S.lab = { ...(S.lab || {}), tab: sub };
+  if (!inStory) { if (location.hash.slice(1) !== p) location.hash = p; S.page = p; }
+  if (S.cleanup) { try { S.cleanup(); } catch (e) { } S.cleanup = null; } S.cleanupLab && S.cleanupLab(); if (base !== 'lab') $('#stage').style.removeProperty('--chatw');
+  const pageKey = S.page; p = base;
   Chat.context(p);
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', inStory ? b.dataset.p === 'story' : b.dataset.p === p));
   $('#ptitle').textContent = (PAGES.find(x => x[0] === p) || PAGES[0])[1];
   view().innerHTML = '';
+  const v = view(); v.classList.remove('enter'); void v.offsetWidth; if (!S.rm) v.classList.add('enter');
   // QA defect D-07: a page that is still loading when the user moves on used to throw "Cannot set properties of null"
   // when its late data arrived. Such errors are ignored only if the user has already left that page;
   // errors on the page being viewed still surface.
   Promise.resolve().then(() => (R[p] || R.ask)()).catch(e => {
-    if (S.page !== p) return;
+    if (S.page !== pageKey) return;
     console.error(e); throw e;
   });
 }
@@ -100,8 +125,11 @@ async function ensureBase() {
   return S.base;
 }
 async function runScenario(ov, name) {
+  const prev = S.cur, prevOv = S.curOv;
   const r = await api('/api/run', { overrides: ov, name });
   S.cur = r.summary; S.curOv = ov; S.curId = r.scenario_id; S.lastRun = r;
+  // every scenario change is announced so the Story can show what changed (engine outputs only)
+  dispatchEvent(new CustomEvent('s27:scenario', { detail: { prev, prevOv, next: r.summary, nextOv: ov, id: r.scenario_id } }));
   $('#scnpill').textContent = `scenario: ${r.scenario_id}${Object.keys(ov).length ? ' (what-if)' : ''}`;
   return r;
 }
@@ -305,6 +333,7 @@ R.strategy = async () => {
 
 // ================================================================== DATA SCIENCE LABORATORY (primary experience)
 const ICON = {
+  dot: '<circle cx="12" cy="12" r="3"/>',
   lab: '<path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M7 15h10"/>',
   chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
   sim: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
@@ -1450,6 +1479,7 @@ R.roadmap = async () => {
 
 // ------------------------------------------------------------------ boot
 addEventListener('hashchange', () => { const p = location.hash.slice(1); if (p && p !== S.page) go(p); });
+Story.initStory({ S, R, go, api, ensureBase, runScenario, expand, fmt, esc, ref, spin, plot, openModal, kpis, PAGES, get LEVERS() { return LEVERS; } });
 (async function boot() {
   const rmb = $('#rm'); rmb.checked = S.rm; rmb.onchange = () => { S.rm = rmb.checked; document.body.classList.toggle('rm', S.rm); };
   document.body.classList.toggle('rm', S.rm);
