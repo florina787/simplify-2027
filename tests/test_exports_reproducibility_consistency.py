@@ -48,24 +48,24 @@ def test_layer_distribution_sums_to_in_scope_headcount(baseline):
 
 def test_exports_come_from_reference_scenario(reference):
     sid, _ = reference
-    cfg = json.load(open(os.path.join(OUT, "scenario_config.json")))
+    cfg = json.load(open(os.path.join(OUT, "scenario_config.json"), encoding="utf-8"))
     assert cfg["scenario_id"] == sid
     assert cfg["overrides"] == json.loads(json.dumps(DR.overrides()))
 
 
 def test_reconciliation_matches_reference(reference):
     sid, res = reference
-    rc = json.load(open(os.path.join(OUT, "strategy_reconciliation.json")))
+    rc = json.load(open(os.path.join(OUT, "strategy_reconciliation.json"), encoding="utf-8"))
     row = next(o for o in rc["options"] if o["key"] == DR.PROPOSAL["option"])
     assert row["scenario_id"] == sid
     assert abs(row["npv_engine"] - res.summary["finance"]["npv_5yr"]) < 1
 
 
 def test_memo_names_the_decision_record_option():
-    memo = open(os.path.join(ROOT, "docs", "DECISION_MEMO.md")).read()
+    memo = open(os.path.join(ROOT, "docs", "DECISION_MEMO.md"), encoding="utf-8").read()
     assert f"option {DR.PROPOSAL['option']}" in memo
     assert "SC-" in memo
-    rc = json.load(open(os.path.join(OUT, "strategy_reconciliation.json")))
+    rc = json.load(open(os.path.join(OUT, "strategy_reconciliation.json"), encoding="utf-8"))
     row = next(o for o in rc["options"] if o["key"] == DR.PROPOSAL["option"])
     assert row["scenario_id"] in memo
 

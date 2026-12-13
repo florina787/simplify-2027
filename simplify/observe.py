@@ -14,7 +14,10 @@ import datetime as dt
 import hashlib
 import json
 import os
-import resource
+try:
+    import resource  # Unix only; absent on Windows
+except ImportError:  # pragma: no cover - platform dependent
+    resource = None
 import sqlite3
 import threading
 import time
@@ -460,7 +463,7 @@ def _size(path):
 
 
 def resources() -> dict:
-    ru = resource.getrusage(resource.RUSAGE_SELF)
+    ru = resource.getrusage(resource.RUSAGE_SELF) if resource else None
     from . import ai_econ
     price = None
     try:
@@ -475,7 +478,8 @@ def resources() -> dict:
     return dict(
         storage=dict(basis="MEASURED", data_mb=round(_size(os.path.join(ROOT, "data")) / 1e6, 1), outputs_mb=round(_size(os.path.join(ROOT, "outputs")) / 1e6, 1),
                      sqlite_mb=round(os.path.getsize(S.DB) / 1e6, 2)),
-        compute=dict(basis="MEASURED (this process)", cpu_user_s=round(ru.ru_utime, 1), cpu_sys_s=round(ru.ru_stime, 1), max_rss_mb=round(ru.ru_maxrss / 1024, 1)),
+        compute=(dict(basis="MEASURED (this process)", cpu_user_s=round(ru.ru_utime, 1), cpu_sys_s=round(ru.ru_stime, 1), max_rss_mb=round(ru.ru_maxrss / 1024, 1)) if ru else
+                 dict(basis="UNAVAILABLE", cpu_user_s=None, cpu_sys_s=None, max_rss_mb=None, note="the resource module is not available on this platform")),
         network=dict(basis="UNAVAILABLE", note="not instrumented; no external calls are made by default"),
         billing=dict(basis="ACTUAL", llm_usd=0.0, embedding_usd=0.0, note="No paid model or embedding API was called: Qwen is not installed, Gemini is disabled, embeddings are computed in-process."),
         estimate=dict(basis="ESTIMATED", price_per_mtok=price, price_source="engine AI-economics assumption for self-hosted Qwen (ASSUMED)",

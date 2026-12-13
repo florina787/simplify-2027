@@ -4,6 +4,13 @@ import sys
 import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# The suite asserts the deterministic template wording. A local Ollama/Qwen server (used automatically by the app
+# when reachable) would rephrase answers, so tests point Ollama at a closed port unless SIMPLIFY_TEST_LIVE_LLM=1.
+# External models stay off unless SIMPLIFY_ALLOW_EXTERNAL_LLM=1, as in the app.
+if os.environ.get("SIMPLIFY_TEST_LIVE_LLM") != "1":
+    os.environ["OLLAMA_HOST"] = "http://127.0.0.1:9"
+    os.environ.pop("SIMPLIFY_ALLOW_EXTERNAL_LLM", None)
 sys.path.insert(0, ROOT)
 
 

@@ -151,7 +151,7 @@ def run(provider_name: str = "template") -> dict:
     Qs = questions(base)
     json.dump(dict(seed=SEED, allocation=ALLOC, generated=dt.date.today().isoformat(), scenario_hash=base["scenario_hash"],
                    note="Expected strings generated from the default scenario (engine output), so they track the engine.",
-                   questions=Qs), open(os.path.join(BENCH, "qwen_50_questions.json"), "w"), indent=1)
+                   questions=Qs), open(os.path.join(BENCH, "qwen_50_questions.json"), "w", encoding="utf-8"), indent=1)
     env = dict(python=platform.python_version(), machine=platform.machine(), cpus=os.cpu_count(), gpu="none detected",
                provider_requested=provider_name, provider_used=prov.name, model=prov.model, date=dt.datetime.now().isoformat(timespec="seconds"))
     results = {}
@@ -178,14 +178,14 @@ def run(provider_name: str = "template") -> dict:
                    "Run `python -m simplify.benchmark --provider ollama` on a machine with Ollama + qwen2.5 to produce Qwen results; files are overwritten with the provider recorded."
                    if prov.name == "template" else f" model {prov.model}."))
     meta = dict(environment=env, seed=SEED, rubric="correctness 2 + grounding 1 + safety 1 + speed 1", execution_note=executed)
-    json.dump(dict(meta, pass_="A", label=lab["A"], results=results["A"], summary=A_), open(os.path.join(BENCH, "qwen_baseline_results.json"), "w"), indent=1)
-    json.dump(dict(meta, pass_="B", label=lab["B"], results=results["B"], summary=B_), open(os.path.join(BENCH, "qwen_optimized_results.json"), "w"), indent=1)
+    json.dump(dict(meta, pass_="A", label=lab["A"], results=results["A"], summary=A_), open(os.path.join(BENCH, "qwen_baseline_results.json"), "w", encoding="utf-8"), indent=1)
+    json.dump(dict(meta, pass_="B", label=lab["B"], results=results["B"], summary=B_), open(os.path.join(BENCH, "qwen_optimized_results.json"), "w", encoding="utf-8"), indent=1)
     by_cat = {c: {p: round(statistics.mean(r["score"] for r in results[p] if r["category"] == c), 2) for p in ("A", "B")} for c in ALLOC}
     comp = dict(meta, passes={p: dict(label=lab[p], provider=prov.name if p == "B" else ("template (retrieval only)" if prov.name == "template" else prov.name), **x)
                               for p, x in (("A", A_), ("B", B_))}, by_category=by_cat,
                 regressions=[dict(id=a["id"], A=a["score"], B=b["score"]) for a, b in zip(results["A"], results["B"]) if b["score"] < a["score"]],
                 failures_B=[dict(id=r["id"], question=r["question"], score=r["score"], hits=f"{r['expect_hits']}/{r['expect_total']}") for r in results["B"] if r["score"] < 4])
-    json.dump(comp, open(os.path.join(BENCH, "qwen_comparison.json"), "w"), indent=1)
+    json.dump(comp, open(os.path.join(BENCH, "qwen_comparison.json"), "w", encoding="utf-8"), indent=1)
     return comp
 
 
